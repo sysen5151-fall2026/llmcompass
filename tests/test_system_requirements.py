@@ -1200,3 +1200,36 @@ def test_SR_1_2_2_web_confirm_hard_only_mapping_produces_record_with_empty_weigh
     out = run_confirmed_mapping(copy.deepcopy(mapping), requirement_set)
     assert out["record_error"] is None, out["record_error"]
     assert out["record"] is not None and out["record"]["weights"] == {}
+
+
+# SR 1.1.1, empty confirmed mapping (team decision 2026-11-22; contract v1.3.0 A35) ---------
+# "The LLM Compass shall reject a confirmed criteria mapping that contains no criterion, and ask
+# the Technical Lead to keep or enter at least one criterion."
+# Verification: "An empty confirmed mapping is rejected with a message on the review page, and
+# nothing is ranked or stored." A35: ConfirmedCriteriaMapping minItems 1; distributeConfirmedMapping,
+# splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one.
+
+def test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point():
+    distribute = sub("propose_criteria_mapping.distribute_confirmed_mapping",
+                     "distribute_confirmed_mapping")
+    split_mapping = sub("propose_criteria_mapping", "split_confirmed_mapping")
+    compile_basis = sub("propose_criteria_mapping", "compile_decision_basis")
+    _, requirement_set = sub("propose_criteria_mapping.request_interpretation",
+                             "request_interpretation")(OPSCON_TEXT)
+    assert requirement_set, "a valid requirement set is needed for the check"
+
+    with pytest.raises(ValueError):
+        distribute([], requirement_set)
+    with pytest.raises(ValueError):
+        split_mapping([])
+    with pytest.raises(ValueError):
+        compile_basis([OPSCON_TEXT], [])
+
+    # Sanity: a non-empty valid mapping is still accepted by all three.
+    rid = requirement_set[0]["requirement_id"]
+    mapping = [{**c, "requirement_id": rid} for c in confirmed_criteria()]
+    distribute(copy.deepcopy(mapping), requirement_set)
+    weighted, hard, _ = split_mapping(copy.deepcopy(confirmed_criteria()))
+    assert weighted and hard
+    basis = compile_basis([OPSCON_TEXT], copy.deepcopy(confirmed_criteria()))
+    assert basis["criteria_mapping"] == confirmed_criteria()

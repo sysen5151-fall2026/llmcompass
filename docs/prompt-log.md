@@ -1261,3 +1261,43 @@ than edit it.
 - Nothing is committed or pushed yet.
 
 ---
+
+## 2026-11-22 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** The team agreed to reject an empty confirmed criteria mapping (deviation log D-23(a),
+proposed Innoslate item 16). Asked for the exact Innoslate text and the build.
+
+**Output:**
+- Innoslate text given to the user, in two places:
+  - SR 1.1.1 Description, second sentence: "The LLM Compass shall reject a confirmed criteria
+    mapping that contains no criterion, and ask the Technical Lead to keep or enter at least one
+    criterion."
+  - CR 1.1.1 Description, second sentence: "The Criteria Mapper shall reject a confirmed criteria
+    mapping that contains no criterion."
+  - The SR 1.1.1 rationale and verification text are in the chat answer.
+- `SPEC.md`: SR 1.1.1 statement and verification row, and CR 1.1.1, each marked "team decision
+  2026-11-22; to be entered in Innoslate".
+- `contracts/api-v1.yaml` v1.3.0: A35, `ConfirmedCriteriaMapping` minItems 1, and three 422
+  texts. `contracts/generated/` regenerated (version header only).
+- Tests appended by an independent writer that saw only SPEC and the contract (all red first):
+  - `test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point`
+  - `test_SR_1_1_1_confirm_with_no_criterion_kept_returns_review_page_with_message`
+  - `test_CR_1_1_1_criteria_mapper_rejects_empty_confirmed_mapping`
+  - 0 lines removed.
+- `distribute_confirmed_mapping.py` (C.1.1.4) and `_first_level.py` `split_confirmed_mapping`
+  (F.1.1): raise ValueError on an empty mapping.
+- `docs/deviation-log.md`: D-23(a) and item 16 marked decided. The row added earlier today as
+  T-7 duplicated an existing T-7 (auditor), so it was renumbered T-8, along with its references.
+- `docs/traceability.md` (2 rows) and `docs/PLAN.md` (new section).
+- Verified:
+  - Suite: 300 passed, the same 12 pre-existing failures, 3 xfailed.
+  - Stub check and conformance pass.
+  - Live web check: confirming with no criterion kept gives 422, the review page with the
+    message, and no record stored.
+
+**Still open:**
+- Enter both sentences in Innoslate and re-export, so SPEC's "to be entered" notes can be
+  replaced with verbatim text.
+- Nothing is committed or pushed yet.
+
+---

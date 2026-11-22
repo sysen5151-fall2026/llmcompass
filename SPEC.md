@@ -432,7 +432,7 @@ the function at its other end.
 
 | ID | Statement | Satisfied by (besides F.1) | Traces to StR |
 |---|---|---|---|
-| 1.1.1 | The LLM Compass shall accept Confirmed criteria mapping from the Technical Lead. | Confirmed criteria mapping; F.6 | 5.1.6.1 |
+| 1.1.1 | The LLM Compass shall accept Confirmed criteria mapping from the Technical Lead. The LLM Compass shall reject a confirmed criteria mapping that contains no criterion, and ask the Technical Lead to keep or enter at least one criterion. *(second sentence: team decision 2026-11-22, deviation log D-23(a) / Innoslate item 16; to be entered in Innoslate)* | Confirmed criteria mapping; F.6 | 5.1.6.1 |
 | 1.1.2 | The LLM Compass shall accept Model data with provenance from the Benchmark Data Sources. | Model data with provenance; F.7 | 5.1.2.1 |
 | 1.1.3 | The LLM Compass shall accept Model selection from the Technical Lead. | Model selection; F.6 | 5.1.3.2 |
 | 1.1.4 | The LLM Compass shall accept Proposed criteria from the Language model runtime. | Proposed criteria; F.8 | 5.1.1.2 |
@@ -451,7 +451,7 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 
 | ID | Method | Verification criterion | MOP | Target |
 |---|---|---|---|---|
-| 1.1.1 | T | Every criterion in a submitted mapping is accepted with its hard or weighted designation. A weighted criterion without a weight is rejected. | % of confirmed criteria with a valid designation (and a weight, if weighted) | 100% |
+| 1.1.1 | T | Every criterion in a submitted mapping is accepted with its hard or weighted designation. A weighted criterion without a weight is rejected. An empty confirmed mapping is rejected with a message on the review page, and nothing is ranked or stored. | % of confirmed criteria with a valid designation (and a weight, if weighted) | 100% |
 | 1.1.2 | T | Every figure received is stored with a non-null source and collection date. A figure missing either one is rejected when it is entered. | % of received figures that carry a source and collection date | 100% |
 | 1.1.3 | T | The candidate the Technical Lead selects appears unchanged in the decision record. | % of selections recorded unchanged | 100% |
 | 1.1.4 | T | For each requirement in the reference set, a response is accepted only if it has at least one criterion or reports no suitable proxy, uses known metrics, and rates every criterion's proxy strength. An invalid response is retried once, then marked as an interpretation failure. | % of requirements that end with valid criteria, a no-proxy result, or an explicit interpretation-failure flag | 100% |
@@ -667,7 +667,7 @@ Verification: T = test, I = inspection, A = analysis, D = demonstration.
 
 | ID | Name | Statement | Traced to | Rationale | MOP and target | Verification |
 |---|---|---|---|---|---|---|
-| CR 1.1.1 | Accept Confirmed criteria mapping | The Criteria Mapper shall accept Confirmed criteria mapping from the Technical Lead. | SR 1.1.1 Accept Confirmed criteria mapping | Ranking must use only criteria the Technical Lead has approved, not the raw model proposal. | Confirmed mappings received and passed on. Target: 100% | T: confirm the mapping in each sample scenario |
+| CR 1.1.1 | Accept Confirmed criteria mapping | The Criteria Mapper shall accept Confirmed criteria mapping from the Technical Lead. The Criteria Mapper shall reject a confirmed criteria mapping that contains no criterion. *(second sentence: team decision 2026-11-22, Innoslate item 16)* | SR 1.1.1 Accept Confirmed criteria mapping | Ranking must use only criteria the Technical Lead has approved, not the raw model proposal. | Confirmed mappings received and passed on. Target: 100% | T: confirm the mapping in each sample scenario |
 | CR 1.1.2 | Accept Known metrics list | The Criteria Mapper shall accept Known metrics list from the Benchmark Data Sources. | SR 1.1.8 Accept Known metrics list | A proposed criterion is usable only if its metric exists in the benchmark data, so the list is needed to validate it. | Validation runs that use the current list. Target: 100% | T: change the list and check validation results |
 | CR 1.1.3 | Accept Proposed criteria | The Criteria Mapper shall accept Proposed criteria from the Language model runtime. | SR 1.1.4 Accept Proposed criteria | The runtime's interpretation is the starting point of the mapping. | Runtime responses received. Target: 100% | T: interpretation per sample scenario |
 | CR 1.1.4 | Accept Stated requirements | The Criteria Mapper shall accept Stated requirements from the Technical Lead. | SR 1.1.5 Accept Stated requirements | The mapping must start from the Technical Lead's own requirements. | Stated requirements accepted. Target: 100% | T: enter the requirements of each sample scenario |

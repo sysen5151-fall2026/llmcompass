@@ -52,6 +52,7 @@ shown in the second column. "Status" is the state of the test in this build (202
 | Requirement | Functions (def) | StR | Need | Test | Status |
 |---|---|---|---|---|---|
 | SR 1.1.1 | F.1 `request_benchmark_evidence`; F.6 | 5.1.6.1 | SN-TL-07 | test_SR_1_1_1_accepts_designated_criteria_rejects_weighted_without_weight | pass |
+| SR 1.1.1 (empty mapping rejected; team 2026-11-22, contract A35) | F.1.1 `split_confirmed_mapping`, `compile_decision_basis`; C.1.1.4; confirm route | 5.1.6.1 | SN-TL-07 | test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point, test_SR_1_1_1_confirm_with_no_criterion_kept_returns_review_page_with_message | pass |
 | SR 1.1.2 | F.1 `present_ranking_and_sensitivity`; F.7 | 5.1.2.1 | SN-TL-02 | test_SR_1_1_2_figures_stored_with_source_and_date_unsourced_rejected | pass |
 | SR 1.1.3 | F.1 `record_decision`; F.6 | 5.1.3.2 | SN-TL-09 | test_SR_1_1_3_selection_appears_unchanged_in_record | pass |
 | SR 1.1.4 | F.1 `present_criteria_mapping`; F.8 | 5.1.1.2 | SN-TL-01 | test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged | pass |
@@ -117,6 +118,7 @@ C.1.1.4 imports C.1.1.2's known-metrics and threshold helpers (deviation log D-2
 | Function ID | Module (in backend/provide_llm_selection_decision_support/propose_criteria_mapping/) | Requirement | Element / def | Test | Status |
 |---|---|---|---|---|---|
 | F.1.1.4 | distribute_confirmed_mapping.py | CR 1.1.1 | C.1.1.4 distribute_confirmed_mapping | test_CR_1_1_1_confirmed_mapping_of_each_scenario_accepted_and_passed_on<br>test_CR_1_1_1_criterion_without_valid_designation_or_weight_rejected | pass |
+| F.1.1.4 | distribute_confirmed_mapping.py | CR 1.1.1 (empty mapping, A35) | C.1.1.4 distribute_confirmed_mapping | test_CR_1_1_1_criteria_mapper_rejects_empty_confirmed_mapping | pass |
 | F.1.1.2<br>F.1.1.4 | validate_proposed_criteria.py<br>distribute_confirmed_mapping.py | CR 1.1.2 | C.1.1.2, C.1.1.4 (known_metrics) | test_CR_1_1_2_changing_known_metrics_list_changes_validation_results | pass |
 | F.1.1.2 | validate_proposed_criteria.py | CR 1.1.3 | C.1.1.2 validate_proposed_criteria | test_CR_1_1_3_runtime_proposal_accepted_for_each_scenario<br>test_CR_1_1_3_no_suitable_proxy_response_accepted | pass |
 | F.1.1.1 | request_interpretation.py | CR 1.1.4 | C.1.1.1 request_interpretation | test_CR_1_1_4_stated_requirements_of_each_scenario_accepted<br>test_CR_1_1_4_empty_or_non_text_requirements_rejected | pass |

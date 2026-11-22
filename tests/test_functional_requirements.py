@@ -1233,3 +1233,19 @@ def test_CR_2_3_1_requests_and_accepted_responses_conform(scenario_id):
         assert_conforms(accepted, "SPEC3Response")
         assert accepted == reply
         assert_spec3_valid(result["criteria"], KNOWN_METRICS)
+
+
+def test_CR_1_1_1_criteria_mapper_rejects_empty_confirmed_mapping():
+    # CR 1.1.1 (team decision 2026-11-22): "The Criteria Mapper shall reject a confirmed criteria
+    # mapping that contains no criterion." Contract v1.3.0 A35: ConfirmedCriteriaMapping minItems 1;
+    # distributeConfirmedMapping raises ValueError / 422 on an empty one.
+    _, requirement_set = interpret(STATED_TEXT)
+    with pytest.raises(ValueError):
+        distribute([], requirement_set, known_metrics=KNOWN_METRICS)
+    # Sanity: the same requirement set with one valid criterion is accepted.
+    c = {**valid_criterion(), "requirement_id": requirement_set[0]["requirement_id"],
+         "designation": "weighted", "weight": 1.0}
+    required, hard, weighted, basis = distribute([copy.deepcopy(c)], requirement_set,
+                                                 known_metrics=KNOWN_METRICS)
+    assert [w["criterion_id"] for w in weighted] == [c["criterion_id"]] and hard == []
+    assert basis["criteria_mapping"] == [c]

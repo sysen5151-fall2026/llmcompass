@@ -1300,9 +1300,24 @@ SCENARIO_04 open item. Built in this order:
 - Suite: 297 passed, the same 12 failures, 3 xfailed. Live web check (LM Studio, EU-only text,
   both criteria confirmed hard): record stored, weights shown as none.
 
-Still open: D-23(a), rejecting an empty confirmed mapping in the distributor. The ranking for a
+D-23(a) was built next (section below). The ranking for a
 hard-only mapping is every eligible candidate at score 0, in alphabetical order (no weights to
 rank by). That's unchanged, and the team may want to word it on the page.
 
 StR 5.3.2.1 is recorded as a known gap (team decision, 2026-11-22): SPEC §1 and
 docs/traceability.md "Stakeholder requirements not met".
+
+## SR 1.1.1 / CR 1.1.1: empty confirmed mapping rejected (2026-11-22)
+
+Team decision (D-23(a), Innoslate item 16), added as the second sentence of SR 1.1.1 and CR 1.1.1.
+The text for Innoslate is in the prompt log.
+- SPEC §6 SR 1.1.1 statement and verification row, and SPEC §7 CR 1.1.1.
+- Contract v1.3.0: A35 and `ConfirmedCriteriaMapping` minItems 1; 422 text on
+  distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis; stubs regenerated.
+- Tests: an independent writer appended 3 tests, all red before the change.
+- Code: `distribute_confirmed_mapping` and `split_confirmed_mapping` raise "The confirmed criteria
+  mapping is empty: keep or enter at least one criterion (SR 1.1.1)". `compile_decision_basis`
+  calls `split_confirmed_mapping`, so it is covered too. The confirm route already shows a
+  ValueError on the review page with 422.
+- Suite: 300 passed, the same 12 failures, 3 xfailed. Live web check: confirming with nothing
+  kept gives 422, the review page again with the message, and no record.
