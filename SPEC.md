@@ -187,7 +187,7 @@ stakeholder need (SN) or an MOE/method yet: the export has no such columns.
 
 | StR | Requirement | Rationale (Innoslate) | Traced from |
 |---|---|---|---|
-| 5.3.2.1 | Interpret requirements whenever a comparison is run: "The Technical Lead shall be able to have requirements interpreted whenever they run a comparison, without depending on a specific team member's machine." | Technical Lead needs the tool available when a selection decision is due. | EC.5 Availability |
+| 5.3.2.1 | Interpret requirements whenever a comparison is run: "The Technical Lead shall be able to have requirements interpreted whenever they run a comparison, without depending on a specific team member's machine." | Technical Lead needs the tool available when a selection decision is due. | EC.5 Availability. **Known gap (team, 2026-11-22):** not met by the selected local runtime, which runs on one team machine (ADR-0009, risk R2). |
 | 5.4.1.1 | Keep requirement text in approved environments: "The stakeholder requirement text that LLM Compass interprets shall not leave environments approved by the Compliance Officer." | Raised by the Compliance Officer (C.4): customer and company data must not be sent to unapproved third parties. | EC.1 Data locality; SR 2.2.1 |
 
 ## 2. Data contract - Benchmark Data Sources (C.7)
@@ -438,7 +438,7 @@ the function at its other end.
 | 1.1.4 | The LLM Compass shall accept Proposed criteria from the Language model runtime. | Proposed criteria; F.8 | 5.1.1.2 |
 | 1.1.5 | The LLM Compass shall accept Stated requirements from the Technical Lead. | Stated requirements; F.6 | 5.1.1.1 |
 | 1.2.1 | The LLM Compass shall provide Data request to the Benchmark Data Sources. | Data request; F.7 | 5.3.1.1 |
-| 1.2.2 | The LLM Compass shall provide Decision record to the Technical Lead. | Decision record; F.6 | 5.1.3.2 |
+| 1.2.2 | The LLM Compass shall provide Decision record to the Technical Lead. When the confirmed mapping has hard constraints only, the decision record shall show empty weights. | Decision record; F.6 | 5.1.3.2 |
 | 1.2.3 | The LLM Compass shall provide Interpretation request to the Language model runtime. | Interpretation request; F.8 | 5.1.1.2 |
 | 1.2.4 | The LLM Compass shall provide Presented mapping to the Technical Lead. | Presented mapping; F.6 | 5.1.1.3 |
 | 1.2.5 | The LLM Compass shall provide Presented ranking and sensitivity to the Technical Lead. | Presented ranking and sensitivity; F.6 | 5.1.3.1, 5.1.4.1 |
@@ -457,7 +457,7 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 | 1.1.4 | T | For each requirement in the reference set, a response is accepted only if it has at least one criterion or reports no suitable proxy, uses known metrics, and rates every criterion's proxy strength. An invalid response is retried once, then marked as an interpretation failure. | % of requirements that end with valid criteria, a no-proxy result, or an explicit interpretation-failure flag | 100% |
 | 1.1.5 | T | Non-empty plain-language text is accepted and given an ID without reformatting. Empty input is rejected. | % of non-empty plain-language requirements accepted without reformatting | 100% |
 | 1.2.1 | T | In a catalog of at least 10 candidates, a data request is issued for every candidate. | Number of candidates whose data is requested in one comparison | ≥ 10 |
-| 1.2.2 | T | Every completed selection produces a record with all six sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. | Number of record sections completed per selection | 7 of 7, for 100% of selections |
+| 1.2.2 | T | Every completed selection produces a record with all six sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. When the confirmed mapping has hard constraints only, the record is still produced and its weights section is present and empty. | Number of record sections completed per selection | 7 of 7, for 100% of selections (weights empty for a hard-only mapping) |
 | 1.2.3 | T | Exactly one interpretation request is issued for each stated requirement, carrying its ID and unaltered text. | % of stated requirements sent for interpretation | 100% |
 | 1.2.4 | I | Every presented criterion shows the requirement it stands for and a rating of strong, moderate or weak. | % of presented criteria with a proxy-strength rating | 100% |
 | 1.2.5 | T, A | Each ranked candidate shows one contribution entry per weighted criterion. On a fixture with a known answer, the reported unstable pairs exactly match those found by changing each weight by −10% and +10%, one at a time. | Weight change covered by the sensitivity check; missed or false unstable pairs | ±10% on any single weight; 0 |
@@ -549,7 +549,9 @@ From form_architecture_definition.pdf §2.1.1.2: Figure 8 (Innoslate requirement
 document) and Table 4. Each leaf requirement is satisfied by C.1 LLM Compass and traced
 to the StR shown. Statements for 2.1.1-2.1.5 are verbatim from Figure 8. The statements
 for 2.1.6 and 2.2.1-2.4.1 are verbatim from the Innoslate System Requirements export of
-2026-11-22 (`requirement.csv`). The export has no trace column: SR 2.2.1's added trace to
+2026-11-22 (`requirement.csv`). That export also gives SR 1.2.2's second sentence (hard
+constraints only → empty weights) and SR 1.3.2's limits, now in the tables above (the export
+has no space after "Technical Lead."; one is added here). The export has no trace column: SR 2.2.1's added trace to
 StR 5.4.1.1 is from the System Analysis report (Week 12).
 
 | ID | Name | Statement | Traces to StR |

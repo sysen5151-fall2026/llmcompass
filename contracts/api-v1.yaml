@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LLM Compass internal interface contract (F.1 first-level IDEF0)
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Internal interface contract for F.1 Provide LLM Selection Decision Support,
     written from the model (Architecture Definition Report Fig. 8 p15, Table 4 p8,
@@ -164,6 +164,7 @@ x-assumptions:
   - "A30. How the stated text is divided into separate stated requirements is not fixed by the model (SPEC 7 says only that C.1.1.1 assigns an identifier to each stated requirement)."
   - "A31. SPEC 3's failure path (an invalid or missing response: retry once, then interpretation_failed) is carried by ValidatedCriteria.status. Which element re-sends the request after a retry status is not fixed by the model."
   - "A32. (Reconcile, 2026-11-03; deviation log) Null threshold is allowed on the number branch (T-2); ProposedCriteria names the valid SPEC 3 response (T-1); validateProposedCriteria and presentCriteriaMapping raise ValueError on a malformed input list (D-17). send_interpretation_request and the re-send after retry are outside this contract (ADR-0006)."
+  - "A34. (SR 1.2.2 Innoslate statement, exported 2026-11-22; deviation log D-23; amends A27) When the confirmed criteria mapping has hard constraints only (no criterion designated weighted), the decision record's weights section is present and empty ({}), and F.1.7 stores the record. Empty weights with any weighted criterion in the mapping, and an empty requirements or criteria_mapping section, are still ValueError / 422."
   - "A33. (Lab Manual 10.4, 2026-11-15; ADR-0008, deviation log D-29) criterion_id is unique within one comparison, not only within one model response: the F.1.1 composition propose_mapping prefixes each proposed criterion_id with its requirement_id (<requirement_id>:<id>) before C.1.1.3, so the presented and confirmed mappings never repeat an id across requirements. Schemas are unchanged (string, minLength 1)."
 
 paths:
@@ -850,8 +851,10 @@ paths:
         "422":
           description: >-
             The model selection is not one of the ranked candidates, or the
-            requirements, mapping or weights section would be empty (SR 1.4.1.7,
-            SR 1.2.2).
+            requirements or mapping section would be empty, or the weights
+            section would be empty while the mapping has a weighted criterion
+            (SR 1.4.1.7, SR 1.2.2; A34: empty weights are valid for a hard-only
+            mapping).
           x-python-raises: ValueError
           content:
             application/json:
@@ -1560,7 +1563,8 @@ components:
           allOf: [{$ref: "#/components/schemas/ConfirmedCriteriaMapping"}]
           minItems: 1
         weights:
-          $ref: "#/components/schemas/Weights"
+          allOf: [{$ref: "#/components/schemas/Weights"}]
+          description: Empty ({}) exactly when criteria_mapping has hard constraints only (SR 1.2.2; A34).
         evidence:
           type: array
           description: May be empty when every candidate is excluded (UC.1 alt flow 10a; A27).

@@ -83,11 +83,18 @@ def generate_and_store_decision_record(selection_rationale: dict, model_selectio
     # SR 1.2.2 -- requirements, mapping and weights come from flow 5.4 Decision basis (ADR-0002).
     # Without it they come from the rationale's same-named keys (contract A4).
     basis = decision_basis if decision_basis is not None else selection_rationale
-    # SR 1.2.2 -- each of these sections must be filled in (contract 422, A27)
+    # SR 1.2.2 -- each of these sections must be filled in (contract 422, A27) ...
     empty = [k for k in DECISION_BASIS_SECTIONS if not basis.get(k)]
+    # ... except weights for a hard-only mapping: "When the confirmed mapping has hard constraints
+    # only, the decision record shall show empty weights" (SR 1.2.2, contract A34, deviation log D-23)
+    hard_only = bool(basis.get("criteria_mapping")) and all(
+        c.get("designation") == "hard" for c in basis["criteria_mapping"])
+    if hard_only and "weights" in empty:
+        empty.remove("weights")
     if empty:
         raise ValueError(f"The record sections {empty} would be empty.")
-    record = {k: basis[k] for k in DECISION_BASIS_SECTIONS}
+    record = {k: basis[k] for k in DECISION_BASIS_SECTIONS if k != "weights"}
+    record["weights"] = basis.get("weights") or {}  # SR 1.2.2: shown, and {} when hard-only
     record.update({k: selection_rationale[k] for k in ("evidence", "ranking", "sensitivity")})
     if "score_breakdown" in selection_rationale:
         record["score_breakdown"] = selection_rationale["score_breakdown"]

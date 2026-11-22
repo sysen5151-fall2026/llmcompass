@@ -1281,3 +1281,28 @@ Recorded in ADR-0009.
   read as "team-controlled", which the loopback-only guard refuses.
 - Optional: a check of quantization through LM Studio's model API; logging of the rejected
   reply model.
+
+## SR 1.2.2 hard-only decision record (2026-11-22)
+
+The Innoslate export adds to SR 1.2.2: "When the confirmed mapping has hard constraints only, the
+decision record shall show empty weights." This resolves D-23(b), Innoslate item 17 and the 8.5
+SCENARIO_04 open item. Built in this order:
+- SPEC §6 SR 1.2.2 statement and verification row, word for word from the export.
+- Contract `api-v1.yaml` v1.2.0, with A34 amending A27; stubs regenerated; conformance check passes.
+- Tests: an independent writer saw only SPEC and the contract and appended 4 tests (7 cases).
+  All 4 record-produced cases were red; the 3 still-refused cases were green.
+- F.1.7 `generate_and_store_decision_record`: an empty `weights` is allowed only when every
+  confirmed criterion is `hard`, and is stored as `{}`. Empty requirements, an empty mapping,
+  and empty weights alongside a weighted criterion still raise ValueError / 422.
+- `templates/result.html` shows "Weights: none. The confirmed mapping has hard constraints only".
+- `test_A27_hard_only_mapping_shows_ranking_without_record` (old rule): strict xfail, assertion
+  unchanged (user decision; deviation log T-8).
+- Suite: 297 passed, the same 12 failures, 3 xfailed. Live web check (LM Studio, EU-only text,
+  both criteria confirmed hard): record stored, weights shown as none.
+
+Still open: D-23(a), rejecting an empty confirmed mapping in the distributor. The ranking for a
+hard-only mapping is every eligible candidate at score 0, in alphabetical order (no weights to
+rank by). That's unchanged, and the team may want to word it on the page.
+
+StR 5.3.2.1 is recorded as a known gap (team decision, 2026-11-22): SPEC §1 and
+docs/traceability.md "Stakeholder requirements not met".

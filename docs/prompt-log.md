@@ -1217,3 +1217,47 @@ the measured build.
 - The new `test_SR_*` tests sit outside `tests/test_system_requirements.py` (naming rule).
 
 ---
+
+## 2026-11-22 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Following the Innoslate exports, (1) record StR 5.3.2.1 as a known gap, and (2) build
+SR 1.2.2's new sentence: "When the confirmed mapping has hard constraints only, the decision
+record shall show empty weights". Source: `requirement.csv` (Innoslate System Requirements
+export).
+
+**Output:**
+- `SPEC.md`: SR 1.2.2 statement and verification row, word for word from the export. StR 5.3.2.1
+  is marked "Known gap (team, 2026-11-22)".
+- `contracts/api-v1.yaml` v1.2.0: new assumption A34 (amends A27); the F.1.7 422 text and the
+  DecisionRecord.weights description are updated. `contracts/generated/` regenerated (version
+  header only).
+- `tests/test_system_requirements.py`: 4 tests / 7 cases appended by an independent test writer
+  that saw only SPEC and the contract (114 lines added, 0 removed). 4 were red before the change.
+- `backend/provide_llm_selection_decision_support/generate_and_store_decision_record.py` (F.1.7):
+  allows empty weights only for an all-hard mapping and stores them as `{}`. Everything else
+  stays refused.
+- `backend/templates/result.html`: the decision record section says "Weights: none" for a
+  hard-only mapping.
+- `tests/test_mapping_review_ui.py`: the old-rule test `test_A27_hard_only_..._without_record` is
+  now a strict xfail, with its assertion unchanged (user decision). The marker cites A34.
+- `docs/deviation-log.md`: D-23(b) and Innoslate item 17 marked resolved; new row T-8.
+- `docs/traceability.md`: an SR 1.2.2 hard-only row and a "Stakeholder requirements not met"
+  table (StR 5.3.2.1).
+- `docs/PLAN.md`: section "SR 1.2.2 hard-only decision record".
+- Verified:
+  - Full suite: 297 passed, the same 12 pre-existing failures, 3 xfailed.
+  - `generate_stubs.py --check` and `check_conformance.py` pass.
+  - Live web flow (LM Studio, EU-only requirement, both criteria confirmed hard): record stored,
+    page shows "Weights: none".
+
+**Assistant assumptions / corrections:** the first full run after the code change showed 13
+failures: the old A27 UI test asserted the opposite rule. The assistant stopped and asked rather
+than edit it.
+
+**Still open:**
+- D-23(a): the distributor doesn't yet reject an empty confirmed mapping.
+- A hard-only ranking lists eligible candidates at score 0, alphabetically; this may need wording
+  on the page.
+- Nothing is committed or pushed yet.
+
+---

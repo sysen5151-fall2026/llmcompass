@@ -433,6 +433,11 @@ def test_SR_1_1_1_weighted_criterion_without_weight_rejected_422(client, runtime
     assert stored_record(again) is None
 
 
+# Superseded 2026-11-22 (user decision): SR 1.2.2's Innoslate statement now requires a record with
+# empty weights for a hard-only mapping (contract v1.2.0 A34 amends A27; deviation log D-23, T-8).
+# The assertion below is kept unchanged as the old rule's record. Strict, so the marker must be
+# removed if the old behaviour ever comes back. The new rule is tested by test_SR_1_2_2_*.
+@pytest.mark.xfail(strict=True, reason="A27 superseded by SR 1.2.2 / A34: hard-only mapping now stores a record")
 def test_A27_hard_only_mapping_shows_ranking_without_record(client, runtime):
     # PLAN / A27 / D-23: a record F.1.7 rejects (no weighted criterion) shows the ranking with the
     # rejection message instead of a record_id

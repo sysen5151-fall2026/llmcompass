@@ -49,6 +49,7 @@
     <h2>Decision record</h2>
     {% if record %}
       <p>Record ID: <strong>{{ record.record_id }}</strong> (stored; no model selected yet)</p>
+      {% if not record.weights %}<p>Weights: none. The confirmed mapping has hard constraints only (SR 1.2.2).</p>{% endif %}
     {% else %}
       <div class="error">Not stored: {{ record_error }}</div>
     {% endif %}
