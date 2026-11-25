@@ -1353,10 +1353,12 @@ statement and verification are imported verbatim into SPEC §6. Build starts at 
 
 - R6-R11 are not Innoslate entities (team, 2026-11-22): the register's source column cross-references them. Owners: R1 units gap Khai, R9 host check Allyanna.
 - Colours are by matrix cell, not by L x I (team, 2026-11-22): confirm the R6-R11 cells (L2/I3, L2/I4) on the Innoslate matrix.
-- Merge to main after team review; fill the commit hash in report 4.5.3.
-- Local `.env`: remove the retired `ARTIFICIAL_ANALYSIS_API_URL` (HTTP 410) so refresh uses the default.
+- Merged to main 2026-11-22: commit 932d511, PR #4 (merge d36dbee). Report 4.5.3 cites 932d511 (Figure 13).
+- Local `.env`: retired `ARTIFICIAL_ANALYSIS_API_URL` (HTTP 410) removed (Allyanna, 2026-11-22). **Done.**
 - Team: add the three ADR-0010 exchanges to IDEF0 A1, or accept the divergence.
-- Fix "requirement tex" typo in Table 20 R6 (report).
+- Report: fix "requirement tex" typo in Table 20 R6; Table 21 results (all pass); 4.5.1 no longer says R6-R11 are in Innoslate.
+- Owners for R2, R3, R5-R8, R10, R11 (team).
+- CI on main after the merge: 307 passed, the same 16 known failures, 2 xfailed (run 45114432005).
 
 ### Rubric check (Risk Assessment: Product Risk Register and Guardrail, Advanced 15-12 pts)
 

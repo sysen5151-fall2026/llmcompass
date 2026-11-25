@@ -1217,3 +1217,74 @@ the measured build.
 - The new `test_SR_*` tests sit outside `tests/test_system_requirements.py` (naming rule).
 
 ---
+
+## 2026-11-25 — Allyanna Panganiban — Claude Code
+
+**Prompt:** Pull Khai's Chapter 11 commit, then plan and build the Chapter 12 product build
+(Lab Manual 12.3, Product Risk Register and Guardrail): `docs/risks.md` and
+`tests/test_risk_r4_fallback.py`. Sources: the Lab Manual (12.2-12.3), the team report draft
+(Team Docs, Sections 4.1-4.5, Tables 13-21), the rubric screenshot, and Innoslate screenshots of
+the new SR 1.4.1.8 (decomposes 1.4.1, satisfied by R4.M1, traced to 5.1.6.3). Mid-session
+corrections from the team's Innoslate expert: matrix colour is by cell, not by L x I, and R6-R11
+are cross-referenced in the register only, not entered in Innoslate.
+
+**Output:**
+- `docs/risks.md` (new): the product risk register R1-R11, with these sections:
+  - the rating scales (report Table 14) and overall-impact rule;
+  - source-in-model cross-references and owners (R1 Khai, R4 Khai, R9 Allyanna);
+  - controls (guardrail or fallback), verification and status;
+  - the R4 "fallback, not guardrail" section;
+  - the basis for each R6-R11 rating, with facts checked in the code.
+
+  R10 was reworded (two of five members do the product builds).
+- `SPEC.md`:
+  - §6: SR 1.4.1.8 statement from Innoslate, plus a derived verification criterion.
+  - §2: "Known models" (the stored list and the catalog gap, variants counted once).
+- `contracts/api-v1.yaml` v1.2.0:
+  - `checkRequestedModels` (F.1.2) and flow 7.6 Requested models report;
+  - an optional 4th input to `reportSelectionRationale`, and `requested_models` on presented,
+    rationale and record;
+  - schemas KnownModel/KnownModels/RequestedNotCompared/RequestedModelsReport, and A34-A37.
+
+  `contracts/generated/` was regenerated.
+- `backend/provide_llm_selection_decision_support/retrieve_model_data.py`: `check_requested_models`.
+  It is plain code that matches names over word runs ignoring case, spaces, hyphens, dots and
+  underscores, with the longest match winning. It reports not_in_catalog / not_recognised with up
+  to 3 catalog suggestions, or could_not_run when no list is stored.
+- `report_selection_rationale.py` and `generate_and_store_decision_record.py`: carry
+  `requested_models` (could_not_run when no report is given).
+- `backend/provide_benchmark_evidence/__init__.py`, `snapshot_schema.sql`: the refresh stores a
+  `known_models` table, `provide_known_models()` reads it, and the refresh returns the catalog gap.
+- `backend/app.py`, `templates/result.html`: the check runs between F.1.2 and F.1.3, and a
+  "Requested but not compared" box shows above the ranking.
+- `tests/test_risk_r4_fallback.py` (new; Table 21 T1-T8 + 3 supporting) and
+  `test_SR_1_4_1_8_...` in `tests/test_system_requirements.py`. These were written first: 20 red,
+  then green.
+- `docs/adr/0010-r4-fallback-requested-models-check.md`,
+  `docs/validation/risk-register/r4-fallback-check.md`, `docs/traceability.md`,
+  `docs/deployment.md`, `docs/PLAN.md` (plan, rubric map, progress, open items).
+- Verified:
+  - Suite: 307 passed, 16 failed, 2 xfailed. The same 16 failed before the change (287 / 16 in
+    this environment; the 4 extra over Khai's 12 need a live LM Studio). CI on main matches.
+  - `generate_stubs.py --check` and `check_conformance.py`: both conform.
+  - Live refresh: 765 known models, catalog gap 16. The check flagged GPT-6.2 Sol, Claude Opus 5.5
+    and Gemini 9 Ultra and left Kimi K3 and plain numbers alone.
+- Git: fast-forwarded to 9179e8c; committed 932d511 and merged it via PR #4 (d36dbee).
+
+**Assistant assumptions / corrections:**
+- Innoslate allocates SR 1.4.1.8 to no function; the check was placed in F.1.2. Three exchanges
+  not on IDEF0 A1 are listed in ADR-0010.
+- The first catalog gap counted effort variants separately (19 entries). It was changed to count
+  each base model once and to ignore variants of catalog models.
+- The first register draft inferred colour bands from L x I. They were replaced by the cell rule
+  after the Innoslate expert's correction.
+- The local `.env` pointed at the retired AA endpoint (HTTP 410). The live run overrode it for
+  the command only, and the user then fixed `.env`.
+
+**Still open:**
+- Matrix cell colours for L2 x I3 (R6, R8) and L2 x I4 (R9, R10).
+- Owners for R2, R3, R5-R8, R10, R11.
+- Team: add the ADR-0010 exchanges to IDEF0 A1, or accept the divergence.
+- Report 4.5: Table 21 results, Figure 13 (PR #4), the R6 typo, and the 4.5.1 Innoslate wording.
+
+---
