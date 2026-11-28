@@ -1,0 +1,23 @@
+Concurrent interpretation requests (SPEC section 3 "Concurrent requests"; SR 2.1.1, SR 1.3.2, SR 2.1.3)
+Date: 2026-11-28. Machine: Apple M2 Pro, 16 GB. Runtime: LM Studio, qwen2.5-7b-instruct-1m (Q4_K_M, pinned, ADR-0009),
+temperature 0, seed 5151, max_tokens 512. Input: the five-requirement measurement scenario (tools/measure_uc1.py SCENARIO_TEXT).
+
+1. Adapter only (propose_criteria per requirement), after one warm-up call:
+   sequential 42.0 s   per request 16.3 10.0 6.8 6.9 1.9 s
+   5 at once  30.1 s   per request 30.0 23.8 18.2 18.1 21.1 s  (REQ-5 waited for a free LM Studio slot)
+   valid 5/5 both ways; replies byte-identical for all 5 requirements
+
+2. End to end through F.1.1 propose_mapping (request, send, validate with retry, present), after one warm-up:
+   LLM_CONCURRENT_REQUESTS=1  41.8 s   all 5 proposed
+   LLM_CONCURRENT_REQUESTS=4  26.7 s   all 5 proposed
+   LLM_CONCURRENT_REQUESTS=1  42.7 s   all 5 proposed
+   LLM_CONCURRENT_REQUESTS=4  24.4 s   all 5 proposed
+   presented mapping identical in all four runs
+
+Why per-request time goes up while the total goes down: LM Studio generates the concurrent replies together, so each
+reply is slower but they finish at about the same time. Generation dominates (token_probe.txt: 0.034 s per output token,
+0.18 s fixed), so the prompt is not the bottleneck.
+
+Not adopted: asking the model for compact one-line JSON cut the five requests from 761 to 428 output tokens (43.4 s to
+25.9 s) but changed the proposed criteria for 4 of 5 requirements. That would void the trade study's 150/150 validity
+measurement, so it is a team decision, not made here.

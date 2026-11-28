@@ -53,6 +53,7 @@ shown in the second column. "Status" is the state of the test in this build (202
 |---|---|---|---|---|---|
 | SR 1.1.1 | F.1 `request_benchmark_evidence`; F.6 | 5.1.6.1 | SN-TL-07 | test_SR_1_1_1_accepts_designated_criteria_rejects_weighted_without_weight | pass |
 | SR 1.1.1 (empty mapping rejected; team 2026-11-22, contract A39) | F.1.1 `split_confirmed_mapping`, `compile_decision_basis`; C.1.1.4; confirm route | 5.1.6.1 | SN-TL-07 | test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point, test_SR_1_1_1_confirm_with_no_criterion_kept_returns_review_page_with_message | pass |
+| SR 2.1.1, SR 1.3.2 (concurrent interpretation requests; SPEC §3 "Concurrent requests", 2026-11-28) | F.1.1 `propose_mapping`; F.8 `runtime_config` | 5.3.1.1 | SN-TL-08 | test_SPEC3_concurrent_requests_setting, test_SR_2_1_1_concurrent_requests_keep_order_and_own_replies, test_SR_2_1_1_concurrency_is_bounded, test_SPEC3_concurrent_retry_once_per_requirement, test_SR_2_1_3_concurrent_result_equals_sequential | pass |
 | SR 1.1.2 | F.1 `present_ranking_and_sensitivity`; F.7 | 5.1.2.1 | SN-TL-02 | test_SR_1_1_2_figures_stored_with_source_and_date_unsourced_rejected | pass |
 | SR 1.1.3 | F.1 `record_decision`; F.6 | 5.1.3.2 | SN-TL-09 | test_SR_1_1_3_selection_appears_unchanged_in_record | pass |
 | SR 1.1.4 | F.1 `present_criteria_mapping`; F.8 | 5.1.1.2 | SN-TL-01 | test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged | pass |
