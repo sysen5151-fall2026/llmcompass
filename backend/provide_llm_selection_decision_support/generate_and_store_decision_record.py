@@ -86,7 +86,7 @@ def generate_and_store_decision_record(selection_rationale: dict, model_selectio
     # SR 1.2.2 -- each of these sections must be filled in (contract 422, A27) ...
     empty = [k for k in DECISION_BASIS_SECTIONS if not basis.get(k)]
     # ... except weights for a hard-only mapping: "When the confirmed mapping has hard constraints
-    # only, the decision record shall show empty weights" (SR 1.2.2, contract A34, deviation log D-23)
+    # only, the decision record shall show empty weights" (SR 1.2.2, contract A38, deviation log D-23)
     hard_only = bool(basis.get("criteria_mapping")) and all(
         c.get("designation") == "hard" for c in basis["criteria_mapping"])
     if hard_only and "weights" in empty:
@@ -99,6 +99,9 @@ def generate_and_store_decision_record(selection_rationale: dict, model_selectio
     if "score_breakdown" in selection_rationale:
         record["score_breakdown"] = selection_rationale["score_breakdown"]
     record["excluded"] = selection_rationale.get("excluded", [])  # SN-TL-07 / 5.1.6.3
+    if "requested_models" in selection_rationale:
+        # SR 1.4.1.8 (UC.1.18, StR 5.1.6.3) -- the models not compared stay visible when the record is reopened
+        record["requested_models"] = selection_rationale["requested_models"]
     record["selected_model"] = model_selection  # SR 1.1.3 -- unchanged; None = UC alt flow 15a
     record["record_id"] = f"REC-{uuid.uuid4().hex}"
     store_decision_record(record)

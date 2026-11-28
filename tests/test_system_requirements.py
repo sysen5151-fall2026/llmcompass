@@ -654,6 +654,61 @@ def test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart(p
         generate(copy.deepcopy(rationale), "model-not-ranked")
 
 
+def _known(name, vendor, intelligence):
+    return {"name": name, "slug": name.lower().replace(" ", "-"), "vendor": vendor,
+            "intelligence_index": intelligence}
+
+
+def test_SR_1_4_1_8_named_non_catalog_models_reported_in_presented_ranking_and_record():
+    # "Stated requirements that name a model on the known-models list but not in the catalog, or a model-like name on neither, give one entry per model in the presented ranking and the decision record, with reason not_in_catalog or not_recognised and at most three catalog alternatives. Catalog models are not listed, and the exclusions and ranking are unchanged. With no known-models list, both state that the check could not run."
+    criteria = confirmed_criteria()
+    weighted = [c for c in criteria if c["designation"] == "weighted"]
+    hard = [c for c in criteria if c["designation"] == "hard"]
+    pool = known_answer_candidates() + [candidate("model-x", 300_000, 0.5, residency=("EU",))]
+    for c, vendor in zip(pool, ("Acme", "Acme", "Beta", "Beta")):
+        c["vendor"] = vendor
+    known = [_known(c["model_name"], c["vendor"], 50) for c in pool] + [
+        _known("Acme Nova 9", "Acme", 80), _known("Acme Nova 7", "Acme", 70), _known("Zeta 2", "Zeta", 40)]
+    named = {"Acme Nova 9": "not_in_catalog", "Zeta 2": "not_in_catalog", "Acme Nova 12": "not_recognised"}
+    text = "Compare model-1 with Acme Nova 9, Zeta 2 and Acme Nova 12; data must stay in the US."
+
+    receive = sub("retrieve_model_data", "receive_model_data")
+    check = sub("retrieve_model_data", "check_requested_models")
+    apply_hard = sub("apply_hard_constraints", "apply_hard_constraints")
+    rank_fn = sub("score_and_rank_candidates", "score_and_rank_candidates")
+    analyze = sub("analyze_ranking_sensitivity", "analyze_ranking_sensitivity")
+    report = sub("report_selection_rationale", "report_selection_rationale")
+    generate = sub("generate_and_store_decision_record", "generate_and_store_decision_record")
+    basis = {"requirements": [text], "criteria_mapping": criteria,
+             "weights": {c["criterion_id"]: c["weight"] for c in weighted}}
+
+    def run(known_models):
+        evidence = receive(copy.deepcopy(pool))
+        requested = check([text], evidence, known_models=known_models)
+        eligible, exclusions = apply_hard(evidence, hard_constraints=hard)
+        ranking = rank_fn(eligible, weighted_criteria=weighted)
+        presented, rationale = report(ranking, exclusions, analyze(ranking, weighted_criteria=weighted), requested)
+        return presented, generate(rationale, None, basis)
+
+    presented, record = run(copy.deepcopy(known))
+    for shown in (presented["requested_models"], record["requested_models"]):
+        assert shown["catalog_check"] == "ran"
+        entries = shown["requested_not_compared"]
+        assert {e["name_as_written"]: e["reason"] for e in entries} == named  # 100%, once each, no catalog model
+        catalog_names = {c["model_name"] for c in pool}
+        for e in entries:
+            assert len(e["suggestions"]) <= 3 and set(e["suggestions"]) <= catalog_names, e
+    plain = report(rank_fn(apply_hard(receive(copy.deepcopy(pool)), hard_constraints=hard)[0],
+                           weighted_criteria=weighted),
+                   apply_hard(receive(copy.deepcopy(pool)), hard_constraints=hard)[1],
+                   {"method": "-", "ranking_is_stable": None, "unstable_pairs": []})[0]
+    assert presented["ranking"] == plain["ranking"] and presented["excluded"] == plain["excluded"]
+
+    presented, record = run(None)
+    for shown in (presented["requested_models"], record["requested_models"]):
+        assert shown == {"catalog_check": "could_not_run", "requested_not_compared": []}
+
+
 
 # 1.1.6-1.1.8 Input requirements for the three F.1 controls -----------------------
 # (Architecture Definition Report, 2026-10-28; SPEC.md section 6.) The controls
@@ -1088,7 +1143,7 @@ def test_SR_2_4_1_no_paid_external_calls_per_comparison(monkeypatch):
     assert attempts == [], attempts
 
 
-# SR 1.2.2, hard-constraint-only mapping (A34, amends A27; deviation log D-23) ---------
+# SR 1.2.2, hard-constraint-only mapping (A38, amends A27; deviation log D-23) ---------
 # "The LLM Compass shall provide Decision record to the Technical Lead. When the confirmed
 # mapping has hard constraints only, the decision record shall show empty weights."
 # Verification: when the confirmed mapping has hard constraints only, the record is still
@@ -1129,7 +1184,7 @@ def hard_only_rationale(outcome):
 @pytest.mark.parametrize("outcome", ["all_pass", "all_excluded"])
 def test_SR_1_2_2_hard_only_record_stored_with_empty_weights(outcome, tmp_path, monkeypatch):
     # SR 1.2.2: "When the confirmed mapping has hard constraints only, the decision record shall
-    # show empty weights." A34: weights may be {} exactly when no criterion is weighted, and
+    # show empty weights." A38: weights may be {} exactly when no criterion is weighted, and
     # F.1.7 (generateAndStoreDecisionRecord) then stores the record.
     import importlib
 
@@ -1156,7 +1211,7 @@ def test_SR_1_2_2_hard_only_record_stored_with_empty_weights(outcome, tmp_path, 
 @pytest.mark.parametrize("case", ["empty_weights_with_weighted_criterion", "empty_criteria_mapping",
                                   "empty_requirements"])
 def test_SR_1_2_2_record_still_refused_when_a_section_is_wrongly_empty(case, tmp_path, monkeypatch):
-    # SR 1.2.2 / A34: empty weights are valid only for a hard-only mapping. Still ValueError (422):
+    # SR 1.2.2 / A38: empty weights are valid only for a hard-only mapping. Still ValueError (422):
     # empty weights while the mapping has a weighted criterion, empty requirements, empty mapping.
     monkeypatch.setenv("DECISION_RECORD_DIR", str(tmp_path))
     basis = {"requirements": [HARD_ONLY_TEXT], "criteria_mapping": hard_only_mapping(), "weights": {}}
@@ -1174,7 +1229,7 @@ def test_SR_1_2_2_record_still_refused_when_a_section_is_wrongly_empty(case, tmp
 
 def test_SR_1_2_2_scenario_04_hard_only_record_has_empty_weights(monkeypatch):
     # SR 1.2.2: "When the confirmed mapping has hard constraints only, the decision record shall
-    # show empty weights." (A34) SCENARIO_04 is hard-only; UC.1 through F.1 on the stored catalog.
+    # show empty weights." (A38) SCENARIO_04 is hard-only; UC.1 through F.1 on the stored catalog.
     monkeypatch.setenv("BENCHMARK_SOURCE", "file")
     criteria = scenario_criteria()["SCENARIO_04"]
     assert not any(c["designation"] == "weighted" for c in criteria)
@@ -1189,7 +1244,7 @@ def test_SR_1_2_2_scenario_04_hard_only_record_has_empty_weights(monkeypatch):
 
 def test_SR_1_2_2_web_confirm_hard_only_mapping_produces_record_with_empty_weights(tmp_path, monkeypatch):
     # SR 1.2.2: "When the confirmed mapping has hard constraints only, the decision record shall
-    # show empty weights." (A34) The web confirm path (POST /confirm) with a single hard criterion.
+    # show empty weights." (A38) The web confirm path (POST /confirm) with a single hard criterion.
     pytest.importorskip("flask")  # CI installs pytest only
     from app import run_confirmed_mapping
 
@@ -1202,11 +1257,11 @@ def test_SR_1_2_2_web_confirm_hard_only_mapping_produces_record_with_empty_weigh
     assert out["record"] is not None and out["record"]["weights"] == {}
 
 
-# SR 1.1.1, empty confirmed mapping (team decision 2026-11-22; contract v1.3.0 A35) ---------
+# SR 1.1.1, empty confirmed mapping (team decision 2026-11-22; contract v1.4.0 A39) ---------
 # "The LLM Compass shall reject a confirmed criteria mapping that contains no criterion, and ask
 # the Technical Lead to keep or enter at least one criterion."
 # Verification: "An empty confirmed mapping is rejected with a message on the review page, and
-# nothing is ranked or stored." A35: ConfirmedCriteriaMapping minItems 1; distributeConfirmedMapping,
+# nothing is ranked or stored." A39: ConfirmedCriteriaMapping minItems 1; distributeConfirmedMapping,
 # splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one.
 
 def test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point():

@@ -434,10 +434,10 @@ def test_SR_1_1_1_weighted_criterion_without_weight_rejected_422(client, runtime
 
 
 # Superseded 2026-11-22 (user decision): SR 1.2.2's Innoslate statement now requires a record with
-# empty weights for a hard-only mapping (contract v1.2.0 A34 amends A27; deviation log D-23, T-8).
+# empty weights for a hard-only mapping (contract v1.3.0 A38 amends A27; deviation log D-23, T-8).
 # The assertion below is kept unchanged as the old rule's record. Strict, so the marker must be
 # removed if the old behaviour ever comes back. The new rule is tested by test_SR_1_2_2_*.
-@pytest.mark.xfail(strict=True, reason="A27 superseded by SR 1.2.2 / A34: hard-only mapping now stores a record")
+@pytest.mark.xfail(strict=True, reason="A27 superseded by SR 1.2.2 / A38: hard-only mapping now stores a record")
 def test_A27_hard_only_mapping_shows_ranking_without_record(client, runtime):
     # PLAN / A27 / D-23: a record F.1.7 rejects (no weighted criterion) shows the ranking with the
     # rejection message instead of a record_id
@@ -475,10 +475,10 @@ def test_D29_same_criterion_id_in_two_replies_confirms_with_defaults(client, run
     assert len(ids) == len(set(ids)) == 2
 
 
-# SR 1.1.1 (team decision 2026-11-22; contract v1.3.0 A35): "The LLM Compass shall reject a
+# SR 1.1.1 (team decision 2026-11-22; contract v1.4.0 A39): "The LLM Compass shall reject a
 # confirmed criteria mapping that contains no criterion, and ask the Technical Lead to keep or
 # enter at least one criterion." Verification: "An empty confirmed mapping is rejected with a
-# message on the review page, and nothing is ranked or stored." A35: the web confirm step shows
+# message on the review page, and nothing is ranked or stored." A39: the web confirm step shows
 # the review page again with the message (422).
 EMPTY_MAPPING_MESSAGE = re.compile(r"at least one criteri|no criteri|empty (confirmed )?(criteria )?mapping",
                                    re.IGNORECASE)

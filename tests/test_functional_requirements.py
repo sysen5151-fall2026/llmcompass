@@ -1237,7 +1237,7 @@ def test_CR_2_3_1_requests_and_accepted_responses_conform(scenario_id):
 
 def test_CR_1_1_1_criteria_mapper_rejects_empty_confirmed_mapping():
     # CR 1.1.1 (team decision 2026-11-22): "The Criteria Mapper shall reject a confirmed criteria
-    # mapping that contains no criterion." Contract v1.3.0 A35: ConfirmedCriteriaMapping minItems 1;
+    # mapping that contains no criterion." Contract v1.4.0 A39: ConfirmedCriteriaMapping minItems 1;
     # distributeConfirmedMapping raises ValueError / 422 on an empty one.
     _, requirement_set = interpret(STATED_TEXT)
     with pytest.raises(ValueError):

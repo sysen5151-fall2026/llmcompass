@@ -132,7 +132,7 @@ def split_confirmed_mapping(confirmed_criteria_mapping: list, *,
     out: weighted_criteria (5.3), hard_constraints (5.2), required_metrics (5.1).
     """
     known_metrics = KNOWN_METRICS if known_metrics is None else known_metrics
-    # SR 1.1.1 second sentence (team, 2026-11-22; contract A35): an empty confirmed mapping is rejected
+    # SR 1.1.1 second sentence (team, 2026-11-22; contract A39): an empty confirmed mapping is rejected
     if not confirmed_criteria_mapping:
         raise ValueError("The confirmed criteria mapping is empty: keep or enter at least one criterion (SR 1.1.1).")
     # SR 1.4.1.1 (SN-TL-07 / 5.1.6.1) -- a weighted criterion without a weight is rejected (validate_criterion),
