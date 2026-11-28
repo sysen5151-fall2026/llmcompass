@@ -71,6 +71,67 @@ def rank(candidates: list, criteria: list, today, *, staleness_threshold: timede
     return {"ranked": ranked, "excluded": excluded}
 
 
+DAYS_PER_MONTH = 30  # SPEC section 2 cost formula
+
+
+def monthly_cost(candidate: dict, requests_per_day, input_tokens, output_tokens) -> float:
+    # SN-PO-02 / 5.2.1.1 (SR 1.4.1.6) -- SPEC section 2: requests_per_day * 30 *
+    # (input_tokens * input_price + output_tokens * output_price) / 1,000,000, in USD
+    input_price = candidate["input_price"]["value"]
+    output_price = candidate["output_price"]["value"]
+    return requests_per_day * DAYS_PER_MONTH * (input_tokens * input_price
+                                                + output_tokens * output_price) / 1_000_000
+
+
+def _exceeds(value, operator: str, threshold) -> bool:
+    # Strictly better than the threshold. Only ">=" and "<=" have a direction; a criterion
+    # with "==", "in" or no threshold can be met but not exceeded (deviation log D-30).
+    if threshold is None or value is None:
+        return False
+    if operator == ">=":
+        return value > threshold
+    if operator == "<=":
+        return value < threshold
+    return False
+
+
+def over_capability(result: dict, candidates: list, criteria: list, usage: dict) -> dict:
+    # SN-PO-06 / 5.2.4.1 (SR 1.4.1.6) -- flag ranked candidates that exceed every capability
+    # criterion; premium = their monthly cost minus that of the cheapest candidate meeting all
+    # requirements. Capability criteria are told apart by category (SPEC section 3).
+    from .apply_hard_constraints import _meets
+    from .retrieve_model_data import _metric_figure
+
+    by_id = {c["model_id"]: c for c in candidates}
+    ranked = [by_id[e["model_id"]] for e in result.get("ranked", []) if e["model_id"] in by_id]
+    capability = [c for c in criteria if c.get("category") == "capability"]
+    if not capability:  # nothing to exceed: no candidate is flagged
+        return {}
+
+    def value(cand, criterion):
+        fig = _metric_figure(cand, criterion["metric"])
+        return fig["value"] if fig is not None else None
+
+    def meets_all(cand):  # every requirement with a threshold is met (hard ones already are)
+        for c in criteria:
+            if c.get("threshold") is None:
+                continue
+            v = value(cand, c)
+            if v is None or not _meets(v, c["operator"], c["threshold"]):
+                return False
+        return True
+
+    def cost(cand):
+        return monthly_cost(cand, usage["requests_per_day"], usage["input_tokens"], usage["output_tokens"])
+
+    passing = [cand for cand in ranked if meets_all(cand)]
+    if not passing:
+        return {}
+    cheapest = min(cost(cand) for cand in passing)
+    return {cand["model_id"]: cost(cand) - cheapest for cand in passing
+            if all(_exceeds(value(cand, c), c["operator"], c.get("threshold")) for c in capability)}
+
+
 def _flips(candidates: list, criteria: list, today, *, sensitivity_policy: tuple = WEIGHT_FACTORS) -> dict:
     # SN-TL-05 / 5.1.4.1 -- F.1.5 on rank's ranking: {pair: the weight changes that flip it}
     weighted = [c for c in criteria if c["designation"] == "weighted"]

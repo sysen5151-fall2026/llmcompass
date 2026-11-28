@@ -1379,3 +1379,36 @@ new "one per line" instruction, and asked what "Requested but not compared" mean
 - Nothing from either 2026-11-28 entry is committed or pushed beyond the merge commit 703028f.
 
 ---
+
+## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Push the work to a new branch, list the failing tests, and remove the strict xfail on the
+unknown-record test. Asked whether the Product Owner "not implemented" functions were needed, then
+asked to build the two that are fully specified.
+
+**Output:**
+- Branch `ui-redesign-concurrent-interpretation` pushed with two commits (a642c5d concurrent
+  interpretation, 852e368 UI). The Section 3.3 write-up and `.impeccable/` were left out.
+- `tests/test_technical_lead.py`: strict xfail removed from
+  `test_SN_TL_06_5_1_5_1_unknown_record_is_not_found` only (team decision); assertion unchanged.
+  Logged as deviation-log T-9.
+- `provide_llm_selection_decision_support/__init__.py`:
+  - `monthly_cost`: the SPEC §2 formula (SN-PO-02 / 5.2.1.1).
+  - `over_capability`: flags candidates that beat every capability threshold, with the premium over
+    the cheapest candidate meeting all requirements (SN-PO-06 / 5.2.4.1). The undefined cases (`==`,
+    `in`, null threshold, no capability criterion) are read conservatively; deviation log D-30.
+- `docs/traceability.md`:
+  - a row for the two functions;
+  - 5.2.2.1 (trade-off summaries) and 5.2.3.1 (risk fields) added to "Stakeholder requirements not
+    met", because the restricted term list and the risk scales are undecided.
+- `docs/PLAN.md`: new section.
+- Verified: suite 336 passed, 8 failed, 3 xfailed. The 8 are the 3 Product Owner gaps and the 5 timed
+  walkthroughs.
+
+**Still open:**
+- The team should confirm D-30.
+- The UI has no fields yet for requests/day and tokens per request, so the cost figures are not shown
+  in the app.
+- These changes are not committed.
+
+---

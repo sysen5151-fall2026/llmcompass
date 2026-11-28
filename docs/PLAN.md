@@ -1431,3 +1431,17 @@ Presentation only in the templates; no route, form field or F.1 call changed (SR
   `docs/validation/concurrent-interpretation.txt` (42 s to 25 s, same mapping).
 - Not done (team decision): compact one-line JSON in the prompt halves the output tokens but changes
   the proposed criteria, which voids the trade study's validity measurement.
+
+## Product Owner: monthly cost and over-capability (SN-PO-02, SN-PO-06; 2026-11-28)
+
+- F.1 boundary (`provide_llm_selection_decision_support/__init__.py`, SPEC §4 signatures):
+  - `monthly_cost(candidate, requests_per_day, input_tokens, output_tokens)`: the SPEC §2 formula (5.2.1.1).
+  - `over_capability(result, candidates, criteria, usage)`: ranked candidates that strictly beat every
+    capability threshold, with premium over the cheapest candidate meeting all requirements (5.2.4.1).
+    The undefined cases are read conservatively (deviation log D-30).
+- Tests (already written, red until now): test_SN_PO_02_5_2_1_1 (2 cases), test_SN_PO_06_5_2_4_1. All pass.
+- Not built, recorded as known gaps (traceability): 5.2.2.1 `tradeoff_summaries` (restricted term list
+  undefined, SR 2.1.6) and 5.2.3.1 `risk_report` (risk scales undecided, no data).
+- Not yet shown in the web UI: SPEC §2 has the operator enter requests/day and tokens per request,
+  and the current form has no fields for them.
+
