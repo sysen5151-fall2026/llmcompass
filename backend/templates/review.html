@@ -1,81 +1,206 @@
 {% extends "base.html" %}
+{% set step = 2 %}
+{% set total = presented.requirements | length %}
+{% set failed = presented.requirements | selectattr("status", "equalto", "interpretation_failed") | list %}
+{% set ns_count = namespace(c=0) %}
+{% for e in presented.requirements %}{% set ns_count.c = ns_count.c + (e.criteria | length) %}{% endfor %}
+{% block pagehead %}
+  <h1>Review criteria</h1>
+  <p class="desc">Check the criteria the local model proposed for each requirement. Change
+    thresholds, choose how each criterion is used, and add any that are missing. Nothing is
+    ranked until you confirm.</p>
+{% endblock %}
+{% block styles %}
+    .summary { display: flex; flex-wrap: wrap; margin-bottom: 24px; }
+    .summary div { padding: 4px 24px 4px 0; margin-right: 24px; border-right: 1px solid var(--border); }
+    .summary div:last-child { border-right: 0; }
+    .summary .k { font-size: .75rem; color: var(--text-2); }
+    .summary .v { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .usage { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 32px;
+             color: var(--text-2); margin-bottom: 24px; }
+    .usage strong { color: var(--text); font-weight: 600; }
+    .req { margin-bottom: 24px; }
+    .req .toolbar { border-bottom: 1px solid var(--border); align-items: flex-start; }
+    .req .rid { font-family: var(--mono); font-size: .75rem; color: var(--text-3); }
+    .req h2 { font-size: 1rem; font-weight: 600; margin-top: 2px; }
+    .req .explain { padding: 12px 16px; color: var(--text-2); border-bottom: 1px solid var(--border); }
+    .crit { table-layout: fixed; }
+    .crit th:nth-child(1) { width: 64px; } .crit th:nth-child(3) { width: 120px; } .crit th:nth-child(4) { width: 200px; }
+    .crit th:nth-child(5) { width: 112px; } .crit th:nth-child(6) { width: 152px; } .crit th:nth-child(7) { width: 120px; }
+    .crit td { vertical-align: middle; padding-top: 10px; padding-bottom: 10px; }
+    .crit td:first-child { vertical-align: top; padding-top: 14px; }
+    .crit .metric { font-family: var(--mono); font-size: .8125rem; font-weight: 600; color: var(--text); margin: 0; letter-spacing: 0; }
+    .crit .why { color: var(--text-2); font-size: .8125rem; margin-top: 2px; }
+    .crit select, .crit input.num { width: 100%; }
+    .rule { display: flex; align-items: center; gap: 8px; }
+    .rule .op { font-family: var(--mono); font-size: .8125rem; color: var(--text-2); width: 20px; flex: none; }
+    .rule input { flex: 1; min-width: 0; }
+    .unit { font-size: .75rem; color: var(--text-3); margin-top: 4px; }
+    .cap { text-transform: capitalize; }
+    details.add { border-top: 1px solid var(--border); }
+    details.add > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+                            color: var(--link); min-height: 40px; padding: 0 16px; margin: 4px 0; }
+    details.add > summary::-webkit-details-marker { display: none; }
+    details.add > summary:hover { background: var(--field-hover); }
+    .add-grid { display: grid; grid-template-columns: minmax(200px, 2fr) 96px minmax(140px, 1.2fr) minmax(120px, 1fr) 152px 104px;
+                gap: 16px; padding: 4px 16px 0; }
+    .add-grid select, .add-grid input { width: 100%; }
+    details.add .helper { padding: 0 16px 16px; }
+    .footer { position: sticky; bottom: 0; z-index: 2; margin-top: 8px; display: flex; justify-content: flex-end;
+              align-items: stretch; background: var(--layer); border: 1px solid var(--border);
+              box-shadow: 0 -2px 6px rgba(0,0,0,.1); }
+    .footer .info { flex: 1; display: flex; align-items: center; padding: 0 16px; color: var(--text-2); gap: 16px; }
+    .footer .btn { min-width: 200px; }
+    @media (max-width: 960px) {
+      .add-grid { grid-template-columns: 1fr 1fr; }
+      .add-grid .wide { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .crit, .crit tbody { display: block; table-layout: auto; }
+      .crit thead { display: none; }
+      .crit tr { display: grid; grid-template-columns: 24px 1fr 1fr; gap: 12px; padding: 16px; border-top: 1px solid var(--border); }
+      .crit td { display: block; padding: 0 !important; border: 0; }
+      .crit td.c-metric { grid-column: 2 / -1; }
+      .crit td.c-rule { grid-column: 1 / -1; }
+      .crit td.c-cat { grid-column: 1 / 3; }
+      .crit td.c-fit { grid-column: 3 / 4; }
+      .crit td.c-use { grid-column: 1 / 3; }
+      .crit td.c-rule { order: 1; } .crit td.c-use, .crit td.c-weight { order: 2; }
+      .summary { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .summary div { margin-right: 12px; padding-right: 12px; }
+      .crit td[data-label]::before { content: attr(data-label); display: block; font-size: .75rem; color: var(--text-2);
+                                     margin-bottom: 4px; text-transform: none; }
+      .footer { margin-left: -16px; margin-right: -16px; border-left: 0; border-right: 0; flex-wrap: wrap; }
+      .footer .info { flex-basis: 100%; padding: 12px 16px; }
+      .footer .btn { flex: 1; min-width: 0; }
+    }
+{% endblock %}
 {% block content %}
   {# UC.1.6 Present proposed mapping for review -> UC.1.9 Confirm (CR 1.2.4, CR 1.4.3, CR 1.3.6, CR 2.1.1) #}
-  <p class="steps">Step 2 of 3 — review the proposed criteria. Keep, edit or remove each one, set hard or
-    weighted and the weights, add any criterion the model missed, then confirm.</p>
+  <div class="summary">
+    <div><p class="k">Requirements</p><p class="v">{{ total }}</p></div>
+    <div><p class="k">Criteria proposed</p><p class="v">{{ ns_count.c }}</p></div>
+    <div><p class="k">Need manual entry</p><p class="v">{{ failed | length }}</p></div>
+  </div>
+  <div class="usage">
+    <p><strong>Must pass:</strong> a model that does not meet it is excluded from the ranking.</p>
+    <p><strong>Scored:</strong> counts toward the score, in proportion to its weight.</p>
+  </div>
 
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  {% if error %}
+  <div class="note note-error" role="alert">
+    <svg width="20" height="20" aria-hidden="true"><use href="#i-error"/></svg>
+    <div><p class="t">The criteria could not be confirmed</p><p>{{ error }}</p></div>
+  </div>
+  {% endif %}
 
-  <form method="post" action="/confirm">
+  {% if total and failed | length == total %}
+  <div class="note note-warning">
+    <svg width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg>
+    <div><p class="t">The local model did not return valid criteria for any requirement</p>
+      <p>Enter the criteria by hand, or check that LM Studio is running with <code>{{ runtime_model }}</code> loaded and start again.</p></div>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/confirm" data-loading="loading">
     <input type="hidden" name="pending" value="{{ pending }}">
     {% set ns = namespace(n=0) %}
     {% for entry in presented.requirements %}
       {% set k = loop.index0 %}
-      <div class="req">
-        <p><strong>{{ entry.requirement_id }}</strong> — {{ entry.requirement }}
+      {% set count = entry.criteria | length %}
+      <section class="req layer" aria-labelledby="req-{{ k }}">
+        <div class="toolbar">
+          <div>
+            <span class="rid">{{ entry.requirement_id }}</span>
+            <h2 id="req-{{ k }}">{{ entry.requirement }}</h2>
+          </div>
           {% if entry.status == "interpretation_failed" %}
-            <span class="status failed">interpretation_failed</span>
+            <span class="status err">Needs manual entry</span>
+          {% elif entry.no_suitable_proxy %}
+            <span class="status warn">No suitable metric</span>
           {% else %}
-            <span class="status">proposed</span>{% if entry.no_suitable_proxy %} (no suitable proxy){% endif %}
+            <span class="status ok">{{ count }} proposed</span>
           {% endif %}
-        </p>
+        </div>
 
         {% if entry.status == "interpretation_failed" %}
-          <p class="hint">The language model did not return valid criteria twice, so none were made up.
-            Enter the criteria for this requirement by hand below.</p>
+          <p class="explain">The local model did not return a valid answer after two attempts
+            (status <code>interpretation_failed</code>). Nothing was filled in. Add the criteria below.</p>
         {% elif entry.no_suitable_proxy %}
-          <p class="hint">The model found no metric that stands in for this requirement. Add one by hand if you know one.</p>
+          <p class="explain">None of the available metrics is a reasonable measure of this requirement,
+            so the model proposed nothing. Add a criterion below if you know a suitable measure.</p>
         {% endif %}
 
         {% if entry.criteria %}
-        <div class="scroll"><table>
-          <tr><th>Keep</th><th>Metric</th><th>Operator</th><th>Threshold</th><th>Unit</th>
-              <th>Proxy strength</th><th>Category</th><th>Hard / weighted</th><th>Weight</th><th>Rationale</th></tr>
+        <div class="table-wrap"><table class="crit">
+          <thead><tr><th>Keep</th><th>Criterion</th><th>Category</th><th>Threshold</th><th>Fit</th><th>Use as</th><th>Weight</th></tr></thead>
+          <tbody>
           {% for c in entry.criteria %}
             {% set n = ns.n %}
             {% set d = default_designation(c) %}
+            {% set fit = {"strong": "ok", "moderate": "mid", "weak": "warn"}.get(c.proxy_strength, "") %}
             <tr>
-              <td><input type="checkbox" name="keep_{{ n }}" checked aria-label="keep {{ c.criterion_id }}"></td>
-              <td>{{ c.metric }}</td>
-              <td>{{ c.operator }}</td>
-              <td><input type="text" class="num" name="threshold_{{ n }}" value="{{ show_threshold(c.threshold) }}"></td>
-              <td>{{ c.unit }}</td>
-              <td><strong>{{ c.proxy_strength }}</strong></td>
-              <td>{{ c.category }}</td>
-              <td><select name="designation_{{ n }}">
-                    <option value="weighted" {% if d == "weighted" %}selected{% endif %}>weighted</option>
-                    <option value="hard" {% if d == "hard" %}selected{% endif %}>hard</option>
-                  </select></td>
-              <td><input type="number" step="any" min="0" class="num" name="weight_{{ n }}" value="1"></td>
-              <td class="rationale">{{ c.rationale }}</td>
+              <td><input type="checkbox" name="keep_{{ n }}" id="keep_{{ n }}" checked aria-label="Keep {{ c.metric }}"></td>
+              <td class="c-metric"><label for="keep_{{ n }}" class="metric">{{ c.metric }}</label>
+                <p class="why">{{ c.rationale }}</p></td>
+              <td class="c-cat cap" data-label="Category">{{ c.category }}</td>
+              <td class="c-rule" data-label="Threshold">
+                <div class="rule"><span class="op">{{ c.operator }}</span>
+                  <input type="text" class="num" name="threshold_{{ n }}" value="{{ show_threshold(c.threshold) }}"
+                         aria-label="Threshold for {{ c.metric }}"></div>
+                <p class="unit">{{ c.unit }}</p>
+              </td>
+              <td class="c-fit" data-label="Fit"><span class="status {{ fit }} cap" title="How well the metric measures the requirement">{{ c.proxy_strength }}</span></td>
+              <td class="c-use" data-label="Use as"><select name="designation_{{ n }}" data-weight="weight_{{ n }}" aria-label="Use {{ c.metric }} as">
+                  <option value="weighted" {% if d == "weighted" %}selected{% endif %}>Scored</option>
+                  <option value="hard" {% if d == "hard" %}selected{% endif %}>Must pass</option>
+                </select></td>
+              <td class="c-weight" data-label="Weight"><input type="number" step="any" min="0" class="num" name="weight_{{ n }}" value="1"
+                         aria-label="Weight for {{ c.metric }}"></td>
             </tr>
             {% set ns.n = ns.n + 1 %}
           {% endfor %}
+          </tbody>
         </table></div>
         {% endif %}
 
-        <h3>Add a criterion for {{ entry.requirement_id }}</h3>
-        <div class="scroll"><table>
-          <tr><th>Metric</th><th>Operator</th><th>Threshold</th><th>Unit</th><th>Hard / weighted</th><th>Weight</th></tr>
-          <tr>
-            <td><select name="new_{{ k }}_metric">
-                  <option value="">—</option>
-                  {% for m in known_metrics %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
-                </select></td>
-            <td><select name="new_{{ k }}_operator">
-                  {% for op in [">=", "<=", "==", "in"] %}<option value="{{ op }}">{{ op }}</option>{% endfor %}
-                </select></td>
-            <td><input type="text" class="num" name="new_{{ k }}_threshold" placeholder="e.g. 128000 or US, EU"></td>
-            <td><input type="text" class="num" name="new_{{ k }}_unit"></td>
-            <td><select name="new_{{ k }}_designation">
-                  <option value="weighted">weighted</option><option value="hard">hard</option>
-                </select></td>
-            <td><input type="number" step="any" min="0" class="num" name="new_{{ k }}_weight" value="1"></td>
-          </tr>
-        </table></div>
-      </div>
+        <details class="add"{% if not entry.criteria %} open{% endif %}>
+          <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-add"/></svg>Add criterion</summary>
+          <div class="add-grid">
+            <div class="wide"><label for="new_{{ k }}_metric">Metric</label>
+              <select id="new_{{ k }}_metric" name="new_{{ k }}_metric">
+                <option value="">Select a metric</option>
+                {% for m in known_metrics %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+              </select></div>
+            <div><label for="new_{{ k }}_operator">Operator</label>
+              <select id="new_{{ k }}_operator" name="new_{{ k }}_operator">
+                {% for op in [">=", "<=", "==", "in"] %}<option value="{{ op }}">{{ op }}</option>{% endfor %}
+              </select></div>
+            <div><label for="new_{{ k }}_threshold">Threshold</label>
+              <input type="text" id="new_{{ k }}_threshold" name="new_{{ k }}_threshold" placeholder="128000 or US, EU"></div>
+            <div><label for="new_{{ k }}_unit">Unit</label>
+              <input type="text" id="new_{{ k }}_unit" name="new_{{ k }}_unit" placeholder="tokens"></div>
+            <div><label for="new_{{ k }}_designation">Use as</label>
+              <select id="new_{{ k }}_designation" name="new_{{ k }}_designation" data-weight="new_{{ k }}_weight">
+                <option value="weighted">Scored</option><option value="hard">Must pass</option>
+              </select></div>
+            <div><label for="new_{{ k }}_weight">Weight</label>
+              <input type="number" step="any" min="0" id="new_{{ k }}_weight" name="new_{{ k }}_weight" value="1"></div>
+          </div>
+          <p class="helper">Leave Metric unselected to add nothing. For the "in" operator, separate values with commas.</p>
+        </details>
+      </section>
     {% endfor %}
-    <button type="submit">Confirm mapping</button>
+
+    <div class="footer">
+      <div class="info">
+        <span class="loading" id="loading" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span>
+          <span>Ranking models. Elapsed <span class="elapsed">0:00</span></span></span>
+        <span>Only the ticked criteria are used.</span>
+      </div>
+      <a class="btn btn-secondary" href="/">Start over</a>
+      <button type="submit" class="btn">Confirm and rank
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
   </form>
-  <p class="hint"><a href="/">Start again</a></p>
 {% endblock %}

@@ -1301,3 +1301,81 @@ proposed Innoslate item 16). Asked for the exact Innoslate text and the build.
 - Nothing is committed or pushed yet.
 
 ---
+
+## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Pull the latest main. Then, as a UI/UX expert, make the web app look more professional,
+trustworthy and user friendly, and make the text easier to read (phrasing as well as style).
+Finally, speed up the run, which takes a long time to load the criteria.
+
+**Output:**
+- Merge of origin/main (Lab 12.3 R4 fallback, commit 703028f). Lab 12.3 had added contract
+  assumptions A34-A37, and the unpushed SR 1.2.2 / SR 1.1.1 commits had also used A34 and A35. The
+  pushed numbers were kept, and ours became A38 and A39 (contract v1.4.0). References were
+  renumbered in code comments, test comments (no assertion changed), traceability, deviation log
+  and PLAN, and the stubs were regenerated. Stub check and conformance pass.
+- `backend/templates/base.html`, `index.html`, `review.html`, `result.html`: redesigned.
+  - One restrained design system, light and dark, with no external fonts or scripts.
+  - A three-step indicator and a line stating that requirements are interpreted on this machine.
+  - Plain-language headings and help text.
+  - "Scored" / "Must pass" labels; the form values are still weighted / hard.
+  - A criteria layout that fits a 390 px phone.
+  - Excluded models with readable reasons, and the evidence table collapsed with source domains.
+  - An elapsed-time busy state while the local model works.
+  - Every string the tests read is unchanged.
+- `backend/app.py`: plain-language titles for the first-page rejections; the model name is shown
+  in the review page's all-failed notice.
+- SPEC §3: new "Concurrent requests" row. `provide_requirement_interpretation` `runtime_config`
+  reads `LLM_CONCURRENT_REQUESTS` (1-8, default 1). `propose_criteria_mapping.propose_mapping`
+  runs the per-requirement interpret-and-retry step in a thread pool, in input order.
+  `tests/test_concurrent_interpretation.py`: 12 tests, red first, then green.
+- `.env.example`, `docs/deployment.md`: `LLM_CONCURRENT_REQUESTS=4`. The local `.env` was set to
+  4 as well (not committed).
+- `docs/validation/concurrent-interpretation.txt`: live LM Studio timings. End to end, the
+  five-requirement scenario took 41.8 / 42.7 s sequentially and 26.7 / 24.4 s with four at once,
+  with an identical mapping.
+- `docs/PLAN.md`, `docs/traceability.md`: new section and row.
+- Verified:
+  - Suite: 332 passed, the same 12 pre-existing failures, 3 xfailed.
+  - Screenshots at 1280 px and in a 390 px frame, light and dark, of the form, the review page,
+    the result page and both error states.
+
+**Still open:**
+- Compact one-line JSON output would roughly halve the interpretation time again (761 to 428
+  tokens), but it changed the proposed criteria for 4 of 5 requirements. This is a team decision,
+  because it voids the trade study's 150/150 validity measurement.
+- Nothing from this session is committed beyond the merge. The merge is not pushed.
+
+---
+
+## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** The user did not like the first redesign ("looks like an AI-made website"), questioned the
+new "one per line" instruction, and asked what "Requested but not compared" means. They chose an
+"Enterprise software" direction and asked for the data refresh to be run.
+
+**Output:**
+- `backend/templates/*.html`: redesigned again in an enterprise style.
+  - Dark top bar showing the local model name, white page header with a step indicator, and a light grey workspace.
+  - Square-cornered layers and data tables with grey header rows, and bottom-border input fields.
+  - Notifications with authored SVG icons. No pills, shadows or decorative motion.
+  - The loading bar was replaced by an inline spinner with elapsed time.
+  - The ranking table has one column per scored criterion.
+- "One per line" removed. The helper now states the existing behaviour, "Each line is treated as a
+  separate requirement" (A30, D-01/D-02).
+- `backend/app.py`: a context processor provides the runtime model name to every page; the
+  empty-input message was reworded.
+- Data refresh: the Artificial Analysis URL in the local `.env` (`/api/v2/data/llms/models`) now
+  returns HTTP 410 Gone. The failed pull was logged as `source_unavailable`, and the app kept using
+  the 10 Nov pull. Refreshed with the URL from `.env.example` (`/api/v2/language/models/free`, the
+  one the 10 Nov pull used): status ok, the same 14 candidates, 768 known models stored, catalog gap
+  16. Two ok pulls were stored (one extra from a mistyped command), and they hold the same data.
+  `.env` was updated to that URL (not committed).
+- Verified:
+  - Suite: 332 passed, the same 12 pre-existing failures, 3 xfailed.
+  - Screenshots at 1280 px and in a 390 px frame.
+
+**Still open:**
+- Nothing from either 2026-11-28 entry is committed or pushed beyond the merge commit 703028f.
+
+---

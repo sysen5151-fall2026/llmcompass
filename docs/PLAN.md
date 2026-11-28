@@ -1409,3 +1409,25 @@ statement and verification are imported verbatim into SPEC §6. Build starts at 
 | States which was built and why | `docs/risks.md` R4 note + ADR-0010 (fallback: a complete catalog is impossible, so the failure is contained, not prevented) |
 | A test exercises the failure path and passes | `tests/test_risk_r4_fallback.py` T1, T5, T6, T8 (failure) and T3, T7 (adversarial), all passing |
 | Ratings are the team's own judgement | R1-R5 from Table 15; R6-R11 in `docs/risks.md` with the basis for each rating |
+
+## Web UI readability pass and concurrent interpretation (2026-11-28)
+
+Presentation only in the templates; no route, form field or F.1 call changed (SR 1.3.1, CR 1.3.6).
+
+- `backend/templates/*.html`: enterprise-style layout (user's choice, 2026-11-28): dark top bar with the
+  local model name, page header with a step indicator, square-cornered layers and data tables,
+  notifications with icons, light and dark themes, no external fonts or scripts. "Scored" / "Must pass"
+  labels for weighted / hard (form values unchanged); the ranking table has one column per scored
+  criterion; excluded models show readable reasons; the evidence table is collapsed; an inline spinner
+  with elapsed time shows while the local model works. Strings the tests read are kept: "proposed",
+  `interpretation_failed`, "Record ID", "Requested but not compared", "catalog check could not run".
+- `backend/app.py`: plain-language titles for the two first-page rejections (SR 1.1.5 / CR 1.1.4,
+  CR 2.2.1) and the runtime model name for the review page's all-failed notice. The messages from
+  F.1 are unchanged.
+- SPEC §3 "Concurrent requests" (SR 2.1.1, SR 1.3.2): `LLM_CONCURRENT_REQUESTS`, default 1. F.1.1
+  `propose_mapping` sends up to that many interpretation requests at once with a thread pool;
+  order, one request per requirement, own-reply validation and retry-once are unchanged.
+  Tests: `tests/test_concurrent_interpretation.py` (written first, red). Evidence:
+  `docs/validation/concurrent-interpretation.txt` (42 s to 25 s, same mapping).
+- Not done (team decision): compact one-line JSON in the prompt halves the output tokens but changes
+  the proposed criteria, which voids the trade study's validity measurement.

@@ -1,91 +1,177 @@
 {% extends "base.html" %}
+{% set step = 3 %}
+{% set ranked = presented.score_breakdown or [] %}
+{% set excluded = presented.excluded or [] %}
+{% set weighted = confirmed | selectattr("designation", "equalto", "weighted") | list %}
+{% block pagehead %}
+  <h1>Ranking</h1>
+  <p class="desc">Models scored against the criteria you confirmed. Models that do not meet a
+    must-pass criterion are listed under Excluded models with the reason.</p>
+{% endblock %}
+{% block styles %}
+    .meta { display: flex; flex-wrap: wrap; margin-bottom: 24px; }
+    .meta div { padding: 4px 24px 4px 0; margin-right: 24px; border-right: 1px solid var(--border); min-width: 0; }
+    .meta div:last-child { border-right: 0; margin-right: 0; }
+    .meta .k { font-size: .75rem; color: var(--text-2); }
+    .meta .v { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .meta .v.id { font-family: var(--mono); font-size: .8125rem; line-height: 1.75rem; overflow-wrap: anywhere; letter-spacing: 0; }
+    .rank td { vertical-align: middle; }
+    .rank .pos { font-variant-numeric: tabular-nums; color: var(--text-2); width: 64px; }
+    .rank .model { font-family: var(--mono); font-size: .8125rem; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+    .rank .score { font-weight: 600; }
+    .rank tbody tr:first-child td { background: var(--info-bg); }
+    .rank tbody tr:first-child .pos { color: var(--text); font-weight: 600; }
+    .rank th .metric { font-family: var(--mono); font-size: .75rem; font-weight: 600; letter-spacing: 0; }
+    .rank th small { display: block; font-weight: 400; color: var(--text-2); font-size: .75rem; line-height: 1; }
+    .rank th.num-col { line-height: 1.2; padding-top: 8px; padding-bottom: 8px; }
+    .gap { color: var(--warning); }
+    .mono-cell { font-family: var(--mono); font-size: .8125rem; letter-spacing: 0; }
+    .empty { padding: 16px; color: var(--text-2); }
+    .note.after { margin: 16px 0 0; }
+    .src { overflow-wrap: anywhere; }
+    .actions { margin-top: 40px; display: flex; gap: 1px; }
+{% endblock %}
 {% block content %}
   {# UC.1.16 Present ranking and sensitivity finding; UC.1.18 Generate decision record #}
-  <p class="steps">Step 3 of 3 — ranking from the confirmed mapping.</p>
+  {% set crit = {} %}
+  {% for c in confirmed %}{% set _ = crit.update({c.criterion_id: c}) %}{% endfor %}
+  {% macro threshold(c) %}{{ (c.threshold | join(", ")) if c.threshold is iterable and c.threshold is not string else ("any" if c.threshold is none else c.threshold) }}{% endmacro %}
 
-  <section>
-    <h2>Confirmed mapping</h2>
-    <div class="scroll"><table>
-      <tr><th>Requirement</th><th>Metric</th><th>Operator</th><th>Threshold</th><th>Hard / weighted</th><th>Weight</th></tr>
-      {% for c in confirmed %}
-      <tr><td>{{ c.requirement_id }}</td><td>{{ c.metric }}</td><td>{{ c.operator }}</td>
-          <td>{{ (c.threshold | join(", ")) if c.threshold is iterable and c.threshold is not string else c.threshold }}</td>
-          <td>{{ c.designation }}</td><td>{{ c.weight if c.designation == "weighted" else "" }}</td></tr>
-      {% endfor %}
-    </table></div>
-  </section>
+  <div class="meta">
+    <div><p class="k">Models ranked</p><p class="v">{{ ranked | length }}</p></div>
+    <div><p class="k">Excluded</p><p class="v">{{ excluded | length }}</p></div>
+    <div><p class="k">Criteria applied</p><p class="v">{{ confirmed | length }}</p></div>
+    {% if record %}<div><p class="k">Record ID</p><p class="v id">{{ record.record_id }}</p></div>{% endif %}
+  </div>
+
+  {% if not record and record_error %}
+  <div class="note note-error">
+    <svg width="20" height="20" aria-hidden="true"><use href="#i-error"/></svg>
+    <div><p class="t">The decision record was not saved</p><p>{{ record_error }}</p></div>
+  </div>
+  {% endif %}
 
   {# UC.1.15 -- SR 1.4.1.8, R4 fallback: models named in the requirements that are not in the catalog #}
   {% set rm = presented.requested_models %}
   {% if rm and rm.catalog_check == "could_not_run" %}
-  <section class="error">
-    <h2>Requested but not compared</h2>
-    <p>The catalog check could not run: no list of known models is stored on this machine. Run a data
-       refresh, then check that every model named in your requirements is in the ranking.</p>
+  <section class="note note-warning">
+    <svg width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg>
+    <div><h2 class="t" style="font-size:.875rem">Requested but not compared</h2>
+      <p>The catalog check could not run: no list of known models is stored on this machine, so models named
+        in your requirements were not checked against the comparison. Run a data refresh
+        (<code>python3 -m provide_benchmark_evidence refresh</code>) to enable the check.</p></div>
   </section>
   {% elif rm and rm.requested_not_compared %}
-  <section class="error">
-    <h2>Requested but not compared</h2>
-    <ul>{% for m in rm.requested_not_compared %}
-      <li><strong>{{ m.name_as_written }}</strong>:
-        {% if m.reason == "not_in_catalog" %}not in the candidate catalog ({{ m.known_model }}), so it was not ranked.
-        {% else %}not recognised as a known model, so it was not ranked.{% endif %}
-        {% if m.suggestions %}Closest catalog models: {{ m.suggestions | join(", ") }}.{% endif %}</li>
-    {% endfor %}</ul>
+  <section class="note note-warning">
+    <svg width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg>
+    <div><h2 class="t" style="font-size:.875rem">Requested but not compared</h2>
+      <p>Your requirements name models that are not part of this comparison.</p>
+      <ul>{% for m in rm.requested_not_compared %}
+        <li><strong>{{ m.name_as_written }}</strong>:
+          {% if m.reason == "not_in_catalog" %}not in the candidate catalog ({{ m.known_model }}), so it was not ranked.
+          {% else %}not recognised as a known model, so it was not ranked.{% endif %}
+          {% if m.suggestions %}Closest catalog models: {{ m.suggestions | join(", ") }}.{% endif %}</li>
+      {% endfor %}</ul></div>
   </section>
   {% endif %}
 
-  <section>
-    <h2>Ranking</h2>
-    {% if presented.score_breakdown %}
-    <div class="scroll"><table>
-      <tr><th>#</th><th>Model</th><th>Score</th><th>Contributions</th><th>Missing data</th></tr>
-      {% for s in presented.score_breakdown %}
-      <tr><td>{{ loop.index }}</td><td>{{ s.model_id }}</td><td>{{ "%.3f" | format(s.score) }}</td>
-          <td>{% for cid, v in s.contributions.items() %}{{ cid }}: {{ "%.3f" | format(v) }}{% if not loop.last %}; {% endif %}{% endfor %}</td>
-          <td>{{ s.missing_data | join(", ") if s.missing_data else "" }}</td></tr>
+  <section class="layer" aria-label="Ranked models">
+    {% if ranked %}
+    <div class="table-wrap"><table class="rank zebra">
+      <thead><tr>
+        <th>Rank</th><th>Model</th><th class="num-col">Score</th>
+        {% for c in weighted %}<th class="num-col"><span class="metric">{{ c.metric }}</span><small>weight {{ "%g" | format(c.weight) if c.weight is number else c.weight }}</small></th>{% endfor %}
+        <th>Missing data</th>
+      </tr></thead>
+      <tbody>
+      {% for s in ranked %}
+      <tr>
+        <td class="pos">{{ loop.index }}</td>
+        <td class="model">{{ s.model_id }}</td>
+        <td class="num-col score">{{ "%.3f" | format(s.score) }}</td>
+        {% for c in weighted %}<td class="num-col">{{ "%.3f" | format(s.contributions[c.criterion_id]) if c.criterion_id in s.contributions else "" }}</td>{% endfor %}
+        <td>{% if s.missing_data %}<span class="gap">{{ s.missing_data | join(", ") }}</span>{% else %}<span class="muted">None</span>{% endif %}</td>
+      </tr>
       {% endfor %}
+      </tbody>
     </table></div>
     {% else %}
-      <p class="none">No candidate met every hard constraint.</p>
+      <p class="empty">No candidate met every hard constraint. See Excluded models for the reasons;
+        relaxing a must-pass criterion, or changing it to scored, lets more models through.</p>
     {% endif %}
   </section>
 
-  <section>
-    <h2>Excluded</h2>
-    {% if presented.excluded %}
-    <ul>{% for e in presented.excluded %}<li>{{ e.model_id }}: {{ e.failed_constraints | join(", ") }}</li>{% endfor %}</ul>
-    {% else %}<p class="none">None</p>{% endif %}
-  </section>
-
-  <section>
-    <h2>Sensitivity</h2>
+  {% if ranked | length > 1 %}
     {% if presented.unstable_pairs %}
-    <ul>{% for p in presented.unstable_pairs %}<li>{{ p | join(" / ") }} can swap under a ±10% weight change</li>{% endfor %}</ul>
-    {% else %}<p>The order does not change under any single ±10% weight change.</p>{% endif %}
-  </section>
-
-  <section>
-    <h2>Decision record</h2>
-    {% if record %}
-      <p>Record ID: <strong>{{ record.record_id }}</strong> (stored; no model selected yet)</p>
-      {% if not record.weights %}<p>Weights: none. The confirmed mapping has hard constraints only (SR 1.2.2).</p>{% endif %}
+    <div class="note note-warning after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg>
+      <div><p class="t">Sensitivity: close positions</p>
+        <p>These pairs can swap places under a ±10% change to any single weight:</p>
+        <ul>{% for p in presented.unstable_pairs %}<li>{{ p | join(" and ") }}</li>{% endfor %}</ul></div>
+    </div>
     {% else %}
-      <div class="error">Not stored: {{ record_error }}</div>
+    <div class="note note-info after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg>
+      <div><p class="t">Sensitivity: stable</p>
+        <p>The order does not change under any single ±10% weight change.</p></div>
+    </div>
     {% endif %}
+  {% endif %}
+
+  <section class="section">
+    <div class="section-head"><div><h2>Excluded models</h2>
+      <p class="sub">Removed before scoring.</p></div></div>
+    <div class="layer">
+    {% if excluded %}
+      <div class="table-wrap"><table class="zebra">
+        <thead><tr><th>Model</th><th>Reason</th></tr></thead>
+        <tbody>{% for e in excluded %}
+          <tr><td class="mono-cell">{{ e.model_id }}</td>
+            <td>{% for f in e.failed_constraints %}{% if f.startswith("missing_data:") %}No published value for <code>{{ f[13:] }}</code>{% elif f in crit %}Does not meet <code>{{ crit[f].metric }} {{ crit[f].operator }} {{ threshold(crit[f]) }}</code>{% else %}{{ f }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="empty">None. Every model met the must-pass criteria.</p>{% endif %}
+    </div>
   </section>
 
-  <section>
-    <h2>Evidence</h2>
-    <div class="scroll"><table>
-      <tr><th>Model</th><th>Metric</th><th>Value</th><th>Source</th><th>Date</th><th>Stale</th></tr>
-      {% for e in presented.evidence %}
-      <tr><td>{{ e.model_id }}</td><td>{{ e.metric }}</td><td>{{ e.value | join(", ") if e.value is iterable and e.value is not string else e.value }} {{ e.unit }}</td>
-          <td>{% if e.source_id.startswith("http") %}<a class="url" href="{{ e.source_id }}">{{ e.source_id }}</a>{% else %}{{ e.source_id }}{% endif %}</td>
-          <td>{{ e.collection_date }}</td><td>{{ "stale" if e.stale else "" }}</td></tr>
+  <section class="section">
+    <div class="section-head"><div><h2>Criteria applied</h2>
+      <p class="sub">As confirmed on the previous step.</p></div></div>
+    <div class="layer table-wrap"><table class="zebra">
+      <thead><tr><th>Requirement</th><th>Metric</th><th>Condition</th><th>Unit</th><th>Use as</th><th class="num-col">Weight</th></tr></thead>
+      <tbody>
+      {% for c in confirmed %}
+      <tr><td class="mono-cell">{{ c.requirement_id }}</td><td class="mono-cell">{{ c.metric }}</td>
+          <td class="mono-cell">{{ c.operator }} {{ threshold(c) }}</td><td class="muted">{{ c.unit }}</td>
+          <td>{{ "Scored" if c.designation == "weighted" else "Must pass" }}</td>
+          <td class="num-col">{{ ("%g" | format(c.weight)) if c.designation == "weighted" and c.weight is number else "" }}</td></tr>
       {% endfor %}
+      </tbody>
     </table></div>
+    {% if record and not record.weights %}<p class="helper">No weights are recorded: every confirmed criterion is must-pass.</p>{% endif %}
   </section>
 
-  <p class="hint"><a href="/">New comparison</a></p>
+  <section class="section">
+    <div class="layer">
+      <details class="acc">
+        <summary><svg width="16" height="16" aria-hidden="true"><use href="#i-chevron"/></svg>
+          Evidence ({{ presented.evidence | length }} values with sources)</summary>
+        <div class="table-wrap"><table class="zebra">
+          <thead><tr><th>Model</th><th>Metric</th><th>Value</th><th>Source</th><th>Collected</th></tr></thead>
+          <tbody>
+          {% for e in presented.evidence %}
+          <tr><td class="mono-cell">{{ e.model_id }}</td><td class="mono-cell">{{ e.metric }}</td>
+              <td>{{ e.value | join(", ") if e.value is iterable and e.value is not string else e.value }} <span class="muted">{{ e.unit }}</span></td>
+              <td class="src">{% if e.source_id.startswith("http") %}<a href="{{ e.source_id }}" title="{{ e.source_id }}">{{ e.source_id.split("/")[2] }}</a>{% else %}{{ e.source_id }}{% endif %}</td>
+              <td style="white-space:nowrap">{{ e.collection_date }}{% if e.stale %} <span class="status warn">Stale</span>{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="actions">
+    <a class="btn" href="/">New comparison <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
 {% endblock %}
