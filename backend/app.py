@@ -39,6 +39,7 @@ from provide_llm_selection_decision_support.propose_criteria_mapping import KNOW
 from provide_benchmark_evidence import provide_model_data  # F.7 (BENCHMARK_SOURCE: file or api)
 from provide_benchmark_evidence import request_model_data
 from provide_benchmark_evidence import provide_known_models  # F.7 known-models list (SR 1.4.1.8)
+from provide_requirement_interpretation import runtime_config  # F.8 settings, shown on the review page
 
 # C.1.1.4 by module path: the package attribute of the same name is a first-level def (A28)
 _c114 = importlib.import_module("provide_llm_selection_decision_support.propose_criteria_mapping"
@@ -93,6 +94,12 @@ def run_confirmed_mapping(confirmed_criteria_mapping: list, requirement_set: lis
 
 
 # --- review page form (docs/PLAN.md "Routes"): the Technical Lead confirms or edits each criterion ---
+
+@app.context_processor
+def _runtime_model() -> dict:
+    # Shown in the page header: the pinned model the adapter asks for (ADR-0009, SPEC section 3)
+    return {"runtime_model": runtime_config()["model"]}
+
 
 def _default_designation(criterion: dict) -> str:
     # Review-page default only; the Technical Lead confirms or changes it (UC.1.7, UC.1.8)
@@ -169,6 +176,17 @@ def _review(presented: dict, requirement_set: list, error=None, status=200):
                            default_designation=_default_designation, show_threshold=_show_threshold), status
 
 
+def _index_error(message: str) -> dict:
+    # Plain-language title for the two rejections on the first page; the message itself is kept.
+    if "empty" in message:  # SR 1.1.5 / CR 1.1.4
+        return {"error_title": "Enter at least one requirement",
+                "error": "Type the requirements in the box below, then select Propose criteria."}
+    if "not local" in message:  # CR 2.2.1 / SR 2.2.1
+        return {"error_title": "The language model must run on this machine",
+                "error": f"{message}. Set LLM_RUNTIME_URL in .env to a local address such as http://127.0.0.1:1234/v1."}
+    return {"error": message}
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     text = request.form.get("requirements", "")
@@ -178,7 +196,7 @@ def index():
         # UC.1.2-UC.1.6 -- F.1.1 / C.1.1: C.1.1.1 -> F.8 (LM Studio) -> C.1.1.2 -> C.1.1.3 (SR 1.3.1, CR 1.3.6)
         presented, requirement_set = propose_mapping(text)
     except ValueError as e:  # SR 1.1.5, CR 1.1.4 -- empty requirements, or a non-local runtime (CR 2.2.1)
-        return render_template("index.html", text=text, error=str(e))
+        return render_template("index.html", text=text, **_index_error(str(e)))
     return _review(presented, requirement_set)
 
 
@@ -192,7 +210,8 @@ def confirm():
                                                            for e in presented["requirements"])):
             raise ValueError("malformed pending mapping")
     except (KeyError, ValueError, TypeError, AttributeError):
-        return render_template("index.html", text="", error="Nothing to confirm: start from the requirements form."), 400
+        return render_template("index.html", text="", error_title="Nothing to confirm",
+                               error="Start from the requirements form below."), 400
     try:
         confirmed = _confirmed_from_form(request.form, presented, requirement_set)
         result = run_confirmed_mapping(confirmed, requirement_set)

@@ -25,6 +25,7 @@ TIMEOUT_S = 110.0      # SR 1.3.2: "within 110 s per interpretation request" (SP
 MAX_TOKENS = 512       # SR 1.3.2: "responses limited to 512 tokens"; pinned model's largest reply 301 tokens
 TEMPERATURE = 0        # SR 2.1.3 -- repeatable interpretation for the same text
 SEED = 5151
+MAX_CONCURRENT = 8     # SPEC section 3 "Concurrent requests": LLM_CONCURRENT_REQUESTS is 1-8, default 1
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")  # SR 2.2.1, SR 2.4.1 -- no data leaves the machine
 
 # SPEC section 2 figure fields and their units: the metric vocabulary the model may use (SPEC section 3).
@@ -67,6 +68,16 @@ RESPONSE_SCHEMA = {
 }
 
 
+def _concurrent_requests() -> int:
+    # SPEC section 3 "Concurrent requests" (SR 2.1.1, SR 1.3.2): default 1, the sequential path the
+    # trade study measured; anything that is not a whole number from 1 up is 1; capped at 8.
+    try:
+        value = int(os.environ.get("LLM_CONCURRENT_REQUESTS") or 1)
+    except ValueError:
+        return 1
+    return min(max(value, 1), MAX_CONCURRENT) if value >= 1 else 1
+
+
 def runtime_config() -> dict:
     # SPEC section 3 "Adapter" -- everything the adapter sends with, in one place (SR 2.2.1: I)
     return {
@@ -76,6 +87,7 @@ def runtime_config() -> dict:
         "max_tokens": MAX_TOKENS,
         "temperature": TEMPERATURE,
         "seed": SEED,
+        "concurrent_requests": _concurrent_requests(),
     }
 
 

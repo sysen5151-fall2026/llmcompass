@@ -64,4 +64,5 @@ condition).
 | `BENCHMARK_SNAPSHOT_DB` | `data/benchmark_snapshots.sqlite3` | C.7 |
 | `LLM_RUNTIME_URL` | `http://127.0.0.1:1234/v1` | C.8 adapter |
 | `LLM_MODEL` | `qwen2.5-7b-instruct-1m` (pinned, ADR-0009: `lmstudio-community/Qwen2.5-7B-Instruct-1M-GGUF`, Q4_K_M) | C.8 adapter. A reply from any other model is rejected |
+| `LLM_CONCURRENT_REQUESTS` | `1` (`.env.example`: `4`) | C.1.1 / C.8: interpretation requests sent at once, 1-8 (SPEC §3 "Concurrent requests") |
 | `DECISION_RECORD_DIR` | `data/decision_records` | C.1.7 |

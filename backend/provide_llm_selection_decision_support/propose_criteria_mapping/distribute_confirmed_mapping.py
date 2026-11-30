@@ -40,6 +40,9 @@ def distribute_confirmed_mapping(confirmed_criteria_mapping: list, requirement_s
     # CR 1.1.1 Accept Confirmed criteria mapping (SR 1.1.1): only what the Technical Lead confirmed.
     if not isinstance(confirmed_criteria_mapping, list):
         raise ValueError("confirmed criteria mapping must be a list")
+    # SR 1.1.1 / CR 1.1.1 second sentence (team, 2026-11-22; contract A39, deviation log D-23(a))
+    if not confirmed_criteria_mapping:
+        raise ValueError("The confirmed criteria mapping is empty: keep or enter at least one criterion (SR 1.1.1).")
     if not isinstance(requirement_set, list) or not requirement_set:
         raise ValueError("requirement set is empty (flow 1.0.1)")
     for r in requirement_set:

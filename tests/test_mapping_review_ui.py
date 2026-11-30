@@ -433,6 +433,11 @@ def test_SR_1_1_1_weighted_criterion_without_weight_rejected_422(client, runtime
     assert stored_record(again) is None
 
 
+# Superseded 2026-11-22 (user decision): SR 1.2.2's Innoslate statement now requires a record with
+# empty weights for a hard-only mapping (contract v1.3.0 A38 amends A27; deviation log D-23, T-8).
+# The assertion below is kept unchanged as the old rule's record. Strict, so the marker must be
+# removed if the old behaviour ever comes back. The new rule is tested by test_SR_1_2_2_*.
+@pytest.mark.xfail(strict=True, reason="A27 superseded by SR 1.2.2 / A38: hard-only mapping now stores a record")
 def test_A27_hard_only_mapping_shows_ranking_without_record(client, runtime):
     # PLAN / A27 / D-23: a record F.1.7 rejects (no weighted criterion) shows the ranking with the
     # rejection message instead of a record_id
@@ -468,3 +473,27 @@ def test_D29_same_criterion_id_in_two_replies_confirms_with_defaults(client, run
     assert record is not None
     ids = [c["criterion_id"] for c in record["criteria_mapping"]]
     assert len(ids) == len(set(ids)) == 2
+
+
+# SR 1.1.1 (team decision 2026-11-22; contract v1.4.0 A39): "The LLM Compass shall reject a
+# confirmed criteria mapping that contains no criterion, and ask the Technical Lead to keep or
+# enter at least one criterion." Verification: "An empty confirmed mapping is rejected with a
+# message on the review page, and nothing is ranked or stored." A39: the web confirm step shows
+# the review page again with the message (422).
+EMPTY_MAPPING_MESSAGE = re.compile(r"at least one criteri|no criteri|empty (confirmed )?(criteria )?mapping",
+                                   re.IGNORECASE)
+
+
+def test_SR_1_1_1_confirm_with_no_criterion_kept_returns_review_page_with_message(client, runtime):
+    runtime["replies"] = [valid(COST, CTX)]
+    _, page = review(client, "Cheap with a long context.")
+    fields = pending_of(page)
+    assert not EMPTY_MAPPING_MESSAGE.search(text_of(page)), "message must not be on the first review page"
+    # No keep_<n> checked and no manual new_<k>_* row: the confirmed mapping has no criterion.
+    data = {k: v for k, v in fields.items() if not k.startswith(("keep_", "new_"))}
+    resp, again = confirm(client, data)
+    assert resp.status_code == 422
+    assert has_field(again, "pending"), "expected the review page again, not the result page"
+    assert not any(mid in again for mid in CATALOG_IDS), "nothing may be ranked"
+    assert EMPTY_MAPPING_MESSAGE.search(text_of(again)), "no message about the empty mapping"
+    assert stored_record(again) is None

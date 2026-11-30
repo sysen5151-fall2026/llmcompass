@@ -1141,3 +1141,150 @@ def test_SR_2_4_1_no_paid_external_calls_per_comparison(monkeypatch):
     result = present_ranking_and_sensitivity(catalog, confirmed_criteria_mapping=criteria)
     record_decision(result["ranking"][0] if result["ranking"] else None, confirmed_criteria_mapping=criteria)
     assert attempts == [], attempts
+
+
+# SR 1.2.2, hard-constraint-only mapping (A38, amends A27; deviation log D-23) ---------
+# "The LLM Compass shall provide Decision record to the Technical Lead. When the confirmed
+# mapping has hard constraints only, the decision record shall show empty weights."
+# Verification: when the confirmed mapping has hard constraints only, the record is still
+# produced and its weights section is present and empty.
+
+HARD_ONLY_TEXT = "Process data that may not leave the United States."
+
+
+def hard_only_mapping():
+    """A confirmed mapping with no criterion designated weighted."""
+    return [{**proposed("residency", "data_residency", "in", ["US"], "ISO 3166-1 alpha-2",
+                        "strong", "compliance"), "designation": "hard"}]
+
+
+def hard_only_rationale(outcome):
+    """A selection rationale (flow 8.1) for a hard-only mapping: every candidate passes, or none does."""
+    sensitivity = {"method": "x0.9 and x1.1 per weight", "ranking_is_stable": True, "unstable_pairs": []}
+    if outcome == "all_pass":
+        return {
+            "ranking": ["model-1", "model-2"],
+            "excluded": [],
+            "evidence": [{"model_id": m, "metric": "data_residency", "value": ["US"],
+                          "unit": "ISO 3166-1 alpha-2", "source_id": "https://example.com/source",
+                          "collection_date": "2026-10-01", "stale": False}
+                         for m in ("model-1", "model-2")],
+            "unstable_pairs": [],
+            "sensitivity": sensitivity,
+        }
+    return {
+        "ranking": [],
+        "excluded": [{"model_id": m, "failed_constraints": ["residency"]} for m in ("model-1", "model-2")],
+        "evidence": [],
+        "unstable_pairs": [],
+        "sensitivity": sensitivity,
+    }
+
+
+@pytest.mark.parametrize("outcome", ["all_pass", "all_excluded"])
+def test_SR_1_2_2_hard_only_record_stored_with_empty_weights(outcome, tmp_path, monkeypatch):
+    # SR 1.2.2: "When the confirmed mapping has hard constraints only, the decision record shall
+    # show empty weights." A38: weights may be {} exactly when no criterion is weighted, and
+    # F.1.7 (generateAndStoreDecisionRecord) then stores the record.
+    import importlib
+
+    monkeypatch.setenv("DECISION_RECORD_DIR", str(tmp_path))
+    mapping = hard_only_mapping()
+    basis = {"requirements": [HARD_ONLY_TEXT], "criteria_mapping": mapping, "weights": {}}
+    rationale = hard_only_rationale(outcome)
+    selection = rationale["ranking"][0] if rationale["ranking"] else None  # None: UC alt flow 15a
+    generate = sub("generate_and_store_decision_record", "generate_and_store_decision_record")
+    record = generate(copy.deepcopy(rationale), selection, copy.deepcopy(basis))
+
+    assert "weights" in record and record["weights"] == {}
+    assert record["requirements"] == basis["requirements"]
+    assert record["criteria_mapping"] == mapping
+    for section in ("evidence", "ranking", "sensitivity", "excluded"):
+        assert record[section] == rationale[section], section
+    assert record["selected_model"] == selection
+    assert record.get("record_id")
+
+    module = importlib.import_module(f"{F1}.generate_and_store_decision_record")
+    assert module.retrieve_decision_record(record["record_id"]) == record
+
+
+@pytest.mark.parametrize("case", ["empty_weights_with_weighted_criterion", "empty_criteria_mapping",
+                                  "empty_requirements"])
+def test_SR_1_2_2_record_still_refused_when_a_section_is_wrongly_empty(case, tmp_path, monkeypatch):
+    # SR 1.2.2 / A38: empty weights are valid only for a hard-only mapping. Still ValueError (422):
+    # empty weights while the mapping has a weighted criterion, empty requirements, empty mapping.
+    monkeypatch.setenv("DECISION_RECORD_DIR", str(tmp_path))
+    basis = {"requirements": [HARD_ONLY_TEXT], "criteria_mapping": hard_only_mapping(), "weights": {}}
+    if case == "empty_weights_with_weighted_criterion":
+        basis["criteria_mapping"] = confirmed_criteria()
+    elif case == "empty_criteria_mapping":
+        basis["criteria_mapping"] = []
+    else:
+        basis["requirements"] = []
+    rationale = hard_only_rationale("all_pass")
+    generate = sub("generate_and_store_decision_record", "generate_and_store_decision_record")
+    with pytest.raises(ValueError):
+        generate(copy.deepcopy(rationale), rationale["ranking"][0], copy.deepcopy(basis))
+
+
+def test_SR_1_2_2_scenario_04_hard_only_record_has_empty_weights(monkeypatch):
+    # SR 1.2.2: "When the confirmed mapping has hard constraints only, the decision record shall
+    # show empty weights." (A38) SCENARIO_04 is hard-only; UC.1 through F.1 on the stored catalog.
+    monkeypatch.setenv("BENCHMARK_SOURCE", "file")
+    criteria = scenario_criteria()["SCENARIO_04"]
+    assert not any(c["designation"] == "weighted" for c in criteria)
+    result = run_scenario(copy.deepcopy(criteria))
+    selection = result["ranking"][0] if result["ranking"] else None  # None: UC alt flow 15a
+    record = record_decision(selection, confirmed_criteria_mapping=criteria)
+    assert record, "no decision record produced"
+    assert "weights" in record and record["weights"] == {}
+    for item in record["evidence"]:
+        assert item.get("source_id") and item.get("collection_date"), item
+
+
+def test_SR_1_2_2_web_confirm_hard_only_mapping_produces_record_with_empty_weights(tmp_path, monkeypatch):
+    # SR 1.2.2: "When the confirmed mapping has hard constraints only, the decision record shall
+    # show empty weights." (A38) The web confirm path (POST /confirm) with a single hard criterion.
+    pytest.importorskip("flask")  # CI installs pytest only
+    from app import run_confirmed_mapping
+
+    monkeypatch.setenv("DECISION_RECORD_DIR", str(tmp_path / "records"))
+    monkeypatch.setenv("BENCHMARK_SOURCE", "file")
+    requirement_set = [{"requirement_id": "R-1", "text": HARD_ONLY_TEXT}]
+    mapping = [{**c, "requirement_id": "R-1"} for c in hard_only_mapping()]
+    out = run_confirmed_mapping(copy.deepcopy(mapping), requirement_set)
+    assert out["record_error"] is None, out["record_error"]
+    assert out["record"] is not None and out["record"]["weights"] == {}
+
+
+# SR 1.1.1, empty confirmed mapping (team decision 2026-11-22; contract v1.4.0 A39) ---------
+# "The LLM Compass shall reject a confirmed criteria mapping that contains no criterion, and ask
+# the Technical Lead to keep or enter at least one criterion."
+# Verification: "An empty confirmed mapping is rejected with a message on the review page, and
+# nothing is ranked or stored." A39: ConfirmedCriteriaMapping minItems 1; distributeConfirmedMapping,
+# splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one.
+
+def test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point():
+    distribute = sub("propose_criteria_mapping.distribute_confirmed_mapping",
+                     "distribute_confirmed_mapping")
+    split_mapping = sub("propose_criteria_mapping", "split_confirmed_mapping")
+    compile_basis = sub("propose_criteria_mapping", "compile_decision_basis")
+    _, requirement_set = sub("propose_criteria_mapping.request_interpretation",
+                             "request_interpretation")(OPSCON_TEXT)
+    assert requirement_set, "a valid requirement set is needed for the check"
+
+    with pytest.raises(ValueError):
+        distribute([], requirement_set)
+    with pytest.raises(ValueError):
+        split_mapping([])
+    with pytest.raises(ValueError):
+        compile_basis([OPSCON_TEXT], [])
+
+    # Sanity: a non-empty valid mapping is still accepted by all three.
+    rid = requirement_set[0]["requirement_id"]
+    mapping = [{**c, "requirement_id": rid} for c in confirmed_criteria()]
+    distribute(copy.deepcopy(mapping), requirement_set)
+    weighted, hard, _ = split_mapping(copy.deepcopy(confirmed_criteria()))
+    assert weighted and hard
+    basis = compile_basis([OPSCON_TEXT], copy.deepcopy(confirmed_criteria()))
+    assert basis["criteria_mapping"] == confirmed_criteria()

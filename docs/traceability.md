@@ -52,12 +52,15 @@ shown in the second column. "Status" is the state of the test in this build (202
 | Requirement | Functions (def) | StR | Need | Test | Status |
 |---|---|---|---|---|---|
 | SR 1.1.1 | F.1 `request_benchmark_evidence`; F.6 | 5.1.6.1 | SN-TL-07 | test_SR_1_1_1_accepts_designated_criteria_rejects_weighted_without_weight | pass |
+| SR 1.1.1 (empty mapping rejected; team 2026-11-22, contract A39) | F.1.1 `split_confirmed_mapping`, `compile_decision_basis`; C.1.1.4; confirm route | 5.1.6.1 | SN-TL-07 | test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point, test_SR_1_1_1_confirm_with_no_criterion_kept_returns_review_page_with_message | pass |
+| SR 2.1.1, SR 1.3.2 (concurrent interpretation requests; SPEC §3 "Concurrent requests", 2026-11-28) | F.1.1 `propose_mapping`; F.8 `runtime_config` | 5.3.1.1 | SN-TL-08 | test_SPEC3_concurrent_requests_setting, test_SR_2_1_1_concurrent_requests_keep_order_and_own_replies, test_SR_2_1_1_concurrency_is_bounded, test_SPEC3_concurrent_retry_once_per_requirement, test_SR_2_1_3_concurrent_result_equals_sequential | pass |
 | SR 1.1.2 | F.1 `present_ranking_and_sensitivity`; F.7 | 5.1.2.1 | SN-TL-02 | test_SR_1_1_2_figures_stored_with_source_and_date_unsourced_rejected | pass |
 | SR 1.1.3 | F.1 `record_decision`; F.6 | 5.1.3.2 | SN-TL-09 | test_SR_1_1_3_selection_appears_unchanged_in_record | pass |
 | SR 1.1.4 | F.1 `present_criteria_mapping`; F.8 | 5.1.1.2 | SN-TL-01 | test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged | pass |
 | SR 1.1.5 | F.1 `request_interpretation`; F.6 | 5.1.1.1 | SN-TL-01 | test_SR_1_1_5_text_gets_id_without_reformatting_empty_rejected | pass |
 | SR 1.2.1 | F.1 `request_benchmark_evidence`; F.7 `provide_model_data` | 5.3.1.1 | SN-TL-08 | test_SR_1_2_1_data_request_issued_for_every_candidate_in_catalog_of_10 | pass: api mode is the default (ADR-0007); tests read the live pull of 2026-11-10 (14 models, tests/fixtures/benchmark_snapshot.json). File mode, the prototype catalog, still has 3 |
 | SR 1.2.2 | F.1 `record_decision`; F.6 | 5.1.3.2 | SN-TL-09 | test_SR_1_2_2_record_has_seven_sections_and_sourced_evidence | pass |
+| SR 1.2.2 (hard-only: empty weights; Innoslate 2026-11-22, contract A38) | F.1.7 `generate_and_store_decision_record`; result page | 5.1.3.2 | SN-TL-09 | test_SR_1_2_2_hard_only_record_stored_with_empty_weights, test_SR_1_2_2_record_still_refused_when_a_section_is_wrongly_empty, test_SR_1_2_2_scenario_04_hard_only_record_has_empty_weights, test_SR_1_2_2_web_confirm_hard_only_mapping_produces_record_with_empty_weights | pass (A27 UI test superseded: strict xfail, deviation log T-8) |
 | SR 1.2.3 | F.1 `request_interpretation`; F.8 | 5.1.1.2 | SN-TL-01 | test_SR_1_2_3_one_request_per_requirement_with_id_and_unaltered_text | pass |
 | SR 1.2.4 | F.1 `present_criteria_mapping`; F.6 | 5.1.1.3 | SN-TL-01 | test_SR_1_2_4_presented_criterion_shows_requirement_and_strength | pass |
 | SR 1.2.5 | F.1 `present_ranking_and_sensitivity`; F.6 | 5.1.3.1, 5.1.4.1 | SN-TL-04, SN-TL-05, SN-PO-05 | test_SR_1_2_5_contributions_and_unstable_pairs_match_known_answer | pass |
@@ -77,6 +80,7 @@ Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verificatio
 | SR 1.4.1.4 | F.1.4 | 5.1.3.1 | test_SR_1_4_1_4_contributions_sum_to_score_in_known_order | pass |
 | SR 1.4.1.5 | F.1.5 | 5.1.4.1 | test_SR_1_4_1_5_unstable_pairs_match_known_answer_under_policy | pass |
 | SR 1.4.1.6 | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.x | test_SR_1_4_1_6_report_shows_sourced_dated_flagged_figures_exclusions_and_pairs | pass |
+| SR 1.4.1.6 (Product Owner cost and over-capability, 2026-11-28) | F.1 `monthly_cost`, `over_capability` | 5.2.1.1, 5.2.4.1 | test_SN_PO_02_5_2_1_1_monthly_cost_across_volumes, test_SN_PO_06_5_2_4_1_flags_over_capability_with_premium | pass |
 | SR 1.4.1.7 | F.1.7 | 5.1.3.2, 5.1.3.3 | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | SR 1.4.1.8 | F.1.2 (check), F.1.6 (page), F.1.7 (record), F.7 (known-models list); R4.M1, ADR-0010 | 5.1.6.3 | test_SR_1_4_1_8_named_non_catalog_models_reported_in_presented_ranking_and_record; tests/test_risk_r4_fallback.py (T1-T8) | pass |
 
@@ -100,6 +104,14 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | SR 2.3.2 | C.1.2 / F.7 data access | 5.1.2.1 | test_SR_2_3_2_data_exchanges_conform_to_data_contract | pass |
 | SR 2.4.1 | C.1.1.1 / F.8 adapter | 5.2.1.1 | test_SR_2_4_1_no_paid_external_calls_per_comparison | pass |
 
+## Stakeholder requirements not met (known gaps)
+
+| StR | Statement (short) | Why not met | Accepted by | Revisit |
+|---|---|---|---|---|
+| 5.3.2.1 | Interpret requirements whenever a comparison is run, without depending on a specific team member's machine | The runtime trade study selected the local runtime (C.8 on one team machine; EC.5 Availability = 0). SR 2.2.1 requires a locally hosted runtime, and the adapter accepts loopback hosts only | Team, 2026-11-22 (ADR-0009; risk R2) | If the team adopts a shared team server (trade study: A rises to 87.2), SR 2.2.1's "locally hosted" has to be confirmed to include it first |
+| 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Not built: SR 2.1.6 is "not verifiable" until the restricted term list is defined, and the wording of the gains and losses is not specified (SPEC §5). `tradeoff_summaries` does not exist; 2 tests red. | Team decision, 2026-11-28 | When the team defines the restricted term list |
+| 5.2.3.1 | Vendor dependence, switching cost and deprecation risk per candidate (SN-PO-04) | Not built: SPEC says "Units/scale not decided yet" (§5), and the catalog has no vendor-dependence or switching-cost data. `risk_report` does not exist; 1 test red. | Team decision, 2026-11-28 | When the team decides the risk scales and their source |
+
 ## C.1.1 Criteria Mapper component requirements (SPEC §7, Lab Manual 9.4)
 
 Module per second-level function (F.1.1.n is performed by component C.1.1.n): `backend/provide_llm_selection_decision_support/propose_criteria_mapping/`
@@ -112,6 +124,7 @@ C.1.1.4 imports C.1.1.2's known-metrics and threshold helpers (deviation log D-2
 | Function ID | Module (in backend/provide_llm_selection_decision_support/propose_criteria_mapping/) | Requirement | Element / def | Test | Status |
 |---|---|---|---|---|---|
 | F.1.1.4 | distribute_confirmed_mapping.py | CR 1.1.1 | C.1.1.4 distribute_confirmed_mapping | test_CR_1_1_1_confirmed_mapping_of_each_scenario_accepted_and_passed_on<br>test_CR_1_1_1_criterion_without_valid_designation_or_weight_rejected | pass |
+| F.1.1.4 | distribute_confirmed_mapping.py | CR 1.1.1 (empty mapping, A39) | C.1.1.4 distribute_confirmed_mapping | test_CR_1_1_1_criteria_mapper_rejects_empty_confirmed_mapping | pass |
 | F.1.1.2<br>F.1.1.4 | validate_proposed_criteria.py<br>distribute_confirmed_mapping.py | CR 1.1.2 | C.1.1.2, C.1.1.4 (known_metrics) | test_CR_1_1_2_changing_known_metrics_list_changes_validation_results | pass |
 | F.1.1.2 | validate_proposed_criteria.py | CR 1.1.3 | C.1.1.2 validate_proposed_criteria | test_CR_1_1_3_runtime_proposal_accepted_for_each_scenario<br>test_CR_1_1_3_no_suitable_proxy_response_accepted | pass |
 | F.1.1.1 | request_interpretation.py | CR 1.1.4 | C.1.1.1 request_interpretation | test_CR_1_1_4_stated_requirements_of_each_scenario_accepted<br>test_CR_1_1_4_empty_or_non_text_requirements_rejected | pass |

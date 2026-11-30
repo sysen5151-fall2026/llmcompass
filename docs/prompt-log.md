@@ -1218,6 +1218,90 @@ the measured build.
 
 ---
 
+## 2026-11-22 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Following the Innoslate exports, (1) record StR 5.3.2.1 as a known gap, and (2) build
+SR 1.2.2's new sentence: "When the confirmed mapping has hard constraints only, the decision
+record shall show empty weights". Source: `requirement.csv` (Innoslate System Requirements
+export).
+
+**Output:**
+- `SPEC.md`: SR 1.2.2 statement and verification row, word for word from the export. StR 5.3.2.1
+  is marked "Known gap (team, 2026-11-22)".
+- `contracts/api-v1.yaml` v1.2.0: new assumption A34 (amends A27); the F.1.7 422 text and the
+  DecisionRecord.weights description are updated. `contracts/generated/` regenerated (version
+  header only).
+- `tests/test_system_requirements.py`: 4 tests / 7 cases appended by an independent test writer
+  that saw only SPEC and the contract (114 lines added, 0 removed). 4 were red before the change.
+- `backend/provide_llm_selection_decision_support/generate_and_store_decision_record.py` (F.1.7):
+  allows empty weights only for an all-hard mapping and stores them as `{}`. Everything else
+  stays refused.
+- `backend/templates/result.html`: the decision record section says "Weights: none" for a
+  hard-only mapping.
+- `tests/test_mapping_review_ui.py`: the old-rule test `test_A27_hard_only_..._without_record` is
+  now a strict xfail, with its assertion unchanged (user decision). The marker cites A34.
+- `docs/deviation-log.md`: D-23(b) and Innoslate item 17 marked resolved; new row T-8.
+- `docs/traceability.md`: an SR 1.2.2 hard-only row and a "Stakeholder requirements not met"
+  table (StR 5.3.2.1).
+- `docs/PLAN.md`: section "SR 1.2.2 hard-only decision record".
+- Verified:
+  - Full suite: 297 passed, the same 12 pre-existing failures, 3 xfailed.
+  - `generate_stubs.py --check` and `check_conformance.py` pass.
+  - Live web flow (LM Studio, EU-only requirement, both criteria confirmed hard): record stored,
+    page shows "Weights: none".
+
+**Assistant assumptions / corrections:** the first full run after the code change showed 13
+failures: the old A27 UI test asserted the opposite rule. The assistant stopped and asked rather
+than edit it.
+
+**Still open:**
+- D-23(a): the distributor doesn't yet reject an empty confirmed mapping.
+- A hard-only ranking lists eligible candidates at score 0, alphabetically; this may need wording
+  on the page.
+- Nothing is committed or pushed yet.
+
+---
+
+## 2026-11-22 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** The team agreed to reject an empty confirmed criteria mapping (deviation log D-23(a),
+proposed Innoslate item 16). Asked for the exact Innoslate text and the build.
+
+**Output:**
+- Innoslate text given to the user, in two places:
+  - SR 1.1.1 Description, second sentence: "The LLM Compass shall reject a confirmed criteria
+    mapping that contains no criterion, and ask the Technical Lead to keep or enter at least one
+    criterion."
+  - CR 1.1.1 Description, second sentence: "The Criteria Mapper shall reject a confirmed criteria
+    mapping that contains no criterion."
+  - The SR 1.1.1 rationale and verification text are in the chat answer.
+- `SPEC.md`: SR 1.1.1 statement and verification row, and CR 1.1.1, each marked "team decision
+  2026-11-22; to be entered in Innoslate".
+- `contracts/api-v1.yaml` v1.3.0: A35, `ConfirmedCriteriaMapping` minItems 1, and three 422
+  texts. `contracts/generated/` regenerated (version header only).
+- Tests appended by an independent writer that saw only SPEC and the contract (all red first):
+  - `test_SR_1_1_1_empty_confirmed_mapping_rejected_by_every_entry_point`
+  - `test_SR_1_1_1_confirm_with_no_criterion_kept_returns_review_page_with_message`
+  - `test_CR_1_1_1_criteria_mapper_rejects_empty_confirmed_mapping`
+  - 0 lines removed.
+- `distribute_confirmed_mapping.py` (C.1.1.4) and `_first_level.py` `split_confirmed_mapping`
+  (F.1.1): raise ValueError on an empty mapping.
+- `docs/deviation-log.md`: D-23(a) and item 16 marked decided. The row added earlier today as
+  T-7 duplicated an existing T-7 (auditor), so it was renumbered T-8, along with its references.
+- `docs/traceability.md` (2 rows) and `docs/PLAN.md` (new section).
+- Verified:
+  - Suite: 300 passed, the same 12 pre-existing failures, 3 xfailed.
+  - Stub check and conformance pass.
+  - Live web check: confirming with no criterion kept gives 422, the review page with the
+    message, and no record stored.
+
+**Still open:**
+- Enter both sentences in Innoslate and re-export, so SPEC's "to be entered" notes can be
+  replaced with verbatim text.
+- Nothing is committed or pushed yet.
+
+---
+
 ## 2026-11-25 — Allyanna Panganiban — Claude Code
 
 **Prompt:** Pull Khai's Chapter 11 commit, then plan and build the Chapter 12 product build
@@ -1286,5 +1370,116 @@ are cross-referenced in the register only, not entered in Innoslate.
 - Owners for R2, R3, R5-R8, R10, R11.
 - Team: add the ADR-0010 exchanges to IDEF0 A1, or accept the divergence.
 - Report 4.5: Table 21 results, Figure 13 (PR #4), the R6 typo, and the 4.5.1 Innoslate wording.
+
+---
+
+## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Pull the latest main. Then, as a UI/UX expert, make the web app look more professional,
+trustworthy and user friendly, and make the text easier to read (phrasing as well as style).
+Finally, speed up the run, which takes a long time to load the criteria.
+
+**Output:**
+- Merge of origin/main (Lab 12.3 R4 fallback, commit 703028f). Lab 12.3 had added contract
+  assumptions A34-A37, and the unpushed SR 1.2.2 / SR 1.1.1 commits had also used A34 and A35. The
+  pushed numbers were kept, and ours became A38 and A39 (contract v1.4.0). References were
+  renumbered in code comments, test comments (no assertion changed), traceability, deviation log
+  and PLAN, and the stubs were regenerated. Stub check and conformance pass.
+- `backend/templates/base.html`, `index.html`, `review.html`, `result.html`: redesigned.
+  - One restrained design system, light and dark, with no external fonts or scripts.
+  - A three-step indicator and a line stating that requirements are interpreted on this machine.
+  - Plain-language headings and help text.
+  - "Scored" / "Must pass" labels; the form values are still weighted / hard.
+  - A criteria layout that fits a 390 px phone.
+  - Excluded models with readable reasons, and the evidence table collapsed with source domains.
+  - An elapsed-time busy state while the local model works.
+  - Every string the tests read is unchanged.
+- `backend/app.py`: plain-language titles for the first-page rejections; the model name is shown
+  in the review page's all-failed notice.
+- SPEC §3: new "Concurrent requests" row. `provide_requirement_interpretation` `runtime_config`
+  reads `LLM_CONCURRENT_REQUESTS` (1-8, default 1). `propose_criteria_mapping.propose_mapping`
+  runs the per-requirement interpret-and-retry step in a thread pool, in input order.
+  `tests/test_concurrent_interpretation.py`: 12 tests, red first, then green.
+- `.env.example`, `docs/deployment.md`: `LLM_CONCURRENT_REQUESTS=4`. The local `.env` was set to
+  4 as well (not committed).
+- `docs/validation/concurrent-interpretation.txt`: live LM Studio timings. End to end, the
+  five-requirement scenario took 41.8 / 42.7 s sequentially and 26.7 / 24.4 s with four at once,
+  with an identical mapping.
+- `docs/PLAN.md`, `docs/traceability.md`: new section and row.
+- Verified:
+  - Suite: 332 passed, the same 12 pre-existing failures, 3 xfailed.
+  - Screenshots at 1280 px and in a 390 px frame, light and dark, of the form, the review page,
+    the result page and both error states.
+
+**Still open:**
+- Compact one-line JSON output would roughly halve the interpretation time again (761 to 428
+  tokens), but it changed the proposed criteria for 4 of 5 requirements. This is a team decision,
+  because it voids the trade study's 150/150 validity measurement.
+- Nothing from this session is committed beyond the merge. The merge is not pushed.
+
+---
+
+## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** The user did not like the first redesign ("looks like an AI-made website"), questioned the
+new "one per line" instruction, and asked what "Requested but not compared" means. They chose an
+"Enterprise software" direction and asked for the data refresh to be run.
+
+**Output:**
+- `backend/templates/*.html`: redesigned again in an enterprise style.
+  - Dark top bar showing the local model name, white page header with a step indicator, and a light grey workspace.
+  - Square-cornered layers and data tables with grey header rows, and bottom-border input fields.
+  - Notifications with authored SVG icons. No pills, shadows or decorative motion.
+  - The loading bar was replaced by an inline spinner with elapsed time.
+  - The ranking table has one column per scored criterion.
+- "One per line" removed. The helper now states the existing behaviour, "Each line is treated as a
+  separate requirement" (A30, D-01/D-02).
+- `backend/app.py`: a context processor provides the runtime model name to every page; the
+  empty-input message was reworded.
+- Data refresh: the Artificial Analysis URL in the local `.env` (`/api/v2/data/llms/models`) now
+  returns HTTP 410 Gone. The failed pull was logged as `source_unavailable`, and the app kept using
+  the 10 Nov pull. Refreshed with the URL from `.env.example` (`/api/v2/language/models/free`, the
+  one the 10 Nov pull used): status ok, the same 14 candidates, 768 known models stored, catalog gap
+  16. Two ok pulls were stored (one extra from a mistyped command), and they hold the same data.
+  `.env` was updated to that URL (not committed).
+- Verified:
+  - Suite: 332 passed, the same 12 pre-existing failures, 3 xfailed.
+  - Screenshots at 1280 px and in a 390 px frame.
+
+**Still open:**
+- Nothing from either 2026-11-28 entry is committed or pushed beyond the merge commit 703028f.
+
+---
+
+## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Push the work to a new branch, list the failing tests, and remove the strict xfail on the
+unknown-record test. Asked whether the Product Owner "not implemented" functions were needed, then
+asked to build the two that are fully specified.
+
+**Output:**
+- Branch `ui-redesign-concurrent-interpretation` pushed with two commits (a642c5d concurrent
+  interpretation, 852e368 UI). The Section 3.3 write-up and `.impeccable/` were left out.
+- `tests/test_technical_lead.py`: strict xfail removed from
+  `test_SN_TL_06_5_1_5_1_unknown_record_is_not_found` only (team decision); assertion unchanged.
+  Logged as deviation-log T-9.
+- `provide_llm_selection_decision_support/__init__.py`:
+  - `monthly_cost`: the SPEC §2 formula (SN-PO-02 / 5.2.1.1).
+  - `over_capability`: flags candidates that beat every capability threshold, with the premium over
+    the cheapest candidate meeting all requirements (SN-PO-06 / 5.2.4.1). The undefined cases (`==`,
+    `in`, null threshold, no capability criterion) are read conservatively; deviation log D-30.
+- `docs/traceability.md`:
+  - a row for the two functions;
+  - 5.2.2.1 (trade-off summaries) and 5.2.3.1 (risk fields) added to "Stakeholder requirements not
+    met", because the restricted term list and the risk scales are undecided.
+- `docs/PLAN.md`: new section.
+- Verified: suite 336 passed, 8 failed, 3 xfailed. The 8 are the 3 Product Owner gaps and the 5 timed
+  walkthroughs.
+
+**Still open:**
+- The team should confirm D-30.
+- The UI has no fields yet for requests/day and tokens per request, so the cost figures are not shown
+  in the app.
+- These changes are not committed.
 
 ---

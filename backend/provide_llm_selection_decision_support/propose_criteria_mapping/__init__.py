@@ -11,6 +11,8 @@ split_confirmed_mapping, compile_decision_basis, validate_interpretation) are in
 and re-exported here unchanged, so F.1's boundary and the SR tests keep working.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 # Second-level modules first: importing a submodule sets the package attribute of the same name,
 # so they are loaded before the first-level defs of the same names are bound below (A28).
 from . import distribute_confirmed_mapping as _c114  # noqa: F401
@@ -57,8 +59,8 @@ def propose_mapping(stated_requirements: str, *, known_metrics=None) -> tuple:
     """
     # CR 1.4.1, CR 1.2.3 -- one interpretation request per stated requirement (flow 2)
     requests, requirement_set = _c111.request_interpretation(stated_requirements)
-    validated = []
-    for request in requests:
+
+    def interpret(request: dict) -> dict:
         # One-element requirement set: the response is checked against its own request (D-10, D-11).
         own = [r for r in requirement_set if r["requirement_id"] == request["requirement_id"]]
         # SPEC section 3 failure path: an invalid or missing response is re-sent once (SR 1.3.2, CR 1.4.2)
@@ -67,6 +69,16 @@ def propose_mapping(stated_requirements: str, *, known_metrics=None) -> tuple:
                                                       known_metrics=known_metrics)
             if result["status"] != "retry":
                 break
-        validated.append(_qualify_criterion_ids(result))
+        return _qualify_criterion_ids(result)
+
+    # SPEC section 3 "Concurrent requests" (SR 2.1.1, SR 1.3.2): up to LLM_CONCURRENT_REQUESTS requests
+    # at once; map() keeps input order (CR 1.4.3). The retry count is keyed by requirement (D-09).
+    from provide_requirement_interpretation import runtime_config
+    workers = min(runtime_config()["concurrent_requests"], len(requests))
+    if workers <= 1:
+        validated = [interpret(r) for r in requests]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            validated = list(pool.map(interpret, requests))
     # CR 1.4.3, CR 1.2.4 -- every stated requirement with its criteria and proxy-strength ratings (flow 4)
     return _c113.present_criteria_mapping(validated), requirement_set

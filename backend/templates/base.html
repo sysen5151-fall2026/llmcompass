@@ -3,38 +3,249 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LLM Compass</title>
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}LLM Compass{% endblock %}</title>
+  {# Presentation only. No external fonts or scripts: the tool runs offline on the team machine (SR 2.2.1). #}
   <style>
-    body { background: #fff; color: #000; font-family: sans-serif; line-height: 1.5; max-width: 860px; margin: 40px auto; padding: 0 16px; }
-    textarea { width: 100%; height: 120px; box-sizing: border-box; border: 1px solid #888; padding: 8px; font: inherit; color: #000; background: #fff; }
-    button { margin-top: 8px; padding: 6px 16px; border: 1px solid #000; background: #000; color: #fff; font: inherit; cursor: pointer; }
-    .error { margin-top: 16px; padding: 8px 12px; border: 1px solid #000; font-weight: bold; }
-    section { margin-top: 28px; border-top: 2px solid #000; padding-top: 4px; }
-    section h2 { font-size: 1.2em; margin: 8px 0; }
-    h3 { font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.04em; color: #888; margin: 16px 0 4px; }
-    p, ul { margin: 0; }
-    ul { padding-left: 20px; }
-    .none { color: #888; font-style: italic; }
-    table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
-    th, td { border: 1px solid #888; padding: 6px 8px; text-align: left; vertical-align: top; }
-    a { color: #000; }
-    a.url { overflow-wrap: anywhere; }
-    th { background: #000; color: #fff; font-weight: normal; }
-    .scroll { overflow-x: auto; }
-    details { margin-top: 28px; color: #888; }
-    pre { padding: 12px; border: 1px solid #888; color: #000; white-space: pre-wrap; }
-      .req { margin-top: 24px; border-top: 2px solid #000; padding-top: 8px; }
-    .status { display: inline-block; padding: 0 6px; border: 1px solid #000; font-size: 0.85em; }
-    .failed { background: #000; color: #fff; }
-    input[type=text], input[type=number], select { font: inherit; padding: 2px 4px; border: 1px solid #888; background: #fff; color: #000; max-width: 100%; box-sizing: border-box; }
-    input.num { width: 6em; }
-    td.rationale { font-size: 0.9em; color: #333; min-width: 12em; }
-    .hint { color: #555; font-size: 0.9em; margin-top: 4px; }
-    .steps { color: #555; font-size: 0.9em; }
+    :root {
+      --bg: #f4f4f4; --layer: #ffffff; --field: #f4f4f4; --field-hover: #e8e8e8; --row-alt: #f9f9f9;
+      --head: #e0e0e0; --border: #e0e0e0; --border-strong: #8d8d8d;
+      --text: #161616; --text-2: #525252; --text-3: #6f6f6f; --text-on-color: #ffffff;
+      --interactive: #0f62fe; --interactive-hover: #0050e6; --interactive-active: #002d9c; --link: #0f62fe;
+      --secondary: #393939; --secondary-hover: #474747;
+      --shell: #161616; --shell-text: #f4f4f4; --shell-text-2: #c6c6c6; --shell-border: #393939;
+      --success: #198038; --warning: #8e6a00; --warning-icon: #f1c21b; --error: #da1e28; --info: #0043ce;
+      --success-bg: #defbe6; --warning-bg: #fcf4d6; --error-bg: #fff1f1; --info-bg: #edf5ff;
+      --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #161616; --layer: #262626; --field: #393939; --field-hover: #474747; --row-alt: #2b2b2b;
+        --head: #393939; --border: #393939; --border-strong: #6f6f6f;
+        --text: #f4f4f4; --text-2: #c6c6c6; --text-3: #a8a8a8;
+        --link: #78a9ff; --secondary: #6f6f6f; --secondary-hover: #5e5e5e;
+        --shell: #161616; --shell-border: #393939;
+        --success: #42be65; --warning: #f1c21b; --error: #ff8389; --info: #78a9ff;
+        --success-bg: #1c2c22; --warning-bg: #2f2a17; --error-bg: #2d1b1d; --info-bg: #1b2333;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #161616; --layer: #262626; --field: #393939; --field-hover: #474747; --row-alt: #2b2b2b;
+      --head: #393939; --border: #393939; --border-strong: #6f6f6f;
+      --text: #f4f4f4; --text-2: #c6c6c6; --text-3: #a8a8a8;
+      --link: #78a9ff; --secondary: #6f6f6f; --secondary-hover: #5e5e5e;
+      --success: #42be65; --warning: #f1c21b; --error: #ff8389; --info: #78a9ff;
+      --success-bg: #1c2c22; --warning-bg: #2f2a17; --error-bg: #2d1b1d; --info-bg: #1b2333;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 .875rem/1.43 var(--font);
+           letter-spacing: .01em; -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--interactive); color: var(--text-on-color); }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--interactive); outline-offset: -2px; }
+    h1, h2, h3 { margin: 0; font-weight: 400; letter-spacing: 0; }
+    h1 { font-size: 1.75rem; line-height: 1.29; }
+    h2 { font-size: 1.25rem; line-height: 1.4; }
+    h3 { font-size: 1rem; font-weight: 600; line-height: 1.5; }
+    p { margin: 0; }
+    code, .mono { font-family: var(--mono); font-size: .8125rem; letter-spacing: 0; }
+
+    /* --- shell --- */
+    .shell { background: var(--shell); color: var(--shell-text); border-bottom: 1px solid var(--shell-border);
+             height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+    .shell .name { color: var(--shell-text); font-size: .875rem; font-weight: 600; letter-spacing: .01em; }
+    .shell .name span { font-weight: 400; }
+    .shell .name:hover { text-decoration: none; }
+    .shell .runtime { color: var(--shell-text-2); font-size: .75rem; display: flex; gap: 6px; align-items: center; }
+    .shell .runtime code { color: var(--shell-text); font-size: .75rem; }
+    .pagehead { background: var(--layer); border-bottom: 1px solid var(--border); }
+    .pagehead-inner, .content { max-width: 1184px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+    .pagehead-inner { padding-top: 24px; padding-bottom: 12px; }
+    .pagehead .desc { color: var(--text-2); margin-top: 8px; max-width: 72ch; font-size: .875rem; }
+    .content { padding-top: 24px; padding-bottom: 96px; }
+
+    /* progress indicator */
+    .progress { list-style: none; display: flex; margin: 24px 0 0; padding: 0; }
+    .progress li { flex: 0 1 200px; border-top: 2px solid var(--border); padding: 8px 16px 0 0;
+                   font-size: .8125rem; color: var(--text-3); display: flex; gap: 8px; align-items: center; }
+    .progress li.done { border-top-color: var(--interactive); color: var(--text-2); }
+    .progress li[aria-current="step"] { border-top-color: var(--interactive); color: var(--text); font-weight: 600; }
+    .progress svg { flex: none; }
+
+    /* --- layer and sections --- */
+    .layer { background: var(--layer); border: 1px solid var(--border); }
+    .section { margin-top: 32px; }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+    .section-head .sub { color: var(--text-2); margin-top: 2px; }
+    .muted { color: var(--text-2); }
+    .small { font-size: .75rem; }
+
+    /* --- notifications --- */
+    .note { display: grid; grid-template-columns: 20px 1fr; gap: 12px; padding: 14px 16px; border: 1px solid;
+            margin-bottom: 16px; color: var(--text); }
+    .note svg { margin-top: 1px; }
+    .note .t { font-weight: 600; }
+    .note ul { margin: 6px 0 0; padding-left: 18px; }
+    .note p + p { margin-top: 4px; }
+    .note-error { background: var(--error-bg); border-color: color-mix(in srgb, var(--error) 45%, transparent); }
+    .note-error svg { color: var(--error); }
+    .note-warning { background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+    .note-warning svg { color: var(--warning-icon); }
+    .note-success { background: var(--success-bg); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+    .note-success svg { color: var(--success); }
+    .note-info { background: var(--info-bg); border-color: color-mix(in srgb, var(--info) 35%, transparent); }
+    .note-info svg { color: var(--info); }
+
+    /* --- status text --- */
+    .status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); flex: none; }
+    .status.ok::before { background: var(--success); }
+    .status.warn::before { background: var(--warning-icon); }
+    .status.err::before { background: var(--error); }
+    .status.mid::before { background: var(--info); }
+
+    /* --- form controls --- */
+    label, .label { display: block; font-size: .75rem; color: var(--text-2); margin-bottom: 6px; letter-spacing: .02em; }
+    .helper { font-size: .75rem; color: var(--text-3); margin-top: 6px; }
+    textarea, input[type=text], input[type=number], select {
+      font: inherit; color: var(--text); background: var(--field); border: 0; border-bottom: 1px solid var(--border-strong);
+      border-radius: 0; padding: 0 12px; height: 40px; max-width: 100%; }
+    textarea { width: 100%; height: auto; min-height: 176px; padding: 11px 12px; resize: vertical; line-height: 1.5; }
+    select { padding-right: 32px; appearance: none; cursor: pointer;
+             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M8 11 3 6l.7-.7L8 9.6l4.3-4.3.7.7z' fill='%23525252'/%3E%3C/svg%3E");
+             background-repeat: no-repeat; background-position: right 10px center; }
+    textarea::placeholder, input::placeholder { color: var(--text-3); opacity: 1; }
+    textarea:hover, input:hover, select:hover { background-color: var(--field-hover); }
+    textarea:focus, input:focus, select:focus { outline: 2px solid var(--interactive); outline-offset: -2px; }
+    input:disabled { color: var(--text-3); border-bottom-color: transparent; background: transparent; cursor: not-allowed; }
+    input.num { width: 96px; font-variant-numeric: tabular-nums; }
+    input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--text); cursor: pointer; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 32px; min-height: 48px;
+           padding: 0 16px; min-width: 160px; border: 0; border-radius: 0; font: inherit; font-size: .875rem;
+           background: var(--interactive); color: var(--text-on-color); cursor: pointer; text-decoration: none; }
+    .btn:hover { background: var(--interactive-hover); text-decoration: none; color: var(--text-on-color); }
+    .btn:active { background: var(--interactive-active); }
+    .btn:focus-visible { outline: 2px solid var(--interactive); outline-offset: 2px; }
+    .btn:disabled { cursor: progress; background: var(--border-strong); }
+    .btn-secondary { background: var(--secondary); }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-ghost { background: transparent; color: var(--link); min-width: 0; min-height: 40px; padding: 0 12px; gap: 8px; justify-content: flex-start; }
+    .btn-ghost:hover { background: var(--field-hover); color: var(--link); }
+
+    /* inline loading: shown only while waiting; honest elapsed time, no invented progress */
+    .loading { display: none; align-items: center; gap: 10px; color: var(--text-2); }
+    .loading.on { display: inline-flex; }
+    .spinner { width: 16px; height: 16px; flex: none; border: 2px solid var(--border); border-top-color: var(--interactive);
+               border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+    .elapsed { font-variant-numeric: tabular-nums; }
+
+    /* --- data tables --- */
+    .table-wrap { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+    table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+    th { background: var(--head); color: var(--text); text-align: left; font-weight: 600; height: 48px;
+         padding: 0 16px; white-space: nowrap; }
+    td { padding: 12px 16px; border-top: 1px solid var(--border); vertical-align: top; }
+    .zebra tbody tr:nth-child(even) td { background: var(--row-alt); }
+    .num-col { text-align: right; font-variant-numeric: tabular-nums; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px;
+               padding: 12px 16px; flex-wrap: wrap; }
+
+    /* accordion */
+    details.acc { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    details.acc > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px;
+                            min-height: 48px; padding: 0 16px; font-size: .875rem; }
+    details.acc > summary::-webkit-details-marker { display: none; }
+    details.acc > summary:hover { background: var(--field-hover); }
+    details.acc > summary svg { transition: transform .11s; flex: none; }
+    details.acc[open] > summary svg { transform: rotate(90deg); }
+
+    @media (max-width: 672px) {
+      .pagehead-inner, .content { padding-left: 16px; padding-right: 16px; }
+      h1 { font-size: 1.5rem; }
+      .progress li { padding-right: 8px; }
+      .progress li:not([aria-current="step"]) .ptext { display: none; }
+      .shell .runtime .rlabel { display: none; }
+      .btn { min-width: 0; gap: 16px; }
+    }
+    {% block styles %}{% endblock %}
   </style>
 </head>
 <body>
-  <h1>LLM Compass</h1>
-  {% block content %}{% endblock %}
+  <header class="shell">
+    <a class="name" href="/">LLM <span>Compass</span></a>
+    {% if runtime_model %}<span class="runtime"><span class="rlabel">Local model</span> <code>{{ runtime_model }}</code></span>{% endif %}
+  </header>
+  <div class="pagehead">
+    <div class="pagehead-inner">
+      {% block pagehead %}{% endblock %}
+      {% set steps = ["Requirements", "Criteria", "Ranking"] %}
+      <ol class="progress" aria-label="Steps">
+        {% for s in steps %}
+          <li class="{{ 'done' if loop.index < step else '' }}"{% if loop.index == step %} aria-current="step"{% endif %}>
+            {% if loop.index < step %}
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--interactive)"/><path d="m5 8.2 2 2 4-4.2" fill="none" stroke="#fff" stroke-width="1.4"/></svg>
+            {% elif loop.index == step %}
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="var(--interactive)" stroke-width="1.4"/><circle cx="8" cy="8" r="3" fill="var(--interactive)"/></svg>
+            {% else %}
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="var(--border-strong)" stroke-width="1.4"/></svg>
+            {% endif %}
+            <span class="ptext">{{ loop.index }}. {{ s }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+  {# Shared notification icons #}
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-error" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6.5 6.5l7 7m0-7-7 7" stroke="#fff" stroke-width="1.6"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 20 20"><path d="M10 1.5 19 18H1z" fill="currentColor"/><path d="M10 7v5" stroke="#161616" stroke-width="1.6"/><circle cx="10" cy="14.6" r="1" fill="#161616"/></symbol>
+    <symbol id="i-success" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10.2 2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="1.6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M10 9v5.5" stroke="#fff" stroke-width="1.6"/><circle cx="10" cy="6" r="1" fill="#fff"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M11 8 6 13l-.7-.7L9.6 8 5.3 3.7 6 3z" fill="currentColor"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M9.3 3.3 8.6 4l3.5 3.5H2v1h10.1L8.6 12l.7.7L14 8z" fill="currentColor"/></symbol>
+    <symbol id="i-add" viewBox="0 0 16 16"><path d="M8.5 7.5V3h-1v4.5H3v1h4.5V13h1V8.5H13v-1z" fill="currentColor"/></symbol>
+  </svg>
+  <script>
+    // Waiting state for the slow steps: disable the button and show elapsed time.
+    document.querySelectorAll("form[data-loading]").forEach(function (form) {
+      form.addEventListener("submit", function () {
+        var box = document.getElementById(form.dataset.loading);
+        form.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = true; });
+        if (!box) return;
+        var count = box.querySelector("[data-count]"), area = form.querySelector("textarea");
+        if (count && area) {
+          var n = area.value.split(/\r?\n/).filter(function (l) { return l.trim(); }).length;
+          count.textContent = n === 1 ? "1 requirement" : n + " requirements";
+        }
+        box.classList.add("on");
+        var out = box.querySelector(".elapsed"), t0 = Date.now();
+        if (out) setInterval(function () {
+          var s = Math.round((Date.now() - t0) / 1000);
+          out.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+        }, 500);
+      });
+    });
+    window.addEventListener("pageshow", function (e) {
+      if (!e.persisted) return;
+      document.querySelectorAll(".loading.on").forEach(function (b) { b.classList.remove("on"); });
+      document.querySelectorAll("button[type=submit]").forEach(function (b) { b.disabled = false; });
+    });
+    // A must-pass criterion has no weight.
+    document.querySelectorAll("select[data-weight]").forEach(function (sel) {
+      var w = document.querySelector("[name='" + sel.dataset.weight + "']");
+      function sync() { if (w) w.disabled = sel.value === "hard"; }
+      sel.addEventListener("change", sync); sync();
+    });
+  </script>
 </body>
 </html>

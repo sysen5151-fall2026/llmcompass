@@ -158,7 +158,8 @@ def test_SN_TL_06_5_1_3_3_stored_record_round_trips(sample_record):
     assert retrieve(record_id) == sample_record
 
 
-@NO_RETRIEVAL_ARROW
+# Strict xfail removed 2026-11-28 (team decision; deviation log T-9): retrieve_decision_record now
+# raises LookupError for an unknown record ID, so the 5.1.5.1 retrieval gap is closed for this case.
 def test_SN_TL_06_5_1_5_1_unknown_record_is_not_found():
     retrieve = impl("provide_llm_selection_decision_support", "retrieve_decision_record")
     with pytest.raises(LookupError):

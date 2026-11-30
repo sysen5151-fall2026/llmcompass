@@ -187,7 +187,7 @@ stakeholder need (SN) or an MOE/method yet: the export has no such columns.
 
 | StR | Requirement | Rationale (Innoslate) | Traced from |
 |---|---|---|---|
-| 5.3.2.1 | Interpret requirements whenever a comparison is run: "The Technical Lead shall be able to have requirements interpreted whenever they run a comparison, without depending on a specific team member's machine." | Technical Lead needs the tool available when a selection decision is due. | EC.5 Availability |
+| 5.3.2.1 | Interpret requirements whenever a comparison is run: "The Technical Lead shall be able to have requirements interpreted whenever they run a comparison, without depending on a specific team member's machine." | Technical Lead needs the tool available when a selection decision is due. | EC.5 Availability. **Known gap (team, 2026-11-22):** not met by the selected local runtime, which runs on one team machine (ADR-0009, risk R2). |
 | 5.4.1.1 | Keep requirement text in approved environments: "The stakeholder requirement text that LLM Compass interprets shall not leave environments approved by the Compliance Officer." | Raised by the Compliance Officer (C.4): customer and company data must not be sent to unapproved third parties. | EC.1 Data locality; SR 2.2.1 |
 
 ## 2. Data contract - Benchmark Data Sources (C.7)
@@ -345,6 +345,7 @@ generated:
 | Response schema | The response above, sent as `response_format` `json_schema` (strict), so the runtime constrains its output to that shape |
 | Timeout | **110 s (settled, ADR-0009).** About 3x the slowest measured call (36.3 s, cold, 2026-11-03). The 150 measured calls on the pinned model took at most 18.1 s. |
 | Token limit | **`max_tokens` 512 (fixed by SR 1.3.2: "responses limited to 512 tokens", Innoslate export 2026-11-22).** The pinned model's largest measured reply is 301 tokens (`docs/validation/measured-behavior/token_probe.txt`), 1.7x below the limit. |
+| Concurrent requests | **1 by default (sequential, the configuration the trade study measured).** `LLM_CONCURRENT_REQUESTS` in `.env` (1-8; anything else is 1) lets F.1.1 send that many interpretation requests at once (SR 2.1.1, SR 1.3.2). Nothing else changes: one request per stated requirement, each reply validated against its own request, the retry-once rule per requirement, and the mapping presented in input order. Measured on the team machine (M2 Pro, LM Studio, pinned model, 2026-11-28, the five-requirement measurement scenario, `docs/validation/concurrent-interpretation.txt`): sequential 41.8 s and 42.7 s, four at once 26.7 s and 24.4 s, the same mapping in all four runs. Requests above LM Studio's own parallel limit wait in LM Studio, and that wait counts towards the 110 s timeout; the slowest request at four at once took 30.0 s. |
 | Not the required schema | Timeout, unreachable runtime, non-JSON or a non-object reply, or a reply whose `model` field names a model other than `LLM_MODEL` (ADR-0009): returns `None`. A JSON object is returned as is, and F.1.1 `validate_interpretation` applies the validity rules above. Either way F.1.1 retries once, then marks `interpretation_failed` (SR 1.3.2, SR 1.1.4). |
 
 Measurements (2026-11-03, MacBook, LM Studio, the 4 sample scenarios in
@@ -441,13 +442,13 @@ the function at its other end.
 
 | ID | Statement | Satisfied by (besides F.1) | Traces to StR |
 |---|---|---|---|
-| 1.1.1 | The LLM Compass shall accept Confirmed criteria mapping from the Technical Lead. | Confirmed criteria mapping; F.6 | 5.1.6.1 |
+| 1.1.1 | The LLM Compass shall accept Confirmed criteria mapping from the Technical Lead. The LLM Compass shall reject a confirmed criteria mapping that contains no criterion, and ask the Technical Lead to keep or enter at least one criterion. *(second sentence: team decision 2026-11-22, deviation log D-23(a) / Innoslate item 16; to be entered in Innoslate)* | Confirmed criteria mapping; F.6 | 5.1.6.1 |
 | 1.1.2 | The LLM Compass shall accept Model data with provenance from the Benchmark Data Sources. | Model data with provenance; F.7 | 5.1.2.1 |
 | 1.1.3 | The LLM Compass shall accept Model selection from the Technical Lead. | Model selection; F.6 | 5.1.3.2 |
 | 1.1.4 | The LLM Compass shall accept Proposed criteria from the Language model runtime. | Proposed criteria; F.8 | 5.1.1.2 |
 | 1.1.5 | The LLM Compass shall accept Stated requirements from the Technical Lead. | Stated requirements; F.6 | 5.1.1.1 |
 | 1.2.1 | The LLM Compass shall provide Data request to the Benchmark Data Sources. | Data request; F.7 | 5.3.1.1 |
-| 1.2.2 | The LLM Compass shall provide Decision record to the Technical Lead. | Decision record; F.6 | 5.1.3.2 |
+| 1.2.2 | The LLM Compass shall provide Decision record to the Technical Lead. When the confirmed mapping has hard constraints only, the decision record shall show empty weights. | Decision record; F.6 | 5.1.3.2 |
 | 1.2.3 | The LLM Compass shall provide Interpretation request to the Language model runtime. | Interpretation request; F.8 | 5.1.1.2 |
 | 1.2.4 | The LLM Compass shall provide Presented mapping to the Technical Lead. | Presented mapping; F.6 | 5.1.1.3 |
 | 1.2.5 | The LLM Compass shall provide Presented ranking and sensitivity to the Technical Lead. | Presented ranking and sensitivity; F.6 | 5.1.3.1, 5.1.4.1 |
@@ -460,13 +461,13 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 
 | ID | Method | Verification criterion | MOP | Target |
 |---|---|---|---|---|
-| 1.1.1 | T | Every criterion in a submitted mapping is accepted with its hard or weighted designation. A weighted criterion without a weight is rejected. | % of confirmed criteria with a valid designation (and a weight, if weighted) | 100% |
+| 1.1.1 | T | Every criterion in a submitted mapping is accepted with its hard or weighted designation. A weighted criterion without a weight is rejected. An empty confirmed mapping is rejected with a message on the review page, and nothing is ranked or stored. | % of confirmed criteria with a valid designation (and a weight, if weighted) | 100% |
 | 1.1.2 | T | Every figure received is stored with a non-null source and collection date. A figure missing either one is rejected when it is entered. | % of received figures that carry a source and collection date | 100% |
 | 1.1.3 | T | The candidate the Technical Lead selects appears unchanged in the decision record. | % of selections recorded unchanged | 100% |
 | 1.1.4 | T | For each requirement in the reference set, a response is accepted only if it has at least one criterion or reports no suitable proxy, uses known metrics, and rates every criterion's proxy strength. An invalid response is retried once, then marked as an interpretation failure. | % of requirements that end with valid criteria, a no-proxy result, or an explicit interpretation-failure flag | 100% |
 | 1.1.5 | T | Non-empty plain-language text is accepted and given an ID without reformatting. Empty input is rejected. | % of non-empty plain-language requirements accepted without reformatting | 100% |
 | 1.2.1 | T | In a catalog of at least 10 candidates, a data request is issued for every candidate. | Number of candidates whose data is requested in one comparison | ≥ 10 |
-| 1.2.2 | T | Every completed selection produces a record with all six sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. | Number of record sections completed per selection | 7 of 7, for 100% of selections |
+| 1.2.2 | T | Every completed selection produces a record with all six sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. When the confirmed mapping has hard constraints only, the record is still produced and its weights section is present and empty. | Number of record sections completed per selection | 7 of 7, for 100% of selections (weights empty for a hard-only mapping) |
 | 1.2.3 | T | Exactly one interpretation request is issued for each stated requirement, carrying its ID and unaltered text. | % of stated requirements sent for interpretation | 100% |
 | 1.2.4 | I | Every presented criterion shows the requirement it stands for and a rating of strong, moderate or weak. | % of presented criteria with a proxy-strength rating | 100% |
 | 1.2.5 | T, A | Each ranked candidate shows one contribution entry per weighted criterion. On a fixture with a known answer, the reported unstable pairs exactly match those found by changing each weight by −10% and +10%, one at a time. | Weight change covered by the sensitivity check; missed or false unstable pairs | ±10% on any single weight; 0 |
@@ -568,7 +569,9 @@ From form_architecture_definition.pdf §2.1.1.2: Figure 8 (Innoslate requirement
 document) and Table 4. Each leaf requirement is satisfied by C.1 LLM Compass and traced
 to the StR shown. Statements for 2.1.1-2.1.5 are verbatim from Figure 8. The statements
 for 2.1.6 and 2.2.1-2.4.1 are verbatim from the Innoslate System Requirements export of
-2026-11-22 (`requirement.csv`). The export has no trace column: SR 2.2.1's added trace to
+2026-11-22 (`requirement.csv`). That export also gives SR 1.2.2's second sentence (hard
+constraints only → empty weights) and SR 1.3.2's limits, now in the tables above (the export
+has no space after "Technical Lead."; one is added here). The export has no trace column: SR 2.2.1's added trace to
 StR 5.4.1.1 is from the System Analysis report (Week 12).
 
 | ID | Name | Statement | Traces to StR |
@@ -684,7 +687,7 @@ Verification: T = test, I = inspection, A = analysis, D = demonstration.
 
 | ID | Name | Statement | Traced to | Rationale | MOP and target | Verification |
 |---|---|---|---|---|---|---|
-| CR 1.1.1 | Accept Confirmed criteria mapping | The Criteria Mapper shall accept Confirmed criteria mapping from the Technical Lead. | SR 1.1.1 Accept Confirmed criteria mapping | Ranking must use only criteria the Technical Lead has approved, not the raw model proposal. | Confirmed mappings received and passed on. Target: 100% | T: confirm the mapping in each sample scenario |
+| CR 1.1.1 | Accept Confirmed criteria mapping | The Criteria Mapper shall accept Confirmed criteria mapping from the Technical Lead. The Criteria Mapper shall reject a confirmed criteria mapping that contains no criterion. *(second sentence: team decision 2026-11-22, Innoslate item 16)* | SR 1.1.1 Accept Confirmed criteria mapping | Ranking must use only criteria the Technical Lead has approved, not the raw model proposal. | Confirmed mappings received and passed on. Target: 100% | T: confirm the mapping in each sample scenario |
 | CR 1.1.2 | Accept Known metrics list | The Criteria Mapper shall accept Known metrics list from the Benchmark Data Sources. | SR 1.1.8 Accept Known metrics list | A proposed criterion is usable only if its metric exists in the benchmark data, so the list is needed to validate it. | Validation runs that use the current list. Target: 100% | T: change the list and check validation results |
 | CR 1.1.3 | Accept Proposed criteria | The Criteria Mapper shall accept Proposed criteria from the Language model runtime. | SR 1.1.4 Accept Proposed criteria | The runtime's interpretation is the starting point of the mapping. | Runtime responses received. Target: 100% | T: interpretation per sample scenario |
 | CR 1.1.4 | Accept Stated requirements | The Criteria Mapper shall accept Stated requirements from the Technical Lead. | SR 1.1.5 Accept Stated requirements | The mapping must start from the Technical Lead's own requirements. | Stated requirements accepted. Target: 100% | T: enter the requirements of each sample scenario |

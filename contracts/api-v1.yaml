@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LLM Compass internal interface contract (F.1 first-level IDEF0)
-  version: 1.2.0
+  version: 1.4.0
   description: >-
     Internal interface contract for F.1 Provide LLM Selection Decision Support,
     written from the model (Architecture Definition Report Fig. 8 p15, Table 4 p8,
@@ -184,6 +184,8 @@ x-assumptions:
   - "A35. A run that matches a catalog key is not reported. A run that matches only a known-models key is reported as not_in_catalog with that known model's name. An unmatched word whose leading letters are a family word (the leading letters of the first word of at least two known-model names, 3 or more letters) starts a model-like name: that word and the up to 3 unmatched words after it that start with a capital letter or a digit. If any of these words contains a digit, the name is reported as not_recognised, with those words as name_as_written."
   - "A36. Suggestions are up to 3 catalog model_names: the catalog models from the same vendor (vendor names compared like keys), highest intelligence_index first. With none from that vendor, the catalog models nearest to the missing model's intelligence_index. With no index value to compare, the catalog models with the highest intelligence_index. Catalog models with no intelligence_index come last; ties keep catalog order. A not_recognised model's vendor is the vendor of the known models sharing its family word, when they all have one vendor."
   - "A37. known_models null means no list has been stored (no refresh has run on this machine): catalog_check is could_not_run and requested_not_compared is empty. F.1.6 called without a report emits the same could_not_run report, so the check is never silently treated as passed."
+  - "A38. (SR 1.2.2 Innoslate statement, exported 2026-11-22; deviation log D-23; amends A27) When the confirmed criteria mapping has hard constraints only (no criterion designated weighted), the decision record's weights section is present and empty ({}), and F.1.7 stores the record. Empty weights with any weighted criterion in the mapping, and an empty requirements or criteria_mapping section, are still ValueError / 422."
+  - "A39. (SR 1.1.1 / CR 1.1.1 second sentence, team decision 2026-11-22; deviation log D-23(a), Innoslate item 16) A confirmed criteria mapping has at least one criterion (ConfirmedCriteriaMapping minItems 1). distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one; the web confirm step shows the review page again with the message, and nothing is ranked or stored."
 
 paths:
   /internal/propose-criteria-mapping/split-confirmed-mapping:
@@ -235,9 +237,9 @@ paths:
                     $ref: "#/components/schemas/RequiredMetrics"
         "422":
           description: >-
-            A weighted criterion has no weight, a criterion has no valid
-            designation, or a criterion's metric is not on the known metrics list
-            (SR 1.1.1, SR 1.4.1.1).
+            The confirmed mapping is empty (A39), a weighted criterion has no
+            weight, a criterion has no valid designation, or a criterion's metric
+            is not on the known metrics list (SR 1.1.1, SR 1.4.1.1).
           x-python-raises: ValueError
           content:
             application/json:
@@ -294,8 +296,9 @@ paths:
                     $ref: "#/components/schemas/DecisionBasis"
         "422":
           description: >-
-            Empty stated requirements, a weighted criterion without a weight, or a
-            metric not on the known metrics list (SR 1.1.5, SR 1.4.1.1).
+            Empty stated requirements, an empty confirmed mapping (A39), a weighted
+            criterion without a weight, or a metric not on the known metrics list
+            (SR 1.1.5, SR 1.1.1, SR 1.4.1.1).
           x-python-raises: ValueError
           content:
             application/json:
@@ -528,9 +531,9 @@ paths:
                     $ref: "#/components/schemas/DecisionBasis"
         "422":
           description: >-
-            An empty requirement set, a criterion without a valid designation, a
-            weighted criterion without a weight, or a metric not on the known
-            metrics list (SR 1.1.1, CR 1.1.1, CR 1.4.4).
+            An empty requirement set, an empty confirmed mapping (A39), a criterion
+            without a valid designation, a weighted criterion without a weight, or
+            a metric not on the known metrics list (SR 1.1.1, CR 1.1.1, CR 1.4.4).
           x-python-raises: ValueError
           content:
             application/json:
@@ -926,8 +929,10 @@ paths:
         "422":
           description: >-
             The model selection is not one of the ranked candidates, or the
-            requirements, mapping or weights section would be empty (SR 1.4.1.7,
-            SR 1.2.2).
+            requirements or mapping section would be empty, or the weights
+            section would be empty while the mapping has a weighted criterion
+            (SR 1.4.1.7, SR 1.2.2; A38: empty weights are valid for a hard-only
+            mapping).
           x-python-raises: ValueError
           content:
             application/json:
@@ -1162,7 +1167,8 @@ components:
 
     ConfirmedCriteriaMapping:
       type: array
-      description: The criteria the Technical Lead confirmed (boundary input to F.1.1; SR 1.1.1).
+      description: The criteria the Technical Lead confirmed (boundary input to F.1.1; SR 1.1.1). Never empty (A39).
+      minItems: 1
       items:
         $ref: "#/components/schemas/Criterion"
 
@@ -1640,7 +1646,8 @@ components:
           allOf: [{$ref: "#/components/schemas/ConfirmedCriteriaMapping"}]
           minItems: 1
         weights:
-          $ref: "#/components/schemas/Weights"
+          allOf: [{$ref: "#/components/schemas/Weights"}]
+          description: Empty ({}) exactly when criteria_mapping has hard constraints only (SR 1.2.2; A38).
         evidence:
           type: array
           description: May be empty when every candidate is excluded (UC.1 alt flow 10a; A27).

@@ -1282,6 +1282,46 @@ Recorded in ADR-0009.
 - Optional: a check of quantization through LM Studio's model API; logging of the rejected
   reply model.
 
+## SR 1.2.2 hard-only decision record (2026-11-22)
+
+The Innoslate export adds to SR 1.2.2: "When the confirmed mapping has hard constraints only, the
+decision record shall show empty weights." This resolves D-23(b), Innoslate item 17 and the 8.5
+SCENARIO_04 open item. Built in this order:
+- SPEC §6 SR 1.2.2 statement and verification row, word for word from the export.
+- Contract `api-v1.yaml` v1.3.0, with A38 amending A27; stubs regenerated; conformance check passes.
+- Tests: an independent writer saw only SPEC and the contract and appended 4 tests (7 cases).
+  All 4 record-produced cases were red; the 3 still-refused cases were green.
+- F.1.7 `generate_and_store_decision_record`: an empty `weights` is allowed only when every
+  confirmed criterion is `hard`, and is stored as `{}`. Empty requirements, an empty mapping,
+  and empty weights alongside a weighted criterion still raise ValueError / 422.
+- `templates/result.html` shows "Weights: none. The confirmed mapping has hard constraints only".
+- `test_A27_hard_only_mapping_shows_ranking_without_record` (old rule): strict xfail, assertion
+  unchanged (user decision; deviation log T-8).
+- Suite: 297 passed, the same 12 failures, 3 xfailed. Live web check (LM Studio, EU-only text,
+  both criteria confirmed hard): record stored, weights shown as none.
+
+D-23(a) was built next (section below). The ranking for a
+hard-only mapping is every eligible candidate at score 0, in alphabetical order (no weights to
+rank by). That's unchanged, and the team may want to word it on the page.
+
+StR 5.3.2.1 is recorded as a known gap (team decision, 2026-11-22): SPEC §1 and
+docs/traceability.md "Stakeholder requirements not met".
+
+## SR 1.1.1 / CR 1.1.1: empty confirmed mapping rejected (2026-11-22)
+
+Team decision (D-23(a), Innoslate item 16), added as the second sentence of SR 1.1.1 and CR 1.1.1.
+The text for Innoslate is in the prompt log.
+- SPEC §6 SR 1.1.1 statement and verification row, and SPEC §7 CR 1.1.1.
+- Contract v1.4.0: A39 and `ConfirmedCriteriaMapping` minItems 1; 422 text on
+  distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis; stubs regenerated.
+- Tests: an independent writer appended 3 tests, all red before the change.
+- Code: `distribute_confirmed_mapping` and `split_confirmed_mapping` raise "The confirmed criteria
+  mapping is empty: keep or enter at least one criterion (SR 1.1.1)". `compile_decision_basis`
+  calls `split_confirmed_mapping`, so it is covered too. The confirm route already shows a
+  ValueError on the review page with 422.
+- Suite: 300 passed, the same 12 failures, 3 xfailed. Live web check: confirming with nothing
+  kept gives 422, the review page again with the message, and no record.
+
 ## Product risk register and R4 fallback (Lab Manual 12.3, 2026-11-22)
 
 Owner: Allyanna (report Section 4.5). Top risk R4 Candidate catalog incomplete (L4 x I4 = 16, red),
@@ -1371,3 +1411,39 @@ statement and verification are imported verbatim into SPEC §6. Build starts at 
 | States which was built and why | `docs/risks.md` R4 note + ADR-0010 (fallback: a complete catalog is impossible, so the failure is contained, not prevented) |
 | A test exercises the failure path and passes | `tests/test_risk_r4_fallback.py` T1, T5, T6, T8 (failure) and T3, T7 (adversarial), all passing |
 | Ratings are the team's own judgement | R1-R5 from Table 15; R6-R11 in `docs/risks.md` with the basis for each rating |
+
+## Web UI readability pass and concurrent interpretation (2026-11-28)
+
+Presentation only in the templates; no route, form field or F.1 call changed (SR 1.3.1, CR 1.3.6).
+
+- `backend/templates/*.html`: enterprise-style layout (user's choice, 2026-11-28): dark top bar with the
+  local model name, page header with a step indicator, square-cornered layers and data tables,
+  notifications with icons, light and dark themes, no external fonts or scripts. "Scored" / "Must pass"
+  labels for weighted / hard (form values unchanged); the ranking table has one column per scored
+  criterion; excluded models show readable reasons; the evidence table is collapsed; an inline spinner
+  with elapsed time shows while the local model works. Strings the tests read are kept: "proposed",
+  `interpretation_failed`, "Record ID", "Requested but not compared", "catalog check could not run".
+- `backend/app.py`: plain-language titles for the two first-page rejections (SR 1.1.5 / CR 1.1.4,
+  CR 2.2.1) and the runtime model name for the review page's all-failed notice. The messages from
+  F.1 are unchanged.
+- SPEC §3 "Concurrent requests" (SR 2.1.1, SR 1.3.2): `LLM_CONCURRENT_REQUESTS`, default 1. F.1.1
+  `propose_mapping` sends up to that many interpretation requests at once with a thread pool;
+  order, one request per requirement, own-reply validation and retry-once are unchanged.
+  Tests: `tests/test_concurrent_interpretation.py` (written first, red). Evidence:
+  `docs/validation/concurrent-interpretation.txt` (42 s to 25 s, same mapping).
+- Not done (team decision): compact one-line JSON in the prompt halves the output tokens but changes
+  the proposed criteria, which voids the trade study's validity measurement.
+
+## Product Owner: monthly cost and over-capability (SN-PO-02, SN-PO-06; 2026-11-28)
+
+- F.1 boundary (`provide_llm_selection_decision_support/__init__.py`, SPEC §4 signatures):
+  - `monthly_cost(candidate, requests_per_day, input_tokens, output_tokens)`: the SPEC §2 formula (5.2.1.1).
+  - `over_capability(result, candidates, criteria, usage)`: ranked candidates that strictly beat every
+    capability threshold, with premium over the cheapest candidate meeting all requirements (5.2.4.1).
+    The undefined cases are read conservatively (deviation log D-30).
+- Tests (already written, red until now): test_SN_PO_02_5_2_1_1 (2 cases), test_SN_PO_06_5_2_4_1. All pass.
+- Not built, recorded as known gaps (traceability): 5.2.2.1 `tradeoff_summaries` (restricted term list
+  undefined, SR 2.1.6) and 5.2.3.1 `risk_report` (risk scales undecided, no data).
+- Not yet shown in the web UI: SPEC §2 has the operator enter requests/day and tokens per request,
+  and the current form has no fields for them.
+
