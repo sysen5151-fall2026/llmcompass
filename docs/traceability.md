@@ -81,6 +81,7 @@ Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verificatio
 | SR 1.4.1.5 | F.1.5 | 5.1.4.1 | test_SR_1_4_1_5_unstable_pairs_match_known_answer_under_policy | pass |
 | SR 1.4.1.6 | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.x | test_SR_1_4_1_6_report_shows_sourced_dated_flagged_figures_exclusions_and_pairs | pass |
 | SR 1.4.1.6 (Product Owner cost and over-capability, 2026-11-28) | F.1 `monthly_cost`, `over_capability` | 5.2.1.1, 5.2.4.1 | test_SN_PO_02_5_2_1_1_monthly_cost_across_volumes, test_SN_PO_06_5_2_4_1_flags_over_capability_with_premium | pass |
+| SR 1.4.1.6 (Product Owner trade-off summaries, 2026-11-30) | F.1 `tradeoff_summaries` (F.1.6 module) | 5.2.2.1 | test_SN_PO_01_5_2_2_1_summaries_have_no_technical_terms, test_SN_PO_03_5_2_2_1_states_gains_and_losses | pass |
 | SR 1.4.1.7 | F.1.7 | 5.1.3.2, 5.1.3.3 | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | SR 1.4.1.8 | F.1.2 (check), F.1.6 (page), F.1.7 (record), F.7 (known-models list); R4.M1, ADR-0010 | 5.1.6.3 | test_SR_1_4_1_8_named_non_catalog_models_reported_in_presented_ranking_and_record; tests/test_risk_r4_fallback.py (T1-T8) | pass |
 
