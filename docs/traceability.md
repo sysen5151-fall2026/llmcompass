@@ -81,6 +81,7 @@ Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verificatio
 | SR 1.4.1.5 | F.1.5 | 5.1.4.1 | test_SR_1_4_1_5_unstable_pairs_match_known_answer_under_policy | pass |
 | SR 1.4.1.6 | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.x | test_SR_1_4_1_6_report_shows_sourced_dated_flagged_figures_exclusions_and_pairs | pass |
 | SR 1.4.1.6 (Product Owner cost and over-capability, 2026-11-28) | F.1 `monthly_cost`, `over_capability` | 5.2.1.1, 5.2.4.1 | test_SN_PO_02_5_2_1_1_monthly_cost_across_volumes, test_SN_PO_06_5_2_4_1_flags_over_capability_with_premium | pass |
+| SR 1.4.1.6 (Product Owner trade-off summaries, 2026-11-30) | F.1 `tradeoff_summaries` (F.1.6 module) | 5.2.2.1 | test_SN_PO_01_5_2_2_1_summaries_have_no_technical_terms, test_SN_PO_03_5_2_2_1_states_gains_and_losses | pass |
 | SR 1.4.1.7 | F.1.7 | 5.1.3.2, 5.1.3.3 | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | SR 1.4.1.8 | F.1.2 (check), F.1.6 (page), F.1.7 (record), F.7 (known-models list); R4.M1, ADR-0010 | 5.1.6.3 | test_SR_1_4_1_8_named_non_catalog_models_reported_in_presented_ranking_and_record; tests/test_risk_r4_fallback.py (T1-T8) | pass |
 
@@ -109,7 +110,7 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | StR | Statement (short) | Why not met | Accepted by | Revisit |
 |---|---|---|---|---|
 | 5.3.2.1 | Interpret requirements whenever a comparison is run, without depending on a specific team member's machine | The runtime trade study selected the local runtime (C.8 on one team machine; EC.5 Availability = 0). SR 2.2.1 requires a locally hosted runtime, and the adapter accepts loopback hosts only | Team, 2026-11-22 (ADR-0009; risk R2) | If the team adopts a shared team server (trade study: A rises to 87.2), SR 2.2.1's "locally hosted" has to be confirmed to include it first |
-| 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Not built: SR 2.1.6 is "not verifiable" until the restricted term list is defined, and the wording of the gains and losses is not specified (SPEC §5). `tradeoff_summaries` does not exist; 2 tests red. | Team decision, 2026-11-28 | When the team defines the restricted term list |
+| 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Built for team review (2026-11-30): `tradeoff_summaries` passes both tests, checked against every `benchmark_id` plus the SPEC §2 field names. SR 2.1.6 stays "not verifiable" until the team adopts a restricted term list, and the gains/losses wording is a proposal, not a SPEC decision (§5 Q7). 5.2.2.1(c) is checked in the Product Owner review, not in CI. | Team decision, 2026-11-28 (pending review of the build) | When the team defines the restricted term list |
 | 5.2.3.1 | Vendor dependence, switching cost and deprecation risk per candidate (SN-PO-04) | Not built: SPEC says "Units/scale not decided yet" (§5), and the catalog has no vendor-dependence or switching-cost data. `risk_report` does not exist; 1 test red. | Team decision, 2026-11-28 | When the team decides the risk scales and their source |
 
 ## C.1.1 Criteria Mapper component requirements (SPEC §7, Lab Manual 9.4)
