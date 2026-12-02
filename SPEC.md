@@ -389,7 +389,8 @@ until its function exists.
 | `unstable_pairs(candidates, criteria, today) -> set of frozenset pairs` | provide_llm_selection_decision_support | 5.1.4.1 |
 | `generate_decision_record(selection) -> record` | provide_llm_selection_decision_support | 5.1.3.2 |
 | `store_decision_record(record) -> id`, `retrieve_decision_record(id)` | provide_llm_selection_decision_support | 5.1.3.3, 5.1.5.1 |
-| `rerun_decision(record_id, candidates, today) -> rank result` | provide_llm_selection_decision_support | 5.1.5.2 |
+| `rerun_decision(record_id, candidates, today) -> {"ranked", "excluded", "presented", "record", "previous_record"}` | provide_llm_selection_decision_support | 5.1.5.2 (SR 1.4.1.9) |
+| `request_rerun_evidence(record_id) -> data request` | provide_llm_selection_decision_support | 5.1.5.1, 5.1.5.2 (SR 1.4.1.9) |
 | `validate_criterion(criterion)` (raises ValueError) | provide_llm_selection_decision_support | 5.1.6.1 |
 | `monthly_cost(candidate, requests_per_day, input_tokens, output_tokens) -> float` | provide_llm_selection_decision_support | 5.2.1.1 |
 | `tradeoff_summaries(result) -> {model_id: {other_id: {"gains", "gives_up"}}}` | provide_llm_selection_decision_support | 5.2.2.1 |
@@ -410,7 +411,9 @@ Trace gaps:
 2. SN-PO-05: 5.1.4.1 only varies weights. Nothing checks whether the ranking holds
    when usage volume or prices change.
 3. In the OpsCon but no StR yet: accept/reject/amend the proposed criteria
-   (UC.1.6/UC.1.9), export the decision record, and show what changed on a re-run.
+   (UC.1.6/UC.1.9) and export the decision record. ("Show what changed on a re-run" is
+   answered by UC.8 and SR 1.4.1.9, team 2026-12-02: the previous and new rankings side by
+   side, each changed model marked.)
 
 Ambiguities:
 
@@ -507,11 +510,13 @@ Replace the rows with the exported text once it exists.
 | 1.4.1.5 | The LLM Compass shall analyze ranking sensitivity. | F.1.5 | 5.1.4.1 |
 | 1.4.1.6 | The LLM Compass shall report selection rationale. | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.1.1-5.2.4.1 |
 | 1.4.1.7 | The LLM Compass shall generate and store decision record. | F.1.7 | 5.1.3.2, 5.1.3.3 |
+| 1.4.1.9 | The LLM Compass shall produce an updated ranking from a stored decision record and current model data, show the changes from the stored ranking, and store the result as a new decision record linked to the original. | F.1.7 (retrieve), F.1.2-F.1.6, F.1.7 (store); UC.8 (team, 2026-12-02; ADR-0011) | 5.1.5.1, 5.1.5.2 |
 | 1.4.1.8 | The LLM Compass shall report each model named in the stated requirements that is not in the candidate catalog, with the reason and up to three catalog alternatives, in the presented ranking and the decision record. | R4.M1 (Innoslate); built in F.1.2 (ADR-0010) | 5.1.6.3 |
 
-5.1.5.1 and 5.1.5.2 still have no system requirement: there is no retrieval or
-re-run input on the IDEF0 yet. Their tests are strict xfail
-(docs/traceability.md).
+5.1.5.1 and 5.1.5.2 are traced by 1.4.1.9 (added 2026-12-02 with UC.8,
+docs/use-cases/UC8-re-evaluate-past-selection.md; ADR-0011). The IDEF0 still needs the
+re-evaluation request arrow into F.1 and the stored-record flow from F.1.7 to F.1.6
+(Innoslate update pending).
 
 | ID | Method | Verification criterion (derived) | MOP | Target |
 |---|---|---|---|---|
@@ -522,6 +527,7 @@ re-run input on the IDEF0 yet. Their tests are strict xfail
 | 1.4.1.5 | T, A | On a fixture with a known answer, the unstable pairs exactly match those found by applying each sensitivity-policy factor (x0.9, x1.1) to each weight, one at a time. A policy with no change finds no unstable pairs. | Missed or false unstable pairs | 0 |
 | 1.4.1.6 | T | The presented ranking and sensitivity shows every figure used with its source, date and stale flag, every excluded candidate with its failed constraints, and the unstable pairs. The selection rationale carries the same ranking, exclusions, evidence and sensitivity finding. The 5.2.x StRs are verified by their own tests (tests/test_product_owner.py). | % of figures shown with source, date and stale flag | 100% |
 | 1.4.1.8 | T | Stated requirements that name a model on the known-models list but not in the catalog, or a model-like name on neither, give one entry per model in the presented ranking and the decision record, with reason `not_in_catalog` or `not_recognised` and at most three catalog alternatives. Catalog models are not listed, and the exclusions and ranking are unchanged. With no known-models list, both state that the check could not run. | % of named non-catalog models reported | 100% |
+| 1.4.1.9 | T | From a stored record ID and current model data, the stored mapping is ranked again with no language model request. A model added to the data that beats the others ranks first. Every model ranked or excluded in either the stored or the new result is listed once with its previous and new rank and one change: `moved_up`, `moved_down`, `unchanged`, `new`, `now_eligible`, `newly_excluded` or `dropped`. A new record is stored with `rerun_of` = the stored record's ID and the same changes; the stored record is unchanged. An unknown record ID is not found and nothing is stored. | % of re-runs with a correct change list and linked record | 100% |
 | 1.4.1.7 | T | A record generated from a selection rationale and a model selection has all seven sections, with the selection unchanged. The stored record retrieved by its ID matches the original, including after a restart (module reload). A selection that isn't in the ranking is rejected. | % of records retrievable unchanged after a restart | 100% |
 
 1.4.1.8 (Report models missing from the catalog) was added to the Innoslate model by the team on

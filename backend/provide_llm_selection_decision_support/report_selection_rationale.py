@@ -2,8 +2,10 @@
 
 # SR 1.4.1.6 (SN-TL-02 / 5.1.2.1, SN-TL-04 / 5.1.3.1, SN-TL-05 / 5.1.4.1, SN-TL-07 / 5.1.6.3).
 # SR 1.4.1.8 (requested models report, flow 7.6; ADR-0010).
+# SR 1.4.1.9 (UC.8 re-evaluation: flow 9.1 stored decision record, changes; ADR-0011, A40-A41).
 # IDEF0 A1 of F.1, 2026-10-26. Sits behind contracts/api-v1.yaml: reportSelectionRationale.
 
+import copy
 from typing import Optional
 
 from .retrieve_model_data import FIGURE_FIELDS as FIGURE_FIELDS_FOR_SUMMARY
@@ -12,12 +14,49 @@ from .retrieve_model_data import FIGURE_FIELDS as FIGURE_FIELDS_FOR_SUMMARY
 _NOT_RUN = {"catalog_check": "could_not_run", "requested_not_compared": []}
 
 
+def _entry_id(entry: dict) -> str:
+    # A41 -- stored entries are matched by model_id, or by model name in a record without one
+    return entry.get("model_id") or entry.get("model")
+
+
+def _ranking_changes(previous_record: dict, order: list, excluded_ids: list) -> list:
+    """SR 1.4.1.9 (UC.8.6) -- every model ranked or excluded before or now, once, with its change (A41)."""
+    before = list(previous_record.get("ranking") or [])
+    excluded_before = [_entry_id(e) for e in previous_record.get("excluded") or []]
+    changes, listed = [], set()
+
+    def add(model_id, previous_rank, new_rank, change):
+        changes.append({"model_id": model_id, "previous_rank": previous_rank, "new_rank": new_rank,
+                        "change": change})
+        listed.add(model_id)
+
+    for new_rank, m in enumerate(order, start=1):  # the new ranking, in order
+        if m in before:
+            previous_rank = before.index(m) + 1
+            change = ("moved_up" if new_rank < previous_rank else
+                      "moved_down" if new_rank > previous_rank else "unchanged")
+            add(m, previous_rank, new_rank, change)
+        else:
+            add(m, None, new_rank, "now_eligible" if m in excluded_before else "new")
+    for previous_rank, m in enumerate(before, start=1):  # left the ranking, in previous order
+        if m not in listed:
+            add(m, previous_rank, None, "newly_excluded" if m in excluded_ids else "dropped")
+    for m in excluded_ids:  # excluded now, not ranked before
+        if m not in listed:
+            add(m, None, None, "still_excluded" if m in excluded_before else "newly_excluded")
+    for m in excluded_before:  # excluded before, no longer in the data
+        if m not in listed:
+            add(m, None, None, "dropped")
+    return changes
+
+
 def report_selection_rationale(ranking: list, exclusions: list, sensitivity_finding: dict,
-                               requested_models_report: Optional[dict] = None) -> tuple:
+                               requested_models_report: Optional[dict] = None,
+                               previous_record: Optional[dict] = None) -> tuple:
     """Function: F.1.6 -- Report Selection Rationale. Contract operation reportSelectionRationale.
 
-    in: ranking (7.4), exclusions (7.3), sensitivity_finding (7.5), requested_models_report (7.6).
-    out: presented_ranking_and_sensitivity, selection_rationale (8.1).
+    in: ranking (7.4), exclusions (7.3), sensitivity_finding (7.5), requested_models_report (7.6),
+    previous_record (9.1, re-evaluation only). out: presented_ranking_and_sensitivity, selection_rationale (8.1).
     """
     order = [e["model_id"] for e in ranking]
     # SN-TL-07 / 5.1.6.3 -- every excluded candidate with the constraints it failed
@@ -45,6 +84,13 @@ def report_selection_rationale(ranking: list, exclusions: list, sensitivity_find
     selection_rationale = {"ranking": order, "score_breakdown": score_breakdown, "excluded": excluded,
                            "evidence": evidence, "unstable_pairs": unstable, "sensitivity": sensitivity_finding,
                            "requested_models": requested}
+    if previous_record is not None:
+        # SR 1.4.1.9 (UC.8.6) -- the stored ranking next to the new one, and what changed (A40, A41)
+        rerun = {"rerun_of": previous_record.get("record_id"),
+                 "previous_ranking": list(previous_record.get("ranking") or []),
+                 "changes": _ranking_changes(previous_record, order, [e["model_id"] for e in excluded])}
+        presented["rerun"] = rerun
+        selection_rationale["rerun"] = copy.deepcopy(rerun)
     return presented, selection_rationale
 
 

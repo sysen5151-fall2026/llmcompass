@@ -172,6 +172,10 @@
   </section>
 
   <div class="actions">
+    {% if record %}{# UC.8.1 -- SR 1.4.1.9: re-evaluate this decision later on current data #}
+    <form method="post" action="/rerun" style="display:contents"><input type="hidden" name="record_id" value="{{ record.record_id }}">
+      <button type="submit" class="btn btn-secondary">Re-evaluate with current data</button></form>
+    {% endif %}
     <a class="btn" href="/">New comparison <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
 {% endblock %}

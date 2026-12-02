@@ -1447,3 +1447,82 @@ Presentation only in the templates; no route, form field or F.1 call changed (SR
 - Not yet shown in the web UI: SPEC §2 has the operator enter requests/day and tokens per request,
   and the current form has no fields for them.
 
+
+## Close-out: failing tests and UC.8 re-evaluation (2026-12-02)
+
+Local suite on `allyanna` (LM Studio up): 338 passed, 6 failed, 3 xfailed. CI on main (run
+46461242850): 309 passed, 14 failed; 5 of the extra are this branch's work not yet on main, 4
+are the 5.1.1.2 reference set (CI has no LM Studio).
+
+### Decisions (Allyanna, 2026-12-02)
+
+- UC.8 is built and written up as a use case: the Technical Lead re-evaluates a past selection.
+- The re-run page shows the original and new results side by side: the requirements, each model,
+  and its rank, with the models whose rank changed (moved, new, dropped, newly excluded) marked.
+- A re-run is stored as a new decision record with `rerun_of` = the original record ID.
+- Timings: Allyanna times the walkthroughs and gives seconds; logged in minutes
+  (`docs/validation/walkthroughs.csv`, column `minutes`, seconds / 60, 2 decimals).
+
+### Still open (confirm before step A2)
+
+- Trace for UC.8: proposed SR 1.4.1.9 "The LLM Compass shall produce an updated ranking from a
+  stored decision record and current model data, show the changes from the stored ranking, and
+  store the result as a new decision record linked to the original." Traces 5.1.5.1, 5.1.5.2
+  (closes SPEC section 5 Q3 for re-run). Needs the re-run request arrow into F.1 in Innoslate.
+- 5.2.3.1 `risk_report` (SPEC section 5 Q8): no scale or data source. Stays a known gap unless
+  the team picks one.
+
+### Part A: UC.8 re-evaluation
+
+- A1. Use case: `docs/use-cases/UC8-re-evaluate.md` (steps UC.8.1-UC.8.n: enter or open record ID,
+  system retrieves record, gets current model data, re-ranks with the stored confirmed mapping,
+  shows old vs new, stores new record linked by `rerun_of`, shows its ID). Mirror in Innoslate.
+- A2. SPEC: SR 1.4.1.9 and its verification row; section 2 decision record gets `rerun_of`
+  (null for UC.1 records) and a `changes` section; section 4 signature
+  `rerun_decision(record_id, candidates, *, today)`; Q3 answered for re-run.
+- A3. Contract first: re-run flow in `contracts/api-v1.yaml`, regenerate `contracts/generated/`,
+  conformance test. ADR-0011 (re-run reuses the stored mapping, no LLM call; `rerun_of` link).
+  SQLite schema (`decision_record_schema.sql`) gets the `rerun_of` column, old records stay readable.
+- A4. Tests first, red: remove `NO_RETRIEVAL_ARROW` from the 5.1.5.2 rerun test; add
+  `test_SR_1_4_1_9_...` (new model enters, rank moves listed, new record has `rerun_of`, original
+  unchanged, unknown ID is not-found, no interpretation request sent).
+- A5. Build at the F.1 boundary: F.1.7 retrieve, then the stored mapping through F.1.2-F.1.6 with
+  current data, a change comparison, then F.1.7 store. Traceability rows.
+- A6. Web UI: "Re-evaluate" on the result page and a record-ID box on the first page; the re-run
+  page (requirements, old and new ranking side by side, changes marked, new record ID). Route-table
+  row. Contract strings for tests kept.
+- A7. Demo script `docs/validation/demo-uc8.md`: UC.1 on the file snapshot, then re-run on the live
+  snapshot (or a fixture with an extra model) so the ranking visibly changes.
+
+### Part B: timings (Allyanna gives seconds)
+
+| Row label | What to time | When | Tests it clears |
+|---|---|---|---|
+| `full_comparison` x4 (SCENARIO_01-04) | One full UC.1 in the web UI: start on the first page with the scenario's requirements, stop when the result page shows the Record ID. Live snapshot (at least 10 models) | Now | SR 1.3.1, SR 1.4.1, SR 2.1.1, SN-TL-08 5.3.1.1 |
+| `rerun` x4 (one per scenario's record) | From entering the stored record ID to the re-run page showing the new Record ID | After A6 | SR 2.1.2, SN-TL-06 5.1.5.2 |
+
+### Order
+
+B (full_comparison) now -> confirm SR 1.4.1.9 -> A1-A7 -> B (rerun) -> push `allyanna`, PR to
+main. End state: local 0 failed except `risk_report`; CI also the 4 reference-set tests.
+
+### Progress (2026-12-02)
+
+- B: four `full_comparison` walkthroughs logged (120, 132, 125, 130 s; SCENARIO_01-04, Allyanna).
+- A1: `docs/use-cases/UC8-re-evaluate-past-selection.md` (UC.8.1-UC.8.8, alt flows 2a, 4a, 5a, 6a).
+- A2: SPEC: SR 1.4.1.9 row and verification row, section 4 signatures, Q3 answered for re-run.
+  Innoslate item 25 in docs/deviation-log.md (SR 1.4.1.9, UC.8, re-run arrow, flow 9.1).
+- A3: contract v1.5.0 (flow 9.1, `previous_record` on reportSelectionRationale, Rerun /
+  RankingChange schemas, record `rerun_of` / `changes`, A40-A42); stubs regenerated;
+  conformance extended and passing. ADR-0011.
+- A4: `tests/test_rerun.py` (8 tests, red first); strict xfail removed from the two 5.1.5.2
+  tests (deviation log T-10).
+- A5: F.1 `request_rerun_evidence`, `rerun_decision`; F.1.6 `_ranking_changes`; F.1.7 copies
+  `rerun_of` and `changes`. The stored mapping is not re-validated against today's metric list.
+- A6: POST /rerun, `rerun.html` (requirements, previous and new rank side by side, change
+  badges, both record IDs), Record ID box on the first page, Re-evaluate button on the result page.
+  Route table and traceability rows.
+- Next: A7 demo script and `rerun` timings (Allyanna).
+- Renamed UC.2 -> UC.8 (Turkhan, 2026-12-02: UC.2 is already taken; the second primary use case
+  is UC.8, which he has not written in Innoslate yet). The use-case doc is a draft until then;
+  his steps win. Held on `allyanna`, not merged to main or shown in the demo yet (team, 2026-12-02).

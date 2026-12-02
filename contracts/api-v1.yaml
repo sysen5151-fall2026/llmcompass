@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LLM Compass internal interface contract (F.1 first-level IDEF0)
-  version: 1.4.0
+  version: 1.5.0
   description: >-
     Internal interface contract for F.1 Provide LLM Selection Decision Support,
     written from the model (Architecture Definition Report Fig. 8 p15, Table 4 p8,
@@ -22,6 +22,10 @@ info:
     fallback: F.1.2 checkRequestedModels compares the stated requirements with the
     catalog and the known-models list, and flow 7.6 Requested models report carries
     the result to F.1.6, which shows it and passes it on to the decision record.
+    Version 1.5.0 (UC.8, 2026-12-02; SR 1.4.1.9, ADR-0011) adds the re-evaluation of
+    a stored decision: flow 9.1 Stored decision record carries the record
+    retrieveDecisionRecord returns into F.1.6, which reports the changes from its
+    ranking; F.1.7 stores the new record with rerun_of and the changes.
 x-package: provide_llm_selection_decision_support
 tags:
   - name: F.1.1 Propose Criteria Mapping
@@ -125,6 +129,17 @@ x-flows:
     note: >-
       Added for SR 1.4.1.8 (R4.M1) on 2026-11-22; not yet on IDEF0 A1. F.1.2 also takes the
       stated requirements as an input and the known-models list as a control for it (ADR-0010).
+  - id: "9.1"
+    name: Stored decision record
+    source: F.1.7 Generate and Store Decision Record
+    destinations: [F.1.6 Report Selection Rationale]
+    role_at_destination: {F.1.6: input}
+    produced_by: [retrieveDecisionRecord]
+    consumed_by: [reportSelectionRationale]
+    schema: "#/components/schemas/DecisionRecord"
+    note: >-
+      Added for SR 1.4.1.9 (UC.8) on 2026-12-02; not yet on IDEF0 A1. Only a re-evaluation
+      carries it; UC.1 has no stored record (A40, ADR-0011).
   - id: "1.0.1"
     name: Requirement set
     level: 2
@@ -185,6 +200,9 @@ x-assumptions:
   - "A36. Suggestions are up to 3 catalog model_names: the catalog models from the same vendor (vendor names compared like keys), highest intelligence_index first. With none from that vendor, the catalog models nearest to the missing model's intelligence_index. With no index value to compare, the catalog models with the highest intelligence_index. Catalog models with no intelligence_index come last; ties keep catalog order. A not_recognised model's vendor is the vendor of the known models sharing its family word, when they all have one vendor."
   - "A37. known_models null means no list has been stored (no refresh has run on this machine): catalog_check is could_not_run and requested_not_compared is empty. F.1.6 called without a report emits the same could_not_run report, so the check is never silently treated as passed."
   - "A38. (SR 1.2.2 Innoslate statement, exported 2026-11-22; deviation log D-23; amends A27) When the confirmed criteria mapping has hard constraints only (no criterion designated weighted), the decision record's weights section is present and empty ({}), and F.1.7 stores the record. Empty weights with any weighted criterion in the mapping, and an empty requirements or criteria_mapping section, are still ValueError / 422."
+  - "A40. (UC.8, SR 1.4.1.9, 2026-12-02; ADR-0011) A re-evaluation ranks the stored record's confirmed criteria mapping again on current model data through F.1.2-F.1.6, with no interpretation request. F.1.6 takes the stored record as an optional positional input (flow 9.1, default null); with it, the presented result and the selection rationale both carry a rerun section: rerun_of (the stored record_id), previous_ranking (its ranking) and changes. Without it neither carries one."
+  - "A41. changes lists every model that is ranked or excluded in the stored record or in the new result, once each, in this order: the new ranking in order; then the models of the stored ranking that left it, in their previous order; then the models excluded now and not yet listed, in exclusion order; then the models excluded before and no longer in the data. previous_rank and new_rank are 1-based positions in the respective ranking, null when not ranked there. change is moved_up / moved_down / unchanged for a model ranked in both; new (ranked now, in neither stored list); now_eligible (ranked now, excluded before); newly_excluded (excluded now, not excluded before); still_excluded (excluded in both); dropped (in a stored list, in neither new list: no longer in the data). Models are matched by model_id; a stored entry without model_id is matched by its model name."
+  - "A42. F.1.7 copies a rationale's rerun section into the record as rerun_of and changes; a record without them is a UC.1 record. The stored record is never changed by a re-evaluation (SR 2.1.4)."
   - "A39. (SR 1.1.1 / CR 1.1.1 second sentence, team decision 2026-11-22; deviation log D-23(a), Innoslate item 16) A confirmed criteria mapping has at least one criterion (ConfirmedCriteriaMapping minItems 1). distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one; the web confirm step shows the review page again with the message, and nothing is ranked or stored."
 
 paths:
@@ -852,6 +870,13 @@ paths:
                   description: Optional positional input; absent means the check did not run (A37).
                   allOf:
                     - $ref: "#/components/schemas/RequestedModelsReport"
+                previous_record:
+                  x-icom: input
+                  x-idef0-flow: "9.1 Stored decision record"
+                  x-default: null
+                  description: Optional positional input; given only on a re-evaluation (A40).
+                  allOf:
+                    - $ref: "#/components/schemas/DecisionRecord"
       responses:
         "200":
           description: >-
@@ -1557,6 +1582,48 @@ components:
             $ref: "#/components/schemas/UnstablePair"
         sensitivity:
           $ref: "#/components/schemas/SensitivityFinding"
+        rerun:
+          $ref: "#/components/schemas/Rerun"
+
+    Rerun:
+      type: object
+      description: >-
+        A re-evaluation's link to the stored record and the changes from its ranking
+        (SR 1.4.1.9; A40, A41). Present only when F.1.6 was given a stored record.
+      required: [rerun_of, previous_ranking, changes]
+      properties:
+        rerun_of:
+          type: string
+          nullable: true
+          description: The stored record's record_id.
+        previous_ranking:
+          type: array
+          items:
+            type: string
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/RankingChange"
+
+    RankingChange:
+      type: object
+      description: One model's position in the stored and the new result (A41).
+      required: [model_id, previous_rank, new_rank, change]
+      properties:
+        model_id:
+          type: string
+          minLength: 1
+        previous_rank:
+          type: integer
+          minimum: 1
+          nullable: true
+        new_rank:
+          type: integer
+          minimum: 1
+          nullable: true
+        change:
+          type: string
+          enum: [moved_up, moved_down, unchanged, new, now_eligible, newly_excluded, dropped, still_excluded]
 
     SelectionRationale:
       type: object
@@ -1599,6 +1666,8 @@ components:
           $ref: "#/components/schemas/Weights"
         requested_models:
           $ref: "#/components/schemas/RequestedModelsReport"
+        rerun:
+          $ref: "#/components/schemas/Rerun"
 
     Weights:
       type: object
@@ -1676,6 +1745,15 @@ components:
           description: Copied from the selection rationale when it carries one (SR 1.4.1.8).
           allOf:
             - $ref: "#/components/schemas/RequestedModelsReport"
+        rerun_of:
+          type: string
+          nullable: true
+          description: The record this one re-evaluated; absent on a UC.1 record (SR 1.4.1.9; A42).
+        changes:
+          type: array
+          description: The changes from the re-evaluated record's ranking (A41, A42).
+          items:
+            $ref: "#/components/schemas/RankingChange"
 
     KnownModel:
       type: object

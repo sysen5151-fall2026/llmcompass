@@ -25,6 +25,11 @@ POST /confirm         -- UC.1.9 Confirm the mapping (with UC.1.7 review/amend an
   weights). Added 2026-11-03. Triggered by the review page's Confirm button. C.1.1.4
   distribute_confirmed_mapping -> F.1.2 -> F.7 -> F.1.3-F.1.6 -> F.1.7 stores the record;
   shows the result page (backend/templates/result.html). SR 1.3.1, CR 1.1.1, CR 1.3.6.
+POST /rerun           -- UC.8.1-UC.8.7 Re-evaluate a past selection. Added 2026-12-02
+  (SR 1.4.1.9, SR 2.1.2; ADR-0011). Triggered by the Record ID box on GET / or the
+  result page's Re-evaluate button. F.1.7 retrieve -> F.1.2 -> F.7 -> F.1.3-F.1.6
+  (changes) -> F.1.7 stores a new record with rerun_of; shows backend/templates/rerun.html.
+  Unknown ID: 404 on the first page, nothing stored (UC.8 alt flow 2a).
 python3 backend/app.py -- UC.1. Starts mechanism C.1's web server, which is how the
   Technical Lead reaches GET /. Was app.run(debug=True). The Werkzeug interactive
   debugger traces to no requirement, so the team turned it off: now app.run().
@@ -41,7 +46,7 @@ python3 -m provide_benchmark_evidence refresh (from backend/) -- UC.1.10/UC.1.11
 
 Found: 4 entry points. 1 was an orphan and was deleted, so 3 remain, all tracing to
 UC.1 (2026-10-28). POST /confirm (UC.1.9) and the refresh CLI were added on 2026-11-03.
-**Orphans remaining: 0.** `app.url_map` holds `/` and `/confirm`. Neither pass found
+**Orphans remaining: 0.** `app.url_map` holds `/`, `/confirm` and `/rerun` (UC.8, added 2026-12-02). Neither pass found
 any other route, error handler, request hook, `__main__` block, CLI parser, script,
 or live call to an external system.
 

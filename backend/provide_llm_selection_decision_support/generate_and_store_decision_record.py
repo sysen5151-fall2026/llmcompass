@@ -1,6 +1,7 @@
 """Implements F.1.7 -- Generate and Store Decision Record. Mechanism: C.1 LLM Compass."""
 
 # SR 1.4.1.7 (SN-TL-09 / 5.1.3.2, SN-TL-06 / 5.1.3.3). IDEF0 A1 of F.1, 2026-10-26.
+# SR 1.4.1.9 (UC.8): a re-evaluation's record carries rerun_of and changes (ADR-0011, A42).
 # Sits behind contracts/api-v1.yaml: generateAndStoreDecisionRecord, retrieveDecisionRecord.
 
 import json
@@ -102,6 +103,10 @@ def generate_and_store_decision_record(selection_rationale: dict, model_selectio
     if "requested_models" in selection_rationale:
         # SR 1.4.1.8 (UC.1.18, StR 5.1.6.3) -- the models not compared stay visible when the record is reopened
         record["requested_models"] = selection_rationale["requested_models"]
+    if "rerun" in selection_rationale:
+        # SR 1.4.1.9 (UC.8.7, A42) -- linked to the record it re-evaluated, with the changes from it
+        record["rerun_of"] = selection_rationale["rerun"]["rerun_of"]
+        record["changes"] = selection_rationale["rerun"]["changes"]
     record["selected_model"] = model_selection  # SR 1.1.3 -- unchanged; None = UC alt flow 15a
     record["record_id"] = f"REC-{uuid.uuid4().hex}"
     store_decision_record(record)

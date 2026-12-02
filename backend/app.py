@@ -4,6 +4,7 @@ and shows what they return.
 
   POST /         UC.1.2-UC.1.6  stated requirements -> C.1.1 (live interpretation) -> review page
   POST /confirm  UC.1.9         confirmed mapping -> C.1.1.4 -> F.1.2-F.1.7 -> result page
+  POST /rerun    UC.8.1-UC.8.7  stored record ID -> F.1.7 -> F.1.2 -> F.7 -> F.1.3-F.1.7 -> re-run page
 
 run_uc1(text) is the walking-skeleton path for the sample scenarios (tests/test_walking_skeleton.py).
 
@@ -14,6 +15,7 @@ import copy
 import importlib
 import json
 import math
+from datetime import date
 
 from flask import Flask, render_template, request
 
@@ -31,6 +33,8 @@ from provide_llm_selection_decision_support import (
     receive_model_data,
     receive_requirements,
     report_selection_rationale,
+    request_rerun_evidence,
+    rerun_decision,
     score_and_rank_candidates,
     select_model,
 )
@@ -218,6 +222,25 @@ def confirm():
     except ValueError as e:  # C.1.1.4 rejection: unknown metric, missing weight, bad threshold (CR 1.1.1)
         return _review(presented, requirement_set, error=str(e), status=422)
     return render_template("result.html", requirement_set=requirement_set, confirmed=confirmed, **result)
+
+
+@app.route("/rerun", methods=["POST"])
+def rerun():
+    # UC.8.1-UC.8.7 Re-evaluate a past selection -- SR 1.4.1.9, SR 2.1.2 (SN-TL-06 / 5.1.5.1, 5.1.5.2)
+    record_id = request.form.get("record_id", "").strip()
+    try:
+        data_request = request_rerun_evidence(record_id)                      # F.1.7 -> F.1.2  UC.8.2-UC.8.3
+        model_data = provide_model_data(data_request=data_request)            # F.7             UC.8.4
+        # F.1.2-F.1.7 UC.8.4-UC.8.7 -- no interpretation request; a new record linked by rerun_of
+        result = rerun_decision(record_id, model_data, date.today(), known_models=provide_known_models())
+    except LookupError as e:
+        if "no decision record" in str(e):  # UC.8 alt flow 2a (5.1.5.1): nothing ranked or stored
+            return render_template("index.html", text="", record_id=record_id,
+                                   error_title="No decision record with that ID",
+                                   error="Check the Record ID shown on the result page and try again."), 404
+        return render_template("index.html", text="", record_id=record_id,  # UC.8 alt flow 4a
+                               error_title="No model data available", error=str(e)), 503
+    return render_template("rerun.html", **result)
 
 
 if __name__ == "__main__":

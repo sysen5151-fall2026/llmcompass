@@ -305,3 +305,55 @@ def record_decision(model_selection: Optional[str], confirmed_criteria_mapping: 
     decision_basis = compile_decision_basis([_decision["text"]], confirmed_criteria_mapping)  # F.1.1
     return generate_and_store_decision_record(_decision["selection_rationale"], model_selection,
                                               decision_basis)  # F.1.7
+
+
+# --- UC.8 Re-evaluate a past selection (SR 1.4.1.9; SN-TL-06 / 5.1.5.1, 5.1.5.2; ADR-0011) ---
+
+def request_rerun_evidence(record_id: str) -> dict:
+    """F.1 boundary, UC.8.2-UC.8.3: the data request for re-evaluating a stored decision.
+
+    in: record_id. out: data_request. Raises LookupError for an unknown record ID (5.1.5.1).
+    """
+    stored = retrieve_decision_record(record_id)  # F.1.7  UC.8.2
+    # Flow 5.1 from the stored mapping: each metric once, mapping order (A25). The mapping was
+    # validated when it was confirmed (SR 1.1.1) and is not checked again against today's list (ADR-0011).
+    required_metrics = list(dict.fromkeys(c["metric"] for c in stored["criteria_mapping"]))
+    return request_model_data(required_metrics)  # F.1.2  UC.8.3
+
+
+def rerun_decision(record_id: str, candidates: list, today, *, staleness_threshold: timedelta = STALE_AFTER,
+                   sensitivity_policy: tuple = WEIGHT_FACTORS, known_models: Optional[list] = None) -> dict:
+    """F.1 boundary, UC.8.2-UC.8.7: rank a stored decision's confirmed mapping again on current data.
+
+    in: record_id, candidates (current model data with provenance), today.
+    control: staleness_threshold, sensitivity_policy, known_models (None = the catalog check did not run, A37).
+    out: {"ranked", "excluded", "presented", "record", "previous_record"}.
+    The requirements are not re-entered and no interpretation request is sent (5.1.5.2, A40).
+    An unknown record ID raises LookupError and nothing is stored (5.1.5.1).
+    """
+    previous = {**retrieve_decision_record(record_id), "record_id": record_id}  # F.1.7, flow 9.1  UC.8.2
+    criteria = previous["criteria_mapping"]
+    # Flows 5.2, 5.3 and 5.4 from the stored record: its mapping was validated when it was confirmed
+    # (SR 1.1.1), so it is split by designation as rank() does, not re-checked (ADR-0011)
+    hard = [c for c in criteria if c["designation"] == "hard"]
+    weighted = [c for c in criteria if c["designation"] == "weighted"]
+    decision_basis = {"requirements": previous["requirements"], "criteria_mapping": copy.deepcopy(criteria),
+                      "weights": copy.deepcopy(previous.get("weights") or {})}
+
+    # F.1.2 UC.8.4 -- provenance checked at entry, stale flags against the given day (as in rank)
+    received = receive_model_data(candidates, staleness_threshold=staleness_threshold)
+    candidate_evidence = [_flag_stale(c, _figure_metrics(c), today, staleness_threshold) for c in received]
+    requested = check_requested_models(previous["requirements"], candidate_evidence,
+                                       known_models=known_models)  # F.1.2 (SR 1.4.1.8)
+
+    eligible, exclusions = apply_hard_constraints(candidate_evidence, hard_constraints=hard)  # F.1.3  UC.8.5
+    # CR 1.2.6 -- the Ranking Engine and the Sensitivity Analyzer each get their own copy
+    ranking = score_and_rank_candidates(eligible, weighted_criteria=copy.deepcopy(weighted))  # F.1.4
+    finding = analyze_ranking_sensitivity(ranking, weighted_criteria=copy.deepcopy(weighted),
+                                          sensitivity_policy=sensitivity_policy)  # F.1.5
+    presented, rationale = report_selection_rationale(ranking, exclusions, finding, requested,
+                                                      previous)  # F.1.6  UC.8.6
+    # F.1.7 UC.8.7 -- a new record linked by rerun_of; no selection yet (UC.1.17 planned; A22)
+    record = generate_and_store_decision_record(rationale, None, decision_basis)
+    return {"ranked": ranking, "excluded": exclusions, "presented": presented, "record": record,
+            "previous_record": previous}
