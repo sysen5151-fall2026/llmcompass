@@ -28,16 +28,9 @@ SEED = 5151
 MAX_CONCURRENT = 8     # SPEC section 3 "Concurrent requests": LLM_CONCURRENT_REQUESTS is 1-8, default 1
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")  # SR 2.2.1, SR 2.4.1 -- no data leaves the machine
 
-# SPEC section 2 figure fields and their units: the metric vocabulary the model may use (SPEC section 3).
-FIGURE_UNITS = {
-    "input_price": "USD per 1M input tokens",
-    "output_price": "USD per 1M output tokens",
-    "context_window": "tokens",
-    "latency_p50": "seconds",
-    "data_residency": "country codes (ISO 3166-1 alpha-2)",
-    "data_retention": "days",
-    "deprecation_date": "date",
-}
+# SPEC section 2 figure fields and their unit codes: the metric vocabulary the model may use (SPEC
+# section 3). One copy, owned by the data side (Ch. 13 INT-04, ADR-0012).
+from provide_benchmark_evidence import FIGURE_UNITS  # noqa: E402
 
 # SPEC section 3 response, as the JSON schema sent to the runtime (structured output).
 RESPONSE_SCHEMA = {
@@ -61,10 +54,12 @@ RESPONSE_SCHEMA = {
                 },
                 "required": ["criterion_id", "metric", "operator", "threshold", "unit",
                              "proxy_strength", "category", "rationale"],
+                "additionalProperties": False,  # SPEC 3 "no other keys" (Ch. 13 INT-09, ADR-0012)
             },
         },
     },
     "required": ["requirement_id", "no_suitable_proxy", "criteria"],
+    "additionalProperties": False,  # SPEC 3 "no other keys" (Ch. 13 INT-09, ADR-0012)
 }
 
 
@@ -95,15 +90,21 @@ def _metric_list() -> str:
     # Known benchmark ids come from the benchmark map data file (SPEC 5 Q7), not from F.7's code.
     benchmarks = json.loads((SAMPLE_DATA / "benchmark_map.json").read_text())["benchmarks"]
     lines = [f"- {name} ({unit})" for name, unit in FIGURE_UNITS.items()]
-    lines += [f"- {bid} ({b['unit']}, benchmark)" for bid, b in benchmarks.items()]
+    lines += [f"- {bid} ({b['unit']}) -- benchmark" for bid, b in benchmarks.items()]
     return "\n".join(lines)
 
 
-def build_prompt(interpretation_request: dict) -> str:
-    # SPEC section 3 "Adapter" -- the prompt template the product sends
-    return PROMPT_TEMPLATE.read_text().format(metrics=_metric_list(),
-                                              requirement_id=interpretation_request["requirement_id"],
-                                              text=interpretation_request["text"])
+RETRY_FEEDBACK = ("\n\nYour previous reply for this requirement was rejected: {problem}. "
+                  "Reply again with one JSON object that follows every rule above.")
+
+
+def build_prompt(interpretation_request: dict, feedback: Optional[str] = None) -> str:
+    # SPEC section 3 "Adapter" -- the prompt template the product sends; on the one re-send after a
+    # reply rejected for its content, the validator's problem is appended (Ch. 13 INT-08, ADR-0012)
+    prompt = PROMPT_TEMPLATE.read_text().format(metrics=_metric_list(),
+                                                requirement_id=interpretation_request["requirement_id"],
+                                                text=interpretation_request["text"])
+    return prompt + RETRY_FEEDBACK.format(problem=feedback) if feedback else prompt
 
 
 def _check_local(base_url: str) -> None:
@@ -113,10 +114,10 @@ def _check_local(base_url: str) -> None:
         raise ValueError(f"LLM_RUNTIME_URL must point to a local runtime, not {host!r} (SR 2.2.1)")
 
 
-def propose_criteria(*, interpretation_request: dict) -> Optional[dict]:
+def propose_criteria(*, interpretation_request: dict, feedback: Optional[str] = None) -> Optional[dict]:
     """Function: F.8 -- Provide Requirement Interpretation. Signature from Chapter 4; body added in Lab Manual 8.5.
 
-    control: interpretation_request. out: proposed_criteria.
+    control: interpretation_request, feedback (the re-send's problem, Ch. 13 INT-08). out: proposed_criteria.
     Returns the parsed SPEC section 3 response, or None when the runtime times out, can't
     be reached, doesn't return a JSON object, or answers with a model other than the
     pinned one (ADR-0009). F.1.1 validates the schema rules and
@@ -127,7 +128,7 @@ def propose_criteria(*, interpretation_request: dict) -> Optional[dict]:
     _check_local(config["base_url"])
     body = {
         "model": config["model"],
-        "messages": [{"role": "user", "content": build_prompt(interpretation_request)}],
+        "messages": [{"role": "user", "content": build_prompt(interpretation_request, feedback)}],
         "temperature": config["temperature"],
         "seed": config["seed"],
         "max_tokens": config["max_tokens"],

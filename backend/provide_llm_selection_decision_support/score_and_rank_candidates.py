@@ -3,15 +3,23 @@
 # SR 1.4.1.4 (SN-TL-04 / 5.1.3.1). IDEF0 A1 of F.1, 2026-10-26.
 # Sits behind contracts/api-v1.yaml: scoreAndRankCandidates.
 
+from datetime import date
+
 from .apply_hard_constraints import _meets
 from .retrieve_model_data import _evidence_item, _figure_metrics, _metric_figure
 
 
+def _as_number(value):
+    # Ch. 13 INT-05 (ADR-0012): a SPEC 2 date (YYYY-MM-DD) is scored by its day number
+    return date.fromisoformat(value).toordinal() if isinstance(value, str) else value
+
+
 def _normalized(values: dict, operator: str, threshold) -> dict:
     # Min-max across the eligible candidates. Missing (None) scores 0.
-    present = {k: v for k, v in values.items() if v is not None}
     if operator in ("==", "in"):
         return {k: float(_meets(v, operator, threshold)) if v is not None else 0.0 for k, v in values.items()}
+    values = {k: _as_number(v) if v is not None else None for k, v in values.items()}
+    present = {k: v for k, v in values.items() if v is not None}
     lo, hi = (min(present.values()), max(present.values())) if present else (0, 0)
     out = {}
     for k, v in values.items():

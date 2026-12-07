@@ -52,6 +52,7 @@ from provide_llm_selection_decision_support.propose_criteria_mapping import KNOW
 from provide_benchmark_evidence import provide_model_data  # F.7 (BENCHMARK_SOURCE: file or api)
 from provide_benchmark_evidence import request_model_data
 from provide_benchmark_evidence import provide_known_models  # F.7 known-models list (SR 1.4.1.8)
+from provide_benchmark_evidence import METRIC_UNITS  # SPEC 2 unit codes (Ch. 13 INT-03/04)
 from provide_requirement_interpretation import runtime_config  # F.8 settings, shown on the review page
 
 # C.1.1.4 by module path: the package attribute of the same name is a first-level def (A28)
@@ -60,6 +61,21 @@ _c114 = importlib.import_module("provide_llm_selection_decision_support.propose_
 
 # No /static/<filename> route: it traced to no use case (Lab Manual 6.4 audit, docs/route-table.md)
 app = Flask(__name__, static_folder=None)
+
+
+class ConfigurationError(Exception):
+    """The operator's settings are wrong (e.g. BENCHMARK_SOURCE), not the Technical Lead's input.
+
+    Ch. 13 INT-07 (ADR-0012, docs/route-table.md "Error responses"): 500 with a message for the operator,
+    kept apart from the 422 a mapping error gets."""
+
+
+def _provide_model_data(data_request: dict) -> list:
+    # F.7 UC.1.11 / UC.8.4 -- a ValueError from F.7 here is its configuration, not the mapping (INT-07)
+    try:
+        return provide_model_data(data_request=data_request)
+    except ValueError as e:
+        raise ConfigurationError(str(e)) from e
 
 
 def run_uc1(text: str) -> dict:
@@ -87,7 +103,7 @@ def run_confirmed_mapping(confirmed_criteria_mapping: list, requirement_set: lis
     required, hard, weighted, basis = _c114.distribute_confirmed_mapping(confirmed_criteria_mapping,
                                                                          requirement_set)
     data_request = retrieve_model_data_request(required)                             # F.1.2  UC.1.10
-    model_data = provide_model_data(data_request=data_request)                       # F.7    UC.1.11
+    model_data = _provide_model_data(data_request)                                   # F.7    UC.1.11
     evidence = receive_model_data(model_data)                                        # F.1.2
     # SR 1.4.1.8 (R4 fallback, ADR-0010) -- named models not in the catalog, before any exclusion
     requested = check_requested_models(requirement_set, evidence,
@@ -174,7 +190,9 @@ def _confirmed_from_form(form, presented: dict, requirement_set: list) -> list:
         operator = form.get(f"new_{k}_operator", ">=")
         item = {"criterion_id": f"manual-{k + 1}", "requirement_id": req["requirement_id"], "metric": metric,
                 "operator": operator, "threshold": _parse_threshold(operator, form.get(f"new_{k}_threshold", "")),
-                "unit": form.get(f"new_{k}_unit", "").strip(),  # no proxy_strength: no model rated it
+                # Ch. 13 INT-03 (ADR-0012): a blank unit is the metric's unit code; C.1.1.4 checks a typed one
+                "unit": form.get(f"new_{k}_unit", "").strip() or METRIC_UNITS.get(metric, ""),
+                # no proxy_strength: no model rated it
                 "designation": form.get(f"new_{k}_designation", "weighted")}
         if item["designation"] == "weighted":
             item["weight"] = _parse_weight(form.get(f"new_{k}_weight", ""))
@@ -228,6 +246,9 @@ def confirm():
     try:
         confirmed = _confirmed_from_form(request.form, presented, requirement_set)
         result = run_confirmed_mapping(confirmed, requirement_set)
+    except ConfigurationError as e:  # Ch. 13 INT-07: the operator's settings; the mapping is kept
+        return _review(presented, requirement_set, status=500,
+                       error=f"Configuration error: {e}. Fix it in .env, restart the app, then confirm again.")
     except ValueError as e:  # C.1.1.4 rejection: unknown metric, missing weight, bad threshold (CR 1.1.1)
         return _review(presented, requirement_set, error=str(e), status=422)
     except TypeError:  # Ch. 13 INT-06: a threshold the model data cannot compare (F.1.3/F.1.4)
@@ -244,12 +265,16 @@ def confirm():
 
 
 def _rerun(record_id: str):
-    """UC.8.2-UC.8.9: (result, None), or (None, error page) for alt flows 2a and 4a. Nothing is stored."""
+    """UC.8.2-UC.8.9: (result, None), or (None, error page) for alt flows 2a and 4a or a configuration
+    error (INT-07). Nothing is stored."""
     try:
         data_request = request_rerun_evidence(record_id)                      # F.1.7 -> F.1.2  UC.8.2-UC.8.3
-        model_data = provide_model_data(data_request=data_request)            # F.7             UC.8.4
+        model_data = _provide_model_data(data_request)                        # F.7             UC.8.4
         # F.1.2-F.1.6 UC.8.5-UC.8.9 -- no interpretation request (5.1.5.2)
         return rerun_decision(record_id, model_data, date.today(), known_models=provide_known_models()), None
+    except ConfigurationError as e:  # Ch. 13 INT-07
+        return None, (render_template("index.html", text="", record_id=record_id, error_title="Configuration error",
+                                      error=f"{e}. Fix it in .env and restart the app."), 500)
     except LookupError as e:
         if "no decision record" in str(e):  # UC.8 alt flow 2a (5.1.5.1): nothing ranked or stored
             return None, (render_template("index.html", text="", record_id=record_id,
@@ -297,6 +322,14 @@ def rerun_confirm():
     except ValueError as e:  # a selection outside the new ranking (SR 1.1.3): nothing stored
         return _rerun_page(result, status=422, error=str(e))
     return _rerun_page(result, record=record, selection=selection)
+
+
+@app.errorhandler(500)
+def _unexpected_error(_error):
+    # Ch. 13 INT-07 (docs/route-table.md "Error responses"): any other failure gets a generic page, no trace
+    return render_template("index.html", text="", error_title="Something went wrong",
+                           error="The request could not be completed. Start again from the requirements form; "
+                                 "if it happens again, the operator can check the server log."), 500
 
 
 if __name__ == "__main__":

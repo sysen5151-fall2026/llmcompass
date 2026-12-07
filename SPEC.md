@@ -217,7 +217,8 @@ Every value is stored as a "figure" so the source stays attached to it (5.1.2.1)
 | Field | Type | Notes |
 |---|---|---|
 | value | number, string, or list of strings | |
-| unit | string | |
+| unit | string | a unit code: the Unit column below, or the benchmark's unit in `benchmark_map.json` (Ch. 13 INT-04) |
+| note | string | optional; the source's own wording, e.g. "default retention of API inputs and outputs" |
 | source_id | string | URL or citation, required |
 | collection_date | date (YYYY-MM-DD) | required |
 | stale | bool | true if older than 90 days (5.1.2.2) |
@@ -233,7 +234,7 @@ Candidate model fields:
 | output_price | figure | USD per 1M output tokens | yes |
 | context_window | figure | tokens | yes |
 | latency_p50 | figure | seconds | no |
-| data_residency | figure | country codes (ISO 3166-1 alpha-2) | no |
+| data_residency | figure | ISO 3166-1 alpha-2 (a list of country codes; `EU` is the exceptionally reserved code for a vendor that publishes only "hosted in the EU", team 2026-10-30) | no |
 | data_retention | figure | days | no |
 | deprecation_date | figure | date | no |
 | benchmarks | list of {benchmark_id, score} | score unit given per benchmark | no |
@@ -267,6 +268,14 @@ Missing values:
 - Missing data for a hard constraint: candidate is excluded with reason
   `missing_data:<field>`. (Need team sign-off on this.)
 - A figure with no source_id or collection_date is rejected at entry.
+- Valid threshold ranges (CR 1.4.2 second sentence, Ch. 13 INT-11): `input_price`,
+  `output_price`, `latency_p50` and `data_retention` are 0 or more; `context_window` is 1 or more;
+  `data_residency` codes are two capital letters (ISO 3166-1 alpha-2, or `EU`); a benchmark's
+  range is its `range` in `benchmark_map.json` (index 0-100, AA-Omniscience -100 to 100, % 0-100,
+  seconds and tokens per second 0 or more).
+- A figure whose unit is not its field's unit code is rejected at entry (refresh or seed) and
+  becomes a gap with that reason. Only codes are stored. Any explanation goes in `note`
+  (Ch. 13 INT-04, ADR-0012).
 
 Source unavailable: rank using the last stored figures, each shown with its date
 and stale flag. No value is shown without a date. If nothing is stored at all,
@@ -313,9 +322,15 @@ Valid only if:
 - either `criteria` has 1+ entries, or `no_suitable_proxy` is true and `criteria`
   is empty, never both
 - every `metric` exists in section 2
+- a non-null `threshold` is inside its metric's valid range (section 2; CR 1.4.2, Ch. 13 INT-11)
+- a criterion with a non-null `threshold` has its metric's unit code as `unit` (section 2:
+  the Unit column, or the benchmark's unit), or a blank unit, which means the metric's unit
+  and is filled in with the code. A null threshold's unit is not checked (Ch. 13 INT-03,
+  ADR-0012)
 - each `threshold` fits its `operator`: `in` takes a list; `>=` and `<=` take a
-  number or null; `==` takes a number, string, or null
+  number, a `YYYY-MM-DD` date, or null; `==` takes a number, string, or null
 - `proxy_strength` is strong, moderate, or weak
+- no other keys, in the response or in a criterion (Ch. 13 INT-09, ADR-0012)
 
 (The ID match, "never both", and operator/threshold rules were confirmed by the
 team on 2026-10-25.)
@@ -328,7 +343,26 @@ below), retry once. If it fails again, mark the requirement `interpretation_fail
 and let the Technical Lead enter criteria by hand. Don't drop the requirement and
 don't make up criteria.
 
-All proposed criteria need Technical Lead confirmation (UC.1.9) before ranking.
+The retry is a feedback retry (Ch. 13 INT-08, ADR-0012). The runtime is repeatable
+(temperature 0, fixed seed; SR 2.1.3), so re-sending the same request gets the same bad
+reply. When the reply was a JSON object rejected for its content, the re-send's prompt
+ends with the validator's problem. When there was no reply (timeout, unreachable, not
+JSON), the request is re-sent unchanged. The request stays `{requirement_id, text}`. The
+same input still gives the same replies, so SR 2.1.3 holds.
+
+Operators by the metric's value type (Ch. 13 INT-05, ADR-0012). This rule is checked on the
+confirmed mapping (C.1.1.4), so the Technical Lead can correct a proposed threshold on review:
+
+| Value type | Metrics | Operators and threshold |
+|---|---|---|
+| number | prices, `context_window`, `latency_p50`, `data_retention`, every benchmark | `>=`, `<=`, `==` with a number or null |
+| list | `data_residency` | `in` with a list of country codes |
+| date | `deprecation_date` | `>=`, `<=`, `==` with a `YYYY-MM-DD` date or null; compared in date order |
+
+`==` with a null threshold is valid on every metric.
+
+All proposed criteria need Technical Lead confirmation (UC.1.9) before ranking. A weighted
+criterion's weight is a number from 0 to 100 (swing-weight scale; Ch. 13 INT-10, ADR-0012).
 
 ### Adapter (Lab Manual 8.5, 2026-11-03)
 
@@ -340,13 +374,13 @@ generated:
 | Runtime | LM Studio (Bionic app), OpenAI-compatible `POST {LLM_RUNTIME_URL}/chat/completions` |
 | Model | **Pinned model identifier (ADR-0009):** Qwen2.5 7B Instruct 1M, GGUF Q4_K_M (`lmstudio-community/Qwen2.5-7B-Instruct-1M-GGUF`, file `Qwen2.5-7B-Instruct-1M-Q4_K_M.gguf`), `LLM_MODEL=qwen2.5-7b-instruct-1m`. This is the build the Week 12 trade study measured (150 requests, 2026-11-16). A reply whose `model` field names any other model is not accepted (see "Not the required schema"), because LM Studio answers an unknown model name with whatever model it has loaded (SR 2.1.3, SR 2.3.1). The check is on the identifier only: the quantization is fixed by what the team downloads, not checked at run time. |
 | Endpoint | `LLM_RUNTIME_URL`, default `http://127.0.0.1:1234/v1`. Any host other than `localhost`, `127.0.0.1` or `::1` raises ValueError before anything is sent (SR 2.2.1, SR 2.4.1). |
-| Prompt template | `prompt_template.txt`: the allowed metrics (the section 2 fields plus `benchmark_map.json` ids, with units), the response rules above, and the request's `requirement_id` and `text` unaltered |
+| Prompt template | `prompt_template.txt`: the allowed metrics (the section 2 fields plus `benchmark_map.json` ids, with their unit codes), the response rules above, and the request's `requirement_id` and `text` unaltered. On a feedback retry, one paragraph is appended: "Your previous reply for this requirement was rejected: <problem>. Reply again with one JSON object that follows every rule above." (INT-08) |
 | Parameters | `temperature` 0 and `seed` 5151 (repeatable, SR 2.1.3); `stream` false |
-| Response schema | The response above, sent as `response_format` `json_schema` (strict), so the runtime constrains its output to that shape |
+| Response schema | The response above, sent as `response_format` `json_schema` (strict) with `additionalProperties: false` at both levels (INT-09), so the runtime constrains its output to that shape |
 | Timeout | **110 s (settled, ADR-0009).** About 3x the slowest measured call (36.3 s, cold, 2026-11-03). The 150 measured calls on the pinned model took at most 18.1 s. |
 | Token limit | **`max_tokens` 512 (fixed by SR 1.3.2: "responses limited to 512 tokens", Innoslate export 2026-11-22).** The pinned model's largest measured reply is 301 tokens (`docs/validation/measured-behavior/token_probe.txt`), 1.7x below the limit. |
 | Concurrent requests | **1 by default (sequential, the configuration the trade study measured).** `LLM_CONCURRENT_REQUESTS` in `.env` (1-8; anything else is 1) lets F.1.1 send that many interpretation requests at once (SR 2.1.1, SR 1.3.2). Nothing else changes: one request per stated requirement, each reply validated against its own request, the retry-once rule per requirement, and the mapping presented in input order. Measured on the team machine (M2 Pro, LM Studio, pinned model, 2026-11-28, the five-requirement measurement scenario, `docs/validation/concurrent-interpretation.txt`): sequential 41.8 s and 42.7 s, four at once 26.7 s and 24.4 s, the same mapping in all four runs. Requests above LM Studio's own parallel limit wait in LM Studio, and that wait counts towards the 110 s timeout; the slowest request at four at once took 30.0 s. |
-| Not the required schema | Timeout, unreachable runtime, non-JSON or a non-object reply, or a reply whose `model` field names a model other than `LLM_MODEL` (ADR-0009): returns `None`. A JSON object is returned as is, and F.1.1 `validate_interpretation` applies the validity rules above. Either way F.1.1 retries once, then marks `interpretation_failed` (SR 1.3.2, SR 1.1.4). |
+| Not the required schema | Timeout, unreachable runtime, non-JSON or a non-object reply, or a reply whose `model` field names a model other than `LLM_MODEL` (ADR-0009): returns `None`. A JSON object is returned as is, and F.1.1 `validate_interpretation` applies the validity rules above. Either way F.1.1 retries once, then marks `interpretation_failed` (SR 1.3.2, SR 1.1.4). The retry is a feedback retry for a rejected JSON object and an unchanged re-send for `None` (INT-08). |
 
 Measurements (2026-11-03, MacBook, LM Studio, the 4 sample scenarios in
 `sample_data/user_inputs.json`, two rounds each):
@@ -718,7 +752,7 @@ Verification: T = test, I = inspection, A = analysis, D = demonstration.
 | CR 1.3.7 | Criteria Mapper / Language model runtime | The Criteria Mapper shall interface with the Language model runtime to provide Interpretation request and to accept Proposed criteria. | SR 1.3.2 Interpretation request and proposed criteria | The component is the system's single point of contact with the runtime. | Exchanges that follow the model contract. Target: 100% | T: contract validation |
 | CR 1.3.8 | Criteria Mapper / Benchmark Data Sources | The Criteria Mapper shall interface with the Benchmark Data Sources to accept the Known metrics list. | SR 1.3.3 Data request and model data with provenance | Validation needs the list of metrics the data sources can supply. | Known metrics list loaded. Target: 100% of runs | T: load test |
 | CR 1.4.1 | Request Interpretation | The Criteria Mapper shall Request Interpretation. | SR 1.4.1.1 Propose Criteria Mapping | Turns free-text requirements into measurable criteria without manual effort. | Stated requirements with an interpretation request. Target: 100% | T: request log per scenario |
-| CR 1.4.2 | Validate Proposed Criteria | The Criteria Mapper shall Validate Proposed Criteria. | SR 1.4.1.1 Propose Criteria Mapping | A model's proposal can be malformed or name a metric with no data, so it is checked before review. | Invalid or unknown criteria caught. Target: 100% | T: inject invalid and unknown criteria |
+| CR 1.4.2 | Validate Proposed Criteria | The Criteria Mapper shall Validate Proposed Criteria. A proposed threshold outside its metric's valid range shall be invalid. *(second sentence: team decision 2026-12-07, Ch. 13 defect INT-11, ADR-0012; to be entered in Innoslate)* | SR 1.4.1.1 Propose Criteria Mapping | A model's proposal can be malformed, name a metric with no data, or set a threshold no model can have, so it is checked before review. | Invalid or unknown criteria, and out-of-range thresholds, caught. Target: 100% | T: inject invalid and unknown criteria and out-of-range thresholds |
 | CR 1.4.3 | Present Criteria Mapping | The Criteria Mapper shall Present Criteria Mapping. | SR 1.4.1.1 Propose Criteria Mapping | The Technical Lead stays in control of how requirements become criteria. | Proposed criteria shown with their rating. Target: 100% | D: walkthrough of each scenario |
 | CR 1.4.4 | Distribute Confirmed Mapping | The Criteria Mapper shall Distribute Confirmed Mapping. | SR 1.4.1.1 Propose Criteria Mapping | Every downstream subsystem must work from the confirmed mapping. | Downstream subsystems that receive it. Target: 5 of 5 | T: integration test |
 | CR 2.1.1 | Mapping review effort | The Criteria Mapper shall allow an operator to review and confirm the criteria mapping for one comparison within 10 minutes of operator effort. | SR 2.1.1 Comparison effort | Apportionment of the 30-minute effort budget (Table 9). | Operator minutes to review and confirm. Target: ≤ 10 | D: timed walkthrough of each scenario |

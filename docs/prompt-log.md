@@ -1483,3 +1483,83 @@ asked to build the two that are fully specified.
 - These changes are not committed.
 
 ---
+
+## 2026-12-07 — Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Asked which branch was the latest, then asked to clear every open issue before the
+Chapter 14 build. The open issues were the 11 Ch. 13 integration defects in `docs/ch13/defects.md`
+(INT-01 to INT-11), on `origin/ch13-integration`. The team decided the four choices that were open:
+a unit vocabulary with a `note` field (INT-03/04), a feedback retry (INT-08), weights from 0 to 100
+(INT-10), and a new range requirement under CR 1.4.2 (INT-11). INT-05, INT-07 and INT-09 were fixed
+as proposed in defects.md.
+
+**Output:**
+- Merged `origin/ch13-integration` into `main` (ecc9da8). INT-01, INT-02 and INT-06 were already fixed there.
+- `docs/adr/0012-ch13-defect-fixes.md` (new): the decisions and the rules that implement them.
+- `SPEC.md`:
+  - §2: unit codes, `note` and the valid threshold ranges.
+  - §3: rules for no extra keys, units, operators by value type (table), the 0-100 weight scale,
+    the feedback retry and the adapter rows.
+  - §7: second sentence of CR 1.4.2.
+- `contracts/api-v1.yaml` (v1.6.0):
+  - A20 amended;
+  - A43-A49 added;
+  - `Figure.note`;
+  - `ValidatedCriteria.problem`;
+  - `additionalProperties: false` on the reply schemas;
+  - weight maximum 100.
+- `contracts/generated/`: regenerated (version line only).
+- `backend/provide_benchmark_evidence/`:
+  - `METRIC_UNITS`, `METRIC_KINDS`, `METRIC_RANGES` and `unit_problem`;
+  - a manual figure with a prose unit becomes a gap at refresh;
+  - seed refuses one.
+- C.1.1.2 `validate_proposed_criteria.py` checks:
+  - unit and range;
+  - a blank unit is filled with the metric's code;
+  - `problem` is returned on a retry.
+- C.1.1.4 `distribute_confirmed_mapping.py` checks:
+  - unit, value type and range;
+  - weight from 0 to 100.
+- `_first_level.py`: `validate_interpretation` uses C.1.1.2's check, and the weight bound is applied.
+- F.1.1 `propose_mapping`: feedback retry. C.1.1.1 and the F.8 adapter pass `feedback` into the prompt.
+- F.8 adapter and `prompt_template.txt`:
+  - the schema allows no extra keys;
+  - units come from F.7;
+  - the prompt names the unit, date and residency threshold forms.
+- F.1.3 compares ISO dates; F.1.4 scores dates by day number.
+- `backend/app.py`:
+  - `ConfigurationError` (500, mapping kept);
+  - a generic 500 page;
+  - a blank unit on a hand-added row becomes the metric's unit.
+- `review.html`:
+  - weight max 100;
+  - unit placeholder;
+  - the reason is shown on `interpretation_failed`.
+- Data (units only; a script confirmed no values changed):
+  - `sample_data/manual_entries.json`;
+  - `tests/fixtures/benchmark_snapshot.json`;
+  - the SCENARIO_04 residency unit in `scenario_criteria.json`;
+  - `range` added to `benchmark_map.json`.
+- `docs/route-table.md`: new "Error responses" table (INT-07).
+- `docs/ch13/defects.md`: status column; all 11 are closed.
+- `docs/risks.md`: R1 note.
+- `docs/traceability.md`: CR 1.4.2 row.
+- `docs/PLAN.md`: plan and progress.
+- `tests/test_integration_defects.py`: 19 tests added (22 in the file), one or more per defect.
+- Verified:
+  - `contracts/check_conformance.py` conforms, and `generate_stubs.py --check` matches;
+  - pytest: 375 passed, 1 xfailed, 1 failed (the existing SN-PO-04 `risk_report`, unchanged);
+  - live against LM Studio (pinned qwen2.5-7b-instruct-1m): the 4 reference requirements and 4
+    unit/date probes were all `proposed` on the first send.
+  - The live check found that the model leaves `data_residency`'s unit blank even after a feedback
+    retry, so a blank unit now means the metric's unit (A44).
+
+**Still open:**
+- Enter CR 1.4.2's second sentence in Innoslate.
+- Refresh or re-seed the local snapshot so stored figures carry unit codes.
+- The feedback retry was not triggered live (no live reply failed); only the fake-runtime tests cover it.
+- The team should review ADR-0012's choices beyond the four decisions: a blank unit means the
+  metric's unit; a null threshold is not unit-checked; the value-type check is in C.1.1.4 only; the
+  residency code is `ISO 3166-1 alpha-2`; a non-local `LLM_RUNTIME_URL` keeps 200.
+
+---

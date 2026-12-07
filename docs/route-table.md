@@ -55,6 +55,24 @@ UC.1 (2026-10-28). POST /confirm (UC.1.9) and the refresh CLI were added on 2026
 any other route, error handler, request hook, `__main__` block, CLI parser, script,
 or live call to an external system.
 
+## Error responses (Ch. 13 INT-07, ADR-0012; 2026-12-07)
+
+The status code and page for each failure class. Before this table, the only route
+specification was PLAN prose, which covered user input only.
+
+| Class | Example | POST / | POST /confirm | POST /rerun |
+|---|---|---|---|---|
+| User input | empty requirements; unknown metric, missing or out-of-range weight, threshold of the wrong unit, type or range (C.1.1.4) | 200, first page with the message (PLAN) | **422**, review page with the message, mapping kept | 404, first page (unknown record ID, UC.8 alt 2a) |
+| Malformed form | missing or tampered `pending` | - | **400**, first page "Nothing to confirm" | - |
+| No model data | nothing stored yet (SPEC 2 "Source unavailable") | - | **503**, review page, mapping kept (INT-02) | **503**, first page (UC.8 alt 4a) |
+| Configuration | `BENCHMARK_SOURCE` not `file` or `api` | - | **500**, review page "Configuration error: ...", mapping kept | **500**, first page "Configuration error" |
+| Configuration, runtime | non-local `LLM_RUNTIME_URL` (SR 2.2.1) | 200, first page "The language model must run on this machine" (as specified before; SR 2.2.1 tests) | - | - |
+| Unexpected | any other exception in F.1.1-F.1.7 or F.7 | **500**, generic page "Something went wrong", no trace | same | same |
+
+`app.errorhandler(500)` is the one error handler. It is not an entry point: it serves the
+same three routes. The runtime being unreachable is not an error here. It gives
+`interpretation_failed` and manual entry on the review page (SPEC 3).
+
 ### Not an application entry point
 
 - `.github/workflows/tests.yml`, triggered on push and pull_request, runs `pytest`.

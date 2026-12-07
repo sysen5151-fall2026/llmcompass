@@ -63,12 +63,17 @@ def propose_mapping(stated_requirements: str, *, known_metrics=None) -> tuple:
     def interpret(request: dict) -> dict:
         # One-element requirement set: the response is checked against its own request (D-10, D-11).
         own = [r for r in requirement_set if r["requirement_id"] == request["requirement_id"]]
-        # SPEC section 3 failure path: an invalid or missing response is re-sent once (SR 1.3.2, CR 1.4.2)
+        # SPEC section 3 failure path: an invalid or missing response is re-sent once (SR 1.3.2, CR 1.4.2).
+        # Ch. 13 INT-08 (ADR-0012, A49): with temperature 0 and a fixed seed (SR 2.1.3) an identical re-send
+        # gets the identical reply, so a reply rejected for its content is re-sent with the problem named.
+        # No reply at all (None: timeout, unreachable) is re-sent unchanged.
+        feedback = None
         for _attempt in range(2):
-            result = _c112.validate_proposed_criteria(_c111.send_interpretation_request(request), own,
-                                                      known_metrics=known_metrics)
+            reply = _c111.send_interpretation_request(request, feedback=feedback)
+            result = _c112.validate_proposed_criteria(reply, own, known_metrics=known_metrics)
             if result["status"] != "retry":
                 break
+            feedback = result.get("problem") if reply is not None else None
         return _qualify_criterion_ids(result)
 
     # SPEC section 3 "Concurrent requests" (SR 2.1.1, SR 1.3.2): up to LLM_CONCURRENT_REQUESTS requests

@@ -241,15 +241,16 @@ physical views are in the Form report (`form_architecture_definition.pdf`): Tabl
 (the three top-level conduits of C.1), Table 6 and Figure 10 (the twelve conduits between the
 first-level subsystems C.1.1-C.1.7), Figure 11 (inside C.1.1) and **Figure 12, the I² diagram**
 (the same twelve conduits as cells above the diagonal). Each interface exercised above is listed
-here against its conduit, its I² cell and its contract.
+here against its conduit, its I² cell and its contract. Results are as found at integration, with
+the later fix (defect statuses from `defects.md`, 2026-12-07).
 
 ### Top-level conduits (Table 5, Figure 9)
 
 | Conduit (Table 5) | Transfers (Table 5) | Contract | Verified in | Result |
 |---|---|---|---|---|
-| Requirements and recommendations (C.1 ↔ C.6 Technical Lead) | Stated requirements, presented mapping, confirmed criteria mapping, presented ranking and sensitivity, model selection, decision record | REST routes: `docs/route-table.md` (no written route contract, finding in step 4); payload shapes from `contracts/api-v1.yaml` | Steps 4 and 5; UC.8 routes in `tests/test_rerun.py` | PASS. Model selection crosses only in UC.8.10 (POST /rerun/confirm); UC.1.17 is not built (`stubs-and-unbuilt.md` ST-1); route error statuses unspecified (INT-07) |
-| Interpretation request and proposed criteria (C.1 ↔ C.8 language model runtime) | Interpretation request, proposed criteria | SPEC §3 model contract and Adapter table; F.8 `propose_criteria` | Step 2; "Live checks" | PASS live (2026-12-06); INT-08, INT-09 |
-| Data request and model data with provenance (C.1 ↔ C.7 Benchmark Data Sources) | Data request, model data with provenance, known metrics list | SPEC §2 data contract; `contracts/api-v1.yaml` schemas `Candidate`, `Figure` | Step 1 | PASS with the units caveat (INT-04) |
+| Requirements and recommendations (C.1 ↔ C.6 Technical Lead) | Stated requirements, presented mapping, confirmed criteria mapping, presented ranking and sensitivity, model selection, decision record | REST routes: `docs/route-table.md` (no written route contract, finding in step 4); payload shapes from `contracts/api-v1.yaml` | Steps 4 and 5; UC.8 routes in `tests/test_rerun.py` | PASS. Model selection crosses only in UC.8.10 (POST /rerun/confirm); UC.1.17 is not built (`stubs-and-unbuilt.md` ST-1); route error statuses specified since (INT-07 fixed 2026-12-07, ADR-0012) |
+| Interpretation request and proposed criteria (C.1 ↔ C.8 language model runtime) | Interpretation request, proposed criteria | SPEC §3 model contract and Adapter table; F.8 `propose_criteria` | Step 2; "Live checks" | PASS live (2026-12-06); INT-08, INT-09 found, fixed 2026-12-07 (ADR-0012) |
+| Data request and model data with provenance (C.1 ↔ C.7 Benchmark Data Sources) | Data request, model data with provenance, known metrics list | SPEC §2 data contract; `contracts/api-v1.yaml` schemas `Candidate`, `Figure` | Step 1 | PASS; units caveat INT-04 found, fixed 2026-12-07 (ADR-0012) |
 
 ### First-level conduits (Table 6, Figure 10, I² Figure 12)
 
@@ -259,8 +260,8 @@ Flow numbers and operations are from `contracts/api-v1.yaml` v1.5.0.
 | I² cell (row → column) | Transfers | Contract flow / operations | Verified in | Result |
 |---|---|---|---|---|
 | C.1.1 → C.1.2 Evidence Retriever | Required metrics | 5.1; `splitConfirmedMapping` → `requestModelData` | Step 3 | PASS (each metric once, A25) |
-| C.1.1 → C.1.3 Constraint Filter | Hard constraints | 5.2; `applyHardConstraints(hard_constraints=)` | Step 3 | PARTIAL: INT-05 / INT-06 (type of threshold not checked; INT-06 fixed in code) |
-| C.1.1 → C.1.4 Ranking Engine | Weighted criteria | 5.3; `scoreAndRankCandidates(weighted_criteria=)` | Step 3 | PARTIAL: INT-10 (no maximum weight) |
+| C.1.1 → C.1.3 Constraint Filter | Hard constraints | 5.2; `applyHardConstraints(hard_constraints=)` | Step 3 | PARTIAL at integration (INT-05, INT-06); both fixed (INT-06 2026-12-06, INT-05 2026-12-07, ADR-0012) |
+| C.1.1 → C.1.4 Ranking Engine | Weighted criteria | 5.3; `scoreAndRankCandidates(weighted_criteria=)` | Step 3 | PARTIAL at integration (INT-10, no maximum weight); fixed 2026-12-07 (weights 0-100, ADR-0012) |
 | C.1.1 → C.1.5 Sensitivity Analyzer | Weighted criteria | 5.3; `analyzeRankingSensitivity(weighted_criteria=)` | Step 3 | PASS (own copy, CR 1.2.6) |
 | C.1.1 → C.1.7 Decision Recorder | Decision basis | 5.4; `compileDecisionBasis` → `generateAndStoreDecisionRecord` | Step 3 | PASS (ADR-0002) |
 | C.1.2 → C.1.3 | Candidate evidence | 7.1; `receiveModelData` → `applyHardConstraints` | Steps 1 and 3 | PASS (source, date and stale flag kept) |

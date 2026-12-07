@@ -33,43 +33,15 @@ def _require(key: str, step: str) -> None:
         raise RuntimeError(f"{step} has not been called for this decision.")
 
 
-def _threshold_fits(operator: str, threshold) -> bool:
-    # SR 1.1.4, SR 1.3.2 (SPEC section 3) -- the threshold type each operator can compare against
-    if operator == "in":
-        return isinstance(threshold, list)
-    if operator in (">=", "<="):
-        return threshold is None or (isinstance(threshold, (int, float)) and not isinstance(threshold, bool))
-    return threshold is None or (isinstance(threshold, (int, float, str)) and not isinstance(threshold, bool))
-
-
 def validate_interpretation(response, *, known_metrics: frozenset = KNOWN_METRICS) -> bool:
     # SR 1.1.4, SR 1.3.2 (SN-TL-01 / 5.1.1.2, 5.1.1.3) -- the SPEC section 3 response schema.
     # known_metrics is the F.1 control "Known metrics list" (IDEF0, 2026-10-26).
-    if not isinstance(response, dict):
+    # Ch. 13 INT-09 (ADR-0012, contract A47): one validator -- C.1.1.2's check, which also rejects extra keys.
+    from .validate_proposed_criteria import _response_problem
+    if not (isinstance(response, dict) and isinstance(response.get("requirement_id"), str)
+            and response["requirement_id"]):
         return False
-    criteria, no_proxy = response.get("criteria"), response.get("no_suitable_proxy")
-    if not (isinstance(response.get("requirement_id"), str) and response["requirement_id"]):
-        return False
-    if not isinstance(no_proxy, bool) or not isinstance(criteria, list):
-        return False
-    if bool(criteria) == no_proxy:  # 1+ criteria, or no_suitable_proxy with none -- not both, not neither
-        return False
-    for c in criteria:
-        if not isinstance(c, dict):
-            return False
-        if not (isinstance(c.get("criterion_id"), str) and c["criterion_id"]):
-            return False
-        if c.get("metric") not in known_metrics or c.get("operator") not in OPERATORS:
-            return False
-        if "threshold" not in c or not isinstance(c["threshold"], (int, float, str, list, type(None))):
-            return False
-        if not _threshold_fits(c["operator"], c["threshold"]):
-            return False
-        if not isinstance(c.get("unit"), str) or not isinstance(c.get("rationale"), str):
-            return False
-        if c.get("proxy_strength") not in PROXY_STRENGTHS or c.get("category") not in CATEGORIES:
-            return False
-    return True
+    return _response_problem(response, response["requirement_id"], frozenset(known_metrics)) is None
 
 
 def validate_criterion(criterion: dict) -> None:
@@ -79,6 +51,9 @@ def validate_criterion(criterion: dict) -> None:
     weight = criterion.get("weight")
     if criterion["designation"] == "weighted" and (isinstance(weight, bool) or not isinstance(weight, (int, float))):
         raise ValueError(f"{criterion.get('criterion_id')}: a weighted criterion needs a numeric weight.")
+    # Contract A20 (Ch. 13 INT-10, ADR-0012): a weight is 0 to 100
+    if criterion["designation"] == "weighted" and not 0 <= weight <= 100:
+        raise ValueError(f"{criterion.get('criterion_id')}: weight {weight} is outside 0 to 100.")
 
 
 def request_interpretation(stated_requirements: str) -> dict:

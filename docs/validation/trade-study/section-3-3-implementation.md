@@ -7,55 +7,65 @@ checked (see `swing-weight-check.md` and `sources-check.md` in this folder).
 
 ---
 
-**Implementation.** The selected alternative was implemented in the F.8 adapter
-(`backend/provide_requirement_interpretation/`) and merged to the main branch [commit id], and it is
-recorded in architecture decision record ADR-0009 (Team CASCADILLA, 2026c). Because the
-local runtime was already the provisional mechanism of F.8, implementing the selection
-meant making the configuration the trade study evaluated the one the product enforces.
-Checking the study's claims against the product showed this had not been the case.
+**3.3 Decision Record**
 
-The measurements behind EC.2 and EC.3 were made with `qwen2.5-7b-instruct-1m`, GGUF
-Q4_K_M (Team CASCADILLA, 2026b), while the specification named the Q4_K_S
-`qwen2.5-7b-instruct`. LM Studio answers a request for a model it does not have with
-whatever model is loaded: a request for `qwen2.5-7b-instruct` was answered by the `-1m`
-model. The "team pins the exact weights" basis of EC.4 was therefore not enforced. The
-build made three changes:
+The results select Alternative A, the local runtime. A has the higher total value (75.0 against
+55.9) and the lower life-cycle cost ($0.25 against $28.60 a year). It is also the only
+alternative that meets the zero budget for paid queries (SR 2.4.1).
 
-1. **Model identifier pinned to the measured build.** The default model is now
-   `qwen2.5-7b-instruct-1m` Q4_K_M. The adapter rejects any reply that names a different
-   model, so it is treated like an invalid response: retried once, then flagged for manual
-   entry. It never silently produces criteria from another model (SR 2.1.3, SR 2.3.1).
-2. **Provisional limits confirmed.** SR 1.3.2 requires an answer within 110 s per request,
-   limited to 512 tokens. The pinned model's 150 measured calls peaked at 18.1 s, and its
-   longest answer was 301 tokens, so both adapter limits stay as they are and are no
-   longer provisional.
-3. **Data locality guard kept.** The adapter still refuses any runtime address other than
-   the local machine before anything is sent (SR 2.2.1, SR 2.4.1), which is what EC.1's
-   score of 100 relies on.
+**Implementation.** The local runtime was already running in LLM Compass as a provisional
+choice. Implementing the decision therefore meant making the product use exactly the
+configuration the trade study evaluated. The measurements in Section 3.1 were made with
+Qwen2.5-7B-Instruct-1M in its 4-bit Q4_K_M version, so the team switched the product to that
+model and fixed it there, which is what A's reproducibility score (EC.4 = 100, "the team pins
+the exact weights") assumes. The build made three changes to the language model adapter (F.8):
 
-The losing alternative would have required:
-- a second F.8 adapter for the OpenAI API behind the same model contract, with rate-limit
-  and network-error handling;
-- an API key and internet access from every deployment;
-- changes to SR 2.2.1 Local interpretation and SR 2.4.1 Query cost (to at least $0.029 per
-  comparison);
-- a review of the provider's data-processing terms with the Compliance Officer;
-- a model-version migration at each deprecation, with at least 6 months' notice
+1. **Switch to the measured model and pin it.** The product now asks for
+   Qwen2.5-7B-Instruct-1M by name and rejects any answer that comes from a different model. A rejected answer is handled like any other
+   invalid answer: the request is retried once, and then the Technical Lead is asked to enter
+   the criteria by hand. The check covers the model name. The 4-bit version is fixed by the
+   model file the team downloads.
+2. **Confirm the limits.** SR 1.3.2 requires an answer within 110 s, limited to 512 tokens. In
+   the measured runs the slowest request took 18.1 s, and the longest answer measured was
+   301 tokens. Both limits are therefore kept, and they are no longer provisional.
+3. **Keep requirement text on the team machine.** The adapter still refuses to send anything
+   to an address other than the local machine (SR 2.2.1, SR 2.4.1). A's data locality score
+   (EC.1 = 100) depends on this.
+
+The change was tested before it was merged:
+- **Automated tests:** nine new tests pass, and no test that passed before was broken.
+- **Live run:** the pinned model returned valid criteria for all five test requirements,
+  while answers under a different model name were rejected all five times.
+
+The change is on the main branch (commit 9179e8c). It is recorded in architecture decision
+record ADR-0009 (Team CASCADILLA, 2026c), which sets out the decision, the criteria, the
+measures and what the losing alternative would have required.
+
+**Known gap.** The selection leaves one stakeholder requirement unmet. StR 5.3.2.1 asks for
+interpretation "without depending on a specific team member's machine", but the local
+runtime runs on one team machine. This is why A scores 0 on availability (EC.5). The team
+accepted this gap as risk R2 (Section 4.1). Running the model on a shared team server would
+remove it and raise A's value to 87.2. The team must first confirm that a shared server
+counts as "locally hosted" under SR 2.2.1.
+
+**What Alternative B would have required.** Choosing the hosted API would have needed:
+- a second F.8 adapter for the OpenAI API, with handling for rate limits and network errors;
+- an API key and internet access wherever LLM Compass runs;
+- changes to SR 2.2.1 Local interpretation and SR 2.4.1 Query cost, to allow about $0.029
+  per comparison;
+- a review of OpenAI's data-processing terms with the Compliance Officer;
+- a model migration each time OpenAI retires a model version, with at least 6 months' notice
   (OpenAI, 2026c).
 
 **Verification.**
-- **Recomputed figures:** every figure in Section 3.1 and 3.2 was recomputed from the raw
-  measurement data by a script (`tools/swing_weight_analysis.py`). 70 of 71 reproduce. The
-  one that does not (the cost basis), together with rounding and wording issues, is in the
-  corrections table below.
-- **Sourced inputs:** every sourced input was checked against its source on 22 November
-  2026. All hold except the Artificial Analysis figures, which now read 2.03 s and
-  60 tokens/s. With these, B's total stays 55.9.
-- **Suite and live run:** the nine new adapter tests pass, and the rest of the suite is
-  unchanged: 291 pass, and the same 12 acceptance tests fail as before, none of them
-  related to F.8. A live run against LM Studio returned valid criteria for all five
-  requirements from the pinned model and rejected all five when another model name was
-  requested.
+- **Recomputed figures:** all figures in Sections 3.1 and 3.2 were recomputed from the raw
+  measurement data with a script (`tools/swing_weight_analysis.py`). 70 of 71 reproduce. The
+  one that does not is the basis of B's API cost, corrected in Table X.
+- **Sourced inputs:** each was checked against its source on 22 November 2026. All still hold
+  except the Artificial Analysis speed figures, which now read 2.03 s and 60 tokens per
+  second. With these, B's total value is still 55.9.
+
+*(Keep the existing **Model update** paragraph and Innoslate figure after this.)*
 
 ---
 
@@ -78,3 +88,44 @@ R2 (Runtime unavailable) is the accepted consequence of EC.5 = 0. The pin adds o
 R2: a team machine with a different model loaded now gets `interpretation_failed`. That is
 visible and recoverable, unlike the silent substitution it replaces, which bore on R5
 (Ranking not reproducible).
+
+## Tables and screenshots for 3.3 (optional)
+
+**Table X. Adapter settings before and after the product build**
+
+| Setting | Before (provisional) | After (ADR-0009) | Requirement |
+|---|---|---|---|
+| Model requested | qwen2.5-7b-instruct (any loaded model answered) | qwen2.5-7b-instruct-1m, Q4_K_M | SR 2.1.3, EC.4 |
+| Answer from a different model | Accepted silently | Rejected as invalid, retried once, then manual entry | SR 2.1.3, SR 2.3.1 |
+| Timeout | 110 s, provisional | 110 s, fixed (slowest measured 18.1 s) | SR 1.3.2 |
+| Token limit | 512, provisional | 512, fixed (longest measured 301 tokens) | SR 1.3.2 |
+| Host allowed | Local machine only | Local machine only (unchanged) | SR 2.2.1, SR 2.4.1, EC.1 |
+
+**Table X. Live check of the model pin (22 November 2026, LM Studio, pinned model loaded)**
+
+| Test requirement | Pinned name requested: time, result | Other name requested: time, result |
+|---|---|---|
+| REQ-1 | 15.5 s, 3 criteria | 15.8 s, rejected |
+| REQ-2 | 9.7 s, 2 criteria | 9.6 s, rejected |
+| REQ-3 | 6.4 s, 1 criterion | 6.6 s, rejected |
+| REQ-4 | 6.4 s, 1 criterion | 7.3 s, rejected |
+| REQ-5 | 1.9 s, no measurable criterion (flagged) | 1.9 s, rejected |
+| Result | 5 of 5 valid | 5 of 5 rejected |
+
+**Table X. Verification of the product build**
+
+| Check | Method | Result |
+|---|---|---|
+| Model pin and limits | 9 new automated tests (`tests/test_data_access_component.py`) | 9 of 9 pass |
+| No regression | Full test suite before and after | No test that passed before fails |
+| Pin on the real runtime | Live check (table above) | 5/5 valid, 5/5 rejected |
+| Study figures | Recomputed (`tools/swing_weight_analysis.py`) | 70 of 71 reproduce; 1 basis text corrected |
+| Sourced inputs | Each re-checked against its source | 6 of 7 unchanged; 1 drifted, no change to totals |
+
+**Screenshots the team can take**
+
+1. LM Studio with `qwen2.5-7b-instruct-1m` (Q4_K_M) loaded and the server running on port 1234.
+2. Terminal output of the 9 pin tests passing:
+   `.venv/bin/python -m pytest tests/test_data_access_component.py -v -k "SR_2_1_3 or SR_2_3_1"`
+3. GitHub commit 9179e8c on main, or ADR-0009 open on GitHub.
+4. LLM Compass result page after a comparison run with the pinned model.

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LLM Compass internal interface contract (F.1 first-level IDEF0)
-  version: 1.5.0
+  version: 1.6.0
   description: >-
     Internal interface contract for F.1 Provide LLM Selection Decision Support,
     written from the model (Architecture Definition Report Fig. 8 p15, Table 4 p8,
@@ -181,7 +181,7 @@ x-assumptions:
   - "A17. Candidate schema requires only model_id; SPEC 2 'required' fields (vendor, model_name, input_price, output_price, context_window) are listed in x-source-required as an obligation on the source, while a missing figure is handled by the SPEC 2 missing-value rules (score 0 / missing_data exclusion), not rejected at F.1.2."
   - "A18. Empty model data (nothing stored at all) is rejected by receiveModelData with LookupError / 404 'no model data available', so nothing is ranked (SPEC 2 'Source unavailable')."
   - "A19. Stated requirements in the decision basis and record are either the plain text as stated or {requirement_id, text} (the SR 1.4.1.7 fixture uses plain text)."
-  - "A20. Weights are non-negative numbers keyed by criterion_id and need not sum to 1 (no renormalisation, SPEC 5 Q5)."
+  - "A20. Weights are numbers from 0 to 100 inclusive (swing-weight scale; Ch. 13 INT-10, ADR-0012), keyed by criterion_id, and need not sum to 1 (no renormalisation, SPEC 5 Q5; CR 2.1.2). A weight outside 0-100 is ValueError / 422 at distributeConfirmedMapping and splitConfirmedMapping. Sensitivity factors (A7) may take a varied weight past 100; that weight is internal to F.1.5."
   - "A21. record_id is an opaque non-empty string assigned by F.1.7; the record is persisted so retrieveDecisionRecord returns it unchanged after a restart (SR 1.4.1.7). retrieveDecisionRecord is included although it carries no internal flow, because SR 1.4.1.7 verifies it."
   - "A22. selected_model null means the Technical Lead made no selection (UC.1 alternate flow 15a); a non-null selection must be one of the ranked model_ids, else ValueError / 422."
   - "A23. The selection rationale's unstable_pairs duplicates sensitivity.unstable_pairs for parity with the presented view; F.1.7 reads the sensitivity section."
@@ -204,6 +204,13 @@ x-assumptions:
   - "A41. changes lists every model that is ranked or excluded in the stored record or in the new result, once each, in this order: the new ranking in order; then the models of the stored ranking that left it, in their previous order; then the models excluded now and not yet listed, in exclusion order; then the models excluded before and no longer in the data. previous_rank and new_rank are 1-based positions in the respective ranking, null when not ranked there. change is moved_up / moved_down / unchanged for a model ranked in both; new (ranked now, in neither stored list); now_eligible (ranked now, excluded before); newly_excluded (excluded now, not excluded before); still_excluded (excluded in both); dropped (in a stored list, in neither new list: no longer in the data). Models are matched by model_id; a stored entry without model_id is matched by its model name."
   - "A42. F.1.7 copies a rationale's rerun section into the record as rerun_of and changes; a record without them is a UC.1 record. The stored record is never changed by a re-evaluation (SR 2.1.4). On a re-evaluation F.1.7 is called only after the Technical Lead confirms or changes the selection (UC.8.10, flow Model selection), with that model_selection (2026-12-07, Innoslate UC.8 UC.8.1-UC.8.11)."
   - "A39. (SR 1.1.1 / CR 1.1.1 second sentence, team decision 2026-11-22; deviation log D-23(a), Innoslate item 16) A confirmed criteria mapping has at least one criterion (ConfirmedCriteriaMapping minItems 1). distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one; the web confirm step shows the review page again with the message, and nothing is ranked or stored."
+  - "A47. (Ch. 13 INT-09, ADR-0012) A model reply has no keys besides those SPEC 3 lists, in the response or in a criterion (ProposedCriteria and ProposedCriterion additionalProperties false; requirement_id on a criterion is added by C.1.1.2, not sent by the runtime). C.1.1.2 is the one validator of a reply; the first-level validate_interpretation applies the same check."
+  - "A43. (Ch. 13 INT-04, ADR-0012) Figure.unit is a unit code: the SPEC 2 Unit column for a candidate field or the benchmark's unit in benchmark_map.json (one table, provide_benchmark_evidence.METRIC_UNITS). Prose about a value goes in the optional Figure.note. F.7 rejects a figure whose unit is not its field's code when it builds a snapshot (refresh: a gap with the reason; seed: ValueError)."
+  - "A44. (Ch. 13 INT-03, ADR-0012) A proposed or confirmed criterion with a non-null threshold has unit equal to its metric's unit code (A43). A blank unit means the metric's unit: validateProposedCriteria fills in the code (the pinned model leaves residency's unit blank, live 2026-12-07). A null threshold's unit is not checked, and neither is a metric with no code (a custom known metric). validateProposedCriteria treats a mismatch as an invalid reply; distributeConfirmedMapping raises ValueError / 422."
+  - "A45. (Ch. 13 INT-05, ADR-0012) Operators by the metric's SPEC 2 value type (provide_benchmark_evidence.METRIC_KINDS): number metrics take >=, <=, == with a number or null; data_residency (list) takes in with a list of strings; deprecation_date (date) takes >=, <=, == with a YYYY-MM-DD string or null. == with null is valid on every metric. distributeConfirmedMapping raises ValueError / 422 otherwise; validateProposedCriteria applies only the operator rule (a YYYY-MM-DD string fits >= and <=), so the Technical Lead can correct a proposed threshold on review. applyHardConstraints compares dates in ISO order; scoreAndRankCandidates scores them by day number."
+  - "A46. (CR 1.4.2 second sentence, Ch. 13 INT-11, ADR-0012) A non-null threshold lies in its metric's valid range (provide_benchmark_evidence.METRIC_RANGES: SPEC 2 fields, and benchmark_map.json range per benchmark); data_residency codes match [A-Z]{2}. validateProposedCriteria treats an out-of-range threshold as an invalid reply; distributeConfirmedMapping raises ValueError / 422 for an edited one."
+  - "A48. (Ch. 13 INT-07, ADR-0012) Web route statuses outside this contract's internal operations are specified in docs/route-table.md 'Error responses': user input 422, no model data 503, configuration 500 with an operator message, any other failure 500 with a generic page. A ValueError from F.7 (provideModelData) is a configuration error, never a mapping error."
+  - "A49. (Ch. 13 INT-08, ADR-0012; SR 1.3.2 with SR 2.1.3) The re-send after a retry status is a feedback retry: when the rejected reply was a JSON object, the F.8 prompt for the one re-send ends with the ValidatedCriteria.problem; when there was no reply (None), the request is re-sent unchanged. The interpretation request stays exactly {requirement_id, text}; the feedback is an adapter prompt addition. The same input gives the same first reply, problem and second prompt, so retries stay repeatable."
 
 paths:
   /internal/propose-criteria-mapping/split-confirmed-mapping:
@@ -1036,7 +1043,13 @@ components:
                 type: string
         unit:
           type: string
-          description: Unit of value, e.g. "USD per 1M input tokens", "tokens", "seconds", "days".
+          description: >-
+            Unit code of value (A43): the SPEC 2 Unit column for a field ("USD per 1M input tokens",
+            "tokens", "seconds", "ISO 3166-1 alpha-2", "days", "date") or the benchmark's unit in
+            benchmark_map.json. Never prose.
+        note:
+          type: string
+          description: Optional; the source's own wording about the value, kept out of unit (A43).
         source_id:
           type: string
           minLength: 1
@@ -1088,13 +1101,13 @@ components:
           x-unit: seconds
         data_residency:
           allOf: [{$ref: "#/components/schemas/Figure"}]
-          x-unit: country codes (ISO 3166-1 alpha-2), value is a list of strings
+          x-unit: ISO 3166-1 alpha-2 (value is a list of country codes)
         data_retention:
           allOf: [{$ref: "#/components/schemas/Figure"}]
           x-unit: days
         deprecation_date:
           allOf: [{$ref: "#/components/schemas/Figure"}]
-          x-unit: date (YYYY-MM-DD)
+          x-unit: date (value is YYYY-MM-DD)
         benchmarks:
           type: array
           items:
@@ -1150,7 +1163,8 @@ components:
         A confirmed criterion: SPEC 3 model-contract criterion plus the Technical
         Lead's designation and, for weighted criteria, the weight (SR 1.1.1;
         5.1.6.1). threshold must fit operator (SPEC 3): in takes a list, >= and <=
-        a number or null, == a number, string or null.
+        a number, a YYYY-MM-DD date or null, == a number, string or null; and it must
+        suit the metric's value type (A45).
       required: [criterion_id, metric, operator, designation]
       properties:
         criterion_id:
@@ -1188,7 +1202,8 @@ components:
         weight:
           type: number
           minimum: 0
-          description: Dimensionless; required when designation is weighted (A20).
+          maximum: 100
+          description: Dimensionless, 0 to 100; required when designation is weighted (A20).
 
     ConfirmedCriteriaMapping:
       type: array
@@ -1242,6 +1257,7 @@ components:
     ProposedCriterion:
       type: object
       description: One criterion of the SPEC 3 model contract response, before the Technical Lead designates it.
+      additionalProperties: false
       required: [criterion_id, metric, operator, threshold, unit, proxy_strength, category, rationale]
       properties:
         criterion_id:
@@ -1280,6 +1296,7 @@ components:
         valid (1+ criteria, or no_suitable_proxy with none; never both). What the
         runtime actually returns is checked against this by C.1.1.2.
       required: [requirement_id, no_suitable_proxy, criteria]
+      additionalProperties: false
       properties:
         requirement_id:
           type: string
@@ -1314,6 +1331,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProposedCriterion"
+        problem:
+          type: string
+          description: >-
+            Present when status is retry or interpretation_failed: why the reply was
+            rejected. F.1.1 names it in the one re-send (feedback retry, A49).
 
     PresentedMapping:
       type: object
@@ -1671,10 +1693,11 @@ components:
 
     Weights:
       type: object
-      description: criterion_id -> weight of each weighted criterion; dimensionless (A20).
+      description: criterion_id -> weight of each weighted criterion; dimensionless, 0 to 100 (A20).
       additionalProperties:
         type: number
         minimum: 0
+        maximum: 100
 
     DecisionBasis:
       type: object

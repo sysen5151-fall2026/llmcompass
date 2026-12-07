@@ -1603,3 +1603,30 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
   Still for people: teammate clean-machine run.
 - Open: ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.
+
+## Ch. 13 open defects cleared before Ch. 14 (2026-12-07)
+
+Decisions and rules: ADR-0012. Defect list: docs/ch13/defects.md (status column updated per fix).
+One commit per defect. For each: SPEC/contract change first, then regenerate stubs, then code,
+then a regression test in tests/test_integration_defects.py.
+
+| Step | Defect | Change |
+|---|---|---|
+| 1 | INT-09 | SPEC 3 "no other keys"; adapter schema and contract `additionalProperties: false`; one validator |
+| 2 | INT-10 | contract weight maximum 100; C.1.1.4 rejects outside 0-100 |
+| 3 | INT-04, INT-03 | unit vocabulary and figure `note`; F.7 checks units at build; criterion unit = metric unit |
+| 4 | INT-05 | operators by value type in C.1.1.4; F.1.3/F.1.4 compare dates |
+| 5 | INT-11 | CR 1.4.2 second sentence; per-metric ranges in C.1.1.2 and C.1.1.4 |
+| 6 | INT-07 | route error table; configuration errors kept apart from mapping errors |
+| 7 | INT-08 | feedback retry in F.1.1 and the F.8 prompt |
+
+### Progress (2026-12-07)
+
+- All 11 Ch. 13 defects closed (docs/ch13/defects.md status column). Contract v1.6.0 (A43-A49).
+  22 regression tests in tests/test_integration_defects.py. Suite: 1 failure, the known
+  SN-PO-04 risk_report (5.2.3.1, SPEC 5 Q8 open), unchanged from before.
+- Live check (LM Studio, pinned model): the 4 reference requirements and 4 unit/date probes are
+  `proposed` on the first send. One consequence: a blank unit means the metric's unit (A44).
+- To do by hand: re-seed or refresh the local snapshot (`python -m provide_benchmark_evidence
+  refresh`), so stored figures carry unit codes and notes. Enter the CR 1.4.2 second sentence
+  in Innoslate.
