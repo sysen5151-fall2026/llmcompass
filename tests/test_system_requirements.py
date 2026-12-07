@@ -998,6 +998,7 @@ def test_SR_2_1_5_displayed_and_exported_figures_carry_source_and_date(scenario,
 RESTRICTED_FIELD_NAMES = [
     "model_id", "input_price", "output_price", "context_window", "latency_p50",
     "data_residency", "data_retention", "deprecation_date", "benchmark_id",
+    "output_consistency",  # SPEC section 2 field added 2026-12-07 (ADR-0013)
 ]
 
 

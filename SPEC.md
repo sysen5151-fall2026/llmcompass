@@ -149,8 +149,10 @@ inconsistency - surfaced before development is committed."
 | StR | Requirement | MOE / method | Acceptance criterion |
 |---|---|---|---|
 | 5.2.3.1 | Report vendor dependence, switching cost, deprecation risk per candidate | 100% of ranked candidates / I | All three fields are non-null for every ranked candidate. Scale: low / medium / high, or unknown when the data has no value (team, 2026-12-07; section 5 Q8). |
+| 5.2.3.2 | Report output consistency per candidate | 100% of ranked candidates / I | The field is non-null for every ranked candidate: the stored `output_consistency` percentage, or `unknown` when none is entered, with a plain-language basis like 5.2.3.1's (team, 2026-12-07; ADR-0013). |
 
-Gap: output inconsistency is in the need but no StR covers it (see section 5).
+Output consistency (5.2.3.2) is measured outside the LLM Compass (share of matching answers
+when a reference prompt set is run repeatedly) and entered by hand (section 2).
 
 #### SN-PO-05 (from PN-PO-06; CTQ-09, 11)
 "The Product Owner needs to know whether the recommendation still holds if cost,
@@ -202,13 +204,15 @@ Source: increment 1 is manual entry. Increment 2 is automated pulls, merged by
   fallback when models.dev has no entry. For open-weight models with no vendor
   entry, the figure comes from a named host, and its `source_id` says so.
 - Manual entry: fields no API publishes (data residency, data retention,
-  deprecation date), in `sample_data/manual_entries.json`, one sourced figure or a
+  deprecation date, output consistency), in `sample_data/manual_entries.json`, one sourced figure or a
   recorded gap per model. Residency and retention describe the vendor's first-party
   API; an open-weight model with no first-party API is a gap (team, 2026-10-28).
 - Benchmark ids map to source fields in `sample_data/benchmark_map.json` (data, not
   code; team, 2026-10-28), so the vocabulary stays stable if a source renames a key.
 
 The catalog is the 14 models in `sample_data/model_sources.json` (10 vendors).
+`output_consistency` is reported by 5.2.3.2 only: it is not a known metric (section 3),
+so no criterion uses it (team, 2026-12-07; ADR-0013).
 Benchmarks are the ones the Artificial Analysis API returns. AA-Omniscience is
 dropped (2026-10-23): the API doesn't publish it.
 
@@ -237,6 +241,7 @@ Candidate model fields:
 | data_residency | figure | ISO 3166-1 alpha-2 (a list of country codes; `EU` is the exceptionally reserved code for a vendor that publishes only "hosted in the EU", team 2026-10-30) | no |
 | data_retention | figure | days | no |
 | deprecation_date | figure | date | no |
+| output_consistency | figure | percent (0-100; a value outside 0-100 is recorded as a gap; ADR-0013) | no |
 | benchmarks | list of {benchmark_id, score} | score unit given per benchmark | no |
 
 The operator also enters `requests_per_day`, `input_tokens_per_request`, and
@@ -429,7 +434,7 @@ until its function exists.
 | `validate_criterion(criterion)` (raises ValueError) | provide_llm_selection_decision_support | 5.1.6.1 |
 | `monthly_cost(candidate, requests_per_day, input_tokens, output_tokens) -> float` | provide_llm_selection_decision_support | 5.2.1.1 |
 | `tradeoff_summaries(result) -> {model_id: {other_id: {"gains", "gives_up"}}}` | provide_llm_selection_decision_support | 5.2.2.1 |
-| `risk_report(candidate, *, catalog=None, today=None) -> {"vendor_dependence", "switching_cost", "deprecation_risk", "basis"}` | provide_llm_selection_decision_support | 5.2.3.1 |
+| `risk_report(candidate, *, catalog=None, today=None) -> {"vendor_dependence", "switching_cost", "deprecation_risk", "answer_consistency", "basis"}` (`answer_consistency` added 2026-12-07, ADR-0013: the 5.2.3.2 value, from the `output_consistency` figure; named apart from it because SPEC 2 field names are restricted terms under SR 2.1.6) | provide_llm_selection_decision_support | 5.2.3.1, 5.2.3.2 |
 | `over_capability(result, candidates, criteria, usage) -> {model_id: premium_usd}` | provide_llm_selection_decision_support | 5.2.4.1 |
 
 Operator-effort criteria (5.1.5.2, 5.3.1.1) are checked from timed walkthroughs
@@ -443,6 +448,8 @@ Trace gaps:
 
 1. SN-PO-04: "output inconsistency" has no StR. 5.2.3.1 only covers vendor
    dependence, switching cost, and deprecation.
+   **Answered 2026-12-07 (team):** StR 5.2.3.2, from a hand-entered `output_consistency`
+   figure (section 2; ADR-0013).
 2. SN-PO-05: 5.1.4.1 only varies weights. Nothing checks whether the ranking holds
    when usage volume or prices change.
 3. In the OpsCon but no StR yet: accept/reject/amend the proposed criteria
@@ -548,7 +555,7 @@ Replace the rows with the exported text once it exists.
 | 1.4.1.3 | The LLM Compass shall apply hard constraints. | F.1.3 | 5.1.6.2, 5.1.6.3 |
 | 1.4.1.4 | The LLM Compass shall score and rank candidates. | F.1.4 | 5.1.3.1 |
 | 1.4.1.5 | The LLM Compass shall analyze ranking sensitivity. | F.1.5 | 5.1.4.1 |
-| 1.4.1.6 | The LLM Compass shall report selection rationale. | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.1.1-5.2.4.1 |
+| 1.4.1.6 | The LLM Compass shall report selection rationale. | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.1.1-5.2.4.1 (incl. 5.2.3.2, 2026-12-07) |
 | 1.4.1.7 | The LLM Compass shall generate and store decision record. | F.1.7 | 5.1.3.2, 5.1.3.3 |
 | 1.4.1.9 | The LLM Compass shall produce an updated ranking from a stored decision record and current model data, show the changes from the stored ranking, and store the result as a new decision record linked to the original. | F.1.7 (retrieve), F.1.2-F.1.6, F.1.7 (store); UC.8 (team, 2026-12-02; ADR-0011) | 5.1.5.1, 5.1.5.2 |
 | 1.4.1.8 | The LLM Compass shall report each model named in the stated requirements that is not in the candidate catalog, with the reason and up to three catalog alternatives, in the presented ranking and the decision record. | R4.M1 (Innoslate); built in F.1.2 (ADR-0010) | 5.1.6.3 |

@@ -179,7 +179,7 @@ def tradeoff_summaries(result: dict) -> dict:
 # Scales and rules: team decision 2026-12-07 (SPEC section 5 Q8). Every field is low / medium / high,
 # or "unknown" when the data holds no value, so it is never null. Each field carries a plain-language
 # basis for the Product Owner (SR 2.1.6: no field names or benchmark names in it).
-_RISK_FIELDS = ("vendor_dependence", "switching_cost", "deprecation_risk")
+_RISK_FIELDS = ("vendor_dependence", "switching_cost", "deprecation_risk", "answer_consistency")
 HIGH_WITHIN_DAYS, MEDIUM_WITHIN_DAYS = 183, 365  # under 6 months, under 12 months
 
 
@@ -214,20 +214,33 @@ def _deprecation_risk(candidate: dict, today):
     return level, f"Supported until at least {retires.isoformat()}, about {round(days / 30.44)} months from now."
 
 
+def _output_consistency(candidate: dict):
+    # SN-PO-04 / 5.2.3.2 (ADR-0013) -- the hand-entered percentage, or "unknown"; never null
+    fig = candidate.get("output_consistency")
+    value = fig.get("value") if isinstance(fig, dict) else None
+    if value is None:
+        return "unknown", "Not measured yet: no repeated-run check of this model's answers has been entered."
+    return value, (f"In a repeated-run check, {value:g}% of this model's answers matched "
+                   f"(measured {fig.get('collection_date')}).")
+
+
 def risk_report(candidate: dict, *, catalog: Optional[list] = None, today=None) -> dict:
     """SN-PO-04 / StR 5.2.3.1 -- the three risk fields for one candidate (F.1.6 reporting).
 
     in: candidate (model data with provenance). control: catalog (every model compared, for vendor
     dependence; None = not assessed), today (default: the current date).
-    out: {"vendor_dependence", "switching_cost", "deprecation_risk", "basis": {field: text}}.
+    out: {"vendor_dependence", "switching_cost", "deprecation_risk", "answer_consistency" (5.2.3.2),
+    "basis": {field: text}}.
     """
     from datetime import date
     today = today or date.today()
     vendor, vendor_basis = _vendor_dependence(candidate, catalog)
     deprecation, deprecation_basis = _deprecation_risk(candidate, today)
+    consistency, consistency_basis = _output_consistency(candidate)  # 5.2.3.2
     # Assumption (team 2026-12-07): every catalog model is a hosted API; the data has no switching-cost source
     switching_basis = ("Assumed medium: the model is used through the vendor's hosted service, so moving to "
                        "another vendor means reworking prompts and the connection to it. No data source yet.")
     return {"vendor_dependence": vendor, "switching_cost": "medium", "deprecation_risk": deprecation,
+            "answer_consistency": consistency,
             "basis": {"vendor_dependence": vendor_basis, "switching_cost": switching_basis,
-                      "deprecation_risk": deprecation_basis}}
+                      "deprecation_risk": deprecation_basis, "answer_consistency": consistency_basis}}

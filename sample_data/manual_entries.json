@@ -1,5 +1,5 @@
 {
-  "_about": "Manual-entry fields no API publishes (SPEC section 2): data_residency, data_retention, deprecation_date, per catalog model. Each is a SPEC section 2 figure (value, unit, source_id, collection_date), or a gap with the reason and the page checked. A gap is never filled in: it scores 0 if weighted and excludes with missing_data:<field> if hard.",
+  "_about": "Manual-entry fields no API publishes (SPEC section 2): data_residency, data_retention, deprecation_date, output_consistency, per catalog model. Each is a SPEC section 2 figure (value, unit, source_id, collection_date), or a gap with the reason and the page checked. A gap is never filled in: it scores 0 if weighted and excludes with missing_data:<field> if hard.",
   "_rule": "Residency and retention describe the vendor's first-party API; an open-weight model with no first-party API is a gap (team, 2026-10-28). deprecation_date is the announced earliest retirement date.",
   "researched": "2026-10-28",
   "models": {
@@ -27,6 +27,10 @@
         "source_id": "https://platform.claude.com/docs/en/models/overview",
         "collection_date": "2026-10-28",
         "note": "retirement not sooner than"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "claude-sonnet-5-5": {
@@ -53,6 +57,10 @@
         "source_id": "https://platform.claude.com/docs/en/models/overview",
         "collection_date": "2026-10-28",
         "note": "retirement not sooner than"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "claude-haiku-5-5": {
@@ -79,6 +87,10 @@
         "source_id": "https://platform.claude.com/docs/en/models/overview",
         "collection_date": "2026-10-28",
         "note": "retirement not sooner than"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "gpt-6-astra": {
@@ -99,6 +111,10 @@
         "gap": "No shutdown date announced.",
         "checked": "https://developers.openai.com/api/docs/deprecations",
         "checked_date": "2026-10-28"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "gpt-oss-120b": {
@@ -117,6 +133,10 @@
         "gap": "Open-weight model; no first-party API offering from the vendor was found, so data handling depends on the host (team rule, 2026-10-28).",
         "checked": null,
         "checked_date": null
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "gemini-4-argon": {
@@ -137,6 +157,10 @@
         "gap": "No shutdown date announced.",
         "checked": "https://ai.google.dev/gemini-api/docs/deprecations",
         "checked_date": "2026-10-28"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "gemma-4-26b-a4b": {
@@ -155,6 +179,10 @@
         "gap": "Open-weight model; no first-party API offering from the vendor was found, so data handling depends on the host (team rule, 2026-10-28).",
         "checked": null,
         "checked_date": null
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "muse-spark-open": {
@@ -173,6 +201,10 @@
         "gap": "Open-weight model; no first-party API offering from the vendor was found, so data handling depends on the host (team rule, 2026-10-28).",
         "checked": null,
         "checked_date": null
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "deepseek-v4-1-flash-1017": {
@@ -195,6 +227,10 @@
         "gap": "No retirement date announced; the 2026-10-17 change log moved V4.1 Flash to this snapshot.",
         "checked": "https://api-docs.deepseek.com/updates/",
         "checked_date": "2026-10-30"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "qwen3-8-max": {
@@ -217,6 +253,10 @@
         "gap": "No retirement date announced; listed as current, endpoint moved to snapshot qwen3.8-max-0902. Mainline models get 3 months' sunset notice.",
         "checked": "https://www.alibabacloud.com/help/en/model-studio/model-depreciation",
         "checked_date": "2026-10-30"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "kimi-k3": {
@@ -239,6 +279,10 @@
         "gap": "No retirement date announced; listed as active ('previous-generation flagship'), not in the deprecated section.",
         "checked": "https://platform.kimi.ai/docs/models",
         "checked_date": "2026-10-30"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "mistral-large-4": {
@@ -263,6 +307,10 @@
         "gap": "No retirement date listed; not in the deprecated and retired models table.",
         "checked": "https://docs.mistral.ai/getting-started/models/",
         "checked_date": "2026-10-28"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "solar-pro4": {
@@ -281,6 +329,10 @@
         "gap": "No retirement date announced; solar-pro4-260806 is listed without a deprecated label.",
         "checked": "https://console.upstage.ai/docs/models/history",
         "checked_date": "2026-10-30"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     },
     "sarvam-105b": {
@@ -303,6 +355,10 @@
         "gap": "No retirement date announced; listed as Active.",
         "checked": "https://docs.sarvam.ai/api/getting-started/models",
         "checked_date": "2026-10-30"
+      },
+      "output_consistency": {
+        "gap": "Not measured yet: output consistency is measured outside the LLM Compass with a repeated-run check and entered by hand (SPEC 5.2.3.2, ADR-0013).",
+        "checked_date": "2026-12-07"
       }
     }
   }
