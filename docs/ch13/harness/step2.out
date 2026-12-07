@@ -1,0 +1,48 @@
+{
+ "request": {
+  "path_ok": true,
+  "model": "qwen2.5-7b-instruct-1m",
+  "temperature": 0,
+  "seed": 5151,
+  "max_tokens": 512,
+  "stream": false,
+  "response_format_type": "json_schema",
+  "strict": true,
+  "schema_additionalProperties": {
+   "top": null,
+   "criterion": null
+  },
+  "prompt_has_id_and_text_unaltered": true,
+  "prompt_lists_metrics_with_units": true
+ },
+ "valid_reply_returned_as_dict": true,
+ "errors": {
+  "non_json_content": null,
+  "json_not_object": null,
+  "other_model_named": null,
+  "wrong_schema_object_passed_through": {
+   "requirement_id": "REQ-1",
+   "criteria": "oops"
+  },
+  "timeout": {
+   "returned": null,
+   "seconds": 0.5
+  },
+  "unreachable": {
+   "returned": null,
+   "seconds": 0.001
+  },
+  "non_local_url": "ValueError: LLM_RUNTIME_URL must point to a local runtime, not 'example.com' (SR 2.2.1)"
+ },
+ "volume": {
+  "adapter_overhead": {
+   "n": 30,
+   "mean_ms": 24.031,
+   "min_ms": 0.496,
+   "p95_ms": 0.673,
+   "max_ms": 704.804
+  },
+  "identical_requests_sent": true
+ },
+ "live": "DOWN: <urlopen error [Errno 61] Connection refused>"
+}

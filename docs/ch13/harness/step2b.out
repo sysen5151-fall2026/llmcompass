@@ -1,0 +1,167 @@
+{
+ "LLM_CONCURRENT_REQUESTS=1": [
+  {
+   "s": 1.54,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.54,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.53,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.53,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.53,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  }
+ ],
+ "LLM_CONCURRENT_REQUESTS=4": [
+  {
+   "s": 1.54,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.53,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.52,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.53,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  },
+  {
+   "s": 1.53,
+   "order": [
+    "REQ-1",
+    "REQ-2",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "status": [
+    "proposed",
+    "proposed",
+    "proposed",
+    "proposed"
+   ],
+   "calls": 5
+  }
+ ],
+ "pending_retry_counts_left": {}
+}

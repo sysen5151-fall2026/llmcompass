@@ -1393,10 +1393,12 @@ statement and verification are imported verbatim into SPEC §6. Build starts at 
 
 - R6-R11 are not Innoslate entities (team, 2026-11-22): the register's source column cross-references them. Owners: R1 units gap Khai, R9 host check Allyanna.
 - Colours are by matrix cell, not by L x I (team, 2026-11-22): confirm the R6-R11 cells (L2/I3, L2/I4) on the Innoslate matrix.
-- Merge to main after team review; fill the commit hash in report 4.5.3.
-- Local `.env`: remove the retired `ARTIFICIAL_ANALYSIS_API_URL` (HTTP 410) so refresh uses the default.
+- Merged to main 2026-11-22: commit 932d511, PR #4 (merge d36dbee). Report 4.5.3 cites 932d511 (Figure 13).
+- Local `.env`: retired `ARTIFICIAL_ANALYSIS_API_URL` (HTTP 410) removed (Allyanna, 2026-11-22). **Done.**
 - Team: add the three ADR-0010 exchanges to IDEF0 A1, or accept the divergence.
-- Fix "requirement tex" typo in Table 20 R6 (report).
+- Report: fix "requirement tex" typo in Table 20 R6; Table 21 results (all pass); 4.5.1 no longer says R6-R11 are in Innoslate.
+- Owners for R2, R3, R5-R8, R10, R11 (team).
+- CI on main after the merge: 307 passed, the same 16 known failures, 2 xfailed (run 45114432005).
 
 ### Rubric check (Risk Assessment: Product Risk Register and Guardrail, Advanced 15-12 pts)
 
@@ -1440,8 +1442,150 @@ Presentation only in the templates; no route, form field or F.1 call changed (SR
     capability threshold, with premium over the cheapest candidate meeting all requirements (5.2.4.1).
     The undefined cases are read conservatively (deviation log D-30).
 - Tests (already written, red until now): test_SN_PO_02_5_2_1_1 (2 cases), test_SN_PO_06_5_2_4_1. All pass.
-- Not built, recorded as known gaps (traceability): 5.2.2.1 `tradeoff_summaries` (restricted term list
-  undefined, SR 2.1.6) and 5.2.3.1 `risk_report` (risk scales undecided, no data).
+- Not built, recorded as known gaps (traceability): 5.2.3.1 `risk_report` (risk scales undecided, no data).
+  5.2.2.1 `tradeoff_summaries` was built afterwards (2026-11-30, `ee99f52`); only SR 2.1.6's test
+  waits on the restricted term list.
 - Not yet shown in the web UI: SPEC §2 has the operator enter requests/day and tokens per request,
   and the current form has no fields for them.
 
+
+## Close-out: failing tests and UC.8 re-evaluation (2026-12-02)
+
+Local suite on `allyanna` (LM Studio up): 338 passed, 6 failed, 3 xfailed. CI on main (run
+46461242850): 309 passed, 14 failed; 5 of the extra are this branch's work not yet on main, 4
+are the 5.1.1.2 reference set (CI has no LM Studio).
+
+### Decisions (Allyanna, 2026-12-02)
+
+- UC.8 is built and written up as a use case: the Technical Lead re-evaluates a past selection.
+- The re-run page shows the original and new results side by side: the requirements, each model,
+  and its rank, with the models whose rank changed (moved, new, dropped, newly excluded) marked.
+- A re-run is stored as a new decision record with `rerun_of` = the original record ID.
+- Timings: Allyanna times the walkthroughs and gives seconds; logged in minutes
+  (`docs/validation/walkthroughs.csv`, column `minutes`, seconds / 60, 2 decimals).
+
+### Still open (confirm before step A2)
+
+- Trace for UC.8: proposed SR 1.4.1.9 "The LLM Compass shall produce an updated ranking from a
+  stored decision record and current model data, show the changes from the stored ranking, and
+  store the result as a new decision record linked to the original." Traces 5.1.5.1, 5.1.5.2
+  (closes SPEC section 5 Q3 for re-run). Needs the re-run request arrow into F.1 in Innoslate.
+- 5.2.3.1 `risk_report` (SPEC section 5 Q8): no scale or data source. Stays a known gap unless
+  the team picks one.
+
+### Part A: UC.8 re-evaluation
+
+- A1. Use case: `docs/use-cases/UC8-re-evaluate.md` (steps UC.8.1-UC.8.n: enter or open record ID,
+  system retrieves record, gets current model data, re-ranks with the stored confirmed mapping,
+  shows old vs new, stores new record linked by `rerun_of`, shows its ID). Mirror in Innoslate.
+- A2. SPEC: SR 1.4.1.9 and its verification row; section 2 decision record gets `rerun_of`
+  (null for UC.1 records) and a `changes` section; section 4 signature
+  `rerun_decision(record_id, candidates, *, today)`; Q3 answered for re-run.
+- A3. Contract first: re-run flow in `contracts/api-v1.yaml`, regenerate `contracts/generated/`,
+  conformance test. ADR-0011 (re-run reuses the stored mapping, no LLM call; `rerun_of` link).
+  SQLite schema (`decision_record_schema.sql`) gets the `rerun_of` column, old records stay readable.
+- A4. Tests first, red: remove `NO_RETRIEVAL_ARROW` from the 5.1.5.2 rerun test; add
+  `test_SR_1_4_1_9_...` (new model enters, rank moves listed, new record has `rerun_of`, original
+  unchanged, unknown ID is not-found, no interpretation request sent).
+- A5. Build at the F.1 boundary: F.1.7 retrieve, then the stored mapping through F.1.2-F.1.6 with
+  current data, a change comparison, then F.1.7 store. Traceability rows.
+- A6. Web UI: "Re-evaluate" on the result page and a record-ID box on the first page; the re-run
+  page (requirements, old and new ranking side by side, changes marked, new record ID). Route-table
+  row. Contract strings for tests kept.
+- A7. Demo script `docs/validation/demo-uc8.md`: UC.1 on the file snapshot, then re-run on the live
+  snapshot (or a fixture with an extra model) so the ranking visibly changes.
+
+### Part B: timings (Allyanna gives seconds)
+
+| Row label | What to time | When | Tests it clears |
+|---|---|---|---|
+| `full_comparison` x4 (SCENARIO_01-04) | One full UC.1 in the web UI: start on the first page with the scenario's requirements, stop when the result page shows the Record ID. Live snapshot (at least 10 models) | Now | SR 1.3.1, SR 1.4.1, SR 2.1.1, SN-TL-08 5.3.1.1 |
+| `rerun` x4 (one per scenario's record) | From entering the stored record ID to the re-run page showing the new Record ID | After A6 | SR 2.1.2, SN-TL-06 5.1.5.2 |
+
+### Order
+
+B (full_comparison) now -> confirm SR 1.4.1.9 -> A1-A7 -> B (rerun) -> push `allyanna`, PR to
+main. End state: local 0 failed except `risk_report`; CI also the 4 reference-set tests.
+
+### Progress (2026-12-02)
+
+- B: four `full_comparison` walkthroughs logged (120, 132, 125, 130 s; SCENARIO_01-04, Allyanna).
+- A1: `docs/use-cases/UC8-re-evaluate-past-selection.md` (UC.8.1-UC.8.8, alt flows 2a, 4a, 5a, 6a).
+- A2: SPEC: SR 1.4.1.9 row and verification row, section 4 signatures, Q3 answered for re-run.
+  Innoslate item 25 in docs/deviation-log.md (SR 1.4.1.9, UC.8, re-run arrow, flow 9.1).
+- A3: contract v1.5.0 (flow 9.1, `previous_record` on reportSelectionRationale, Rerun /
+  RankingChange schemas, record `rerun_of` / `changes`, A40-A42); stubs regenerated;
+  conformance extended and passing. ADR-0011.
+- A4: `tests/test_rerun.py` (8 tests, red first); strict xfail removed from the two 5.1.5.2
+  tests (deviation log T-10).
+- A5: F.1 `request_rerun_evidence`, `rerun_decision`; F.1.6 `_ranking_changes`; F.1.7 copies
+  `rerun_of` and `changes`. The stored mapping is not re-validated against today's metric list.
+- A6: POST /rerun, `rerun.html` (requirements, previous and new rank side by side, change
+  badges, both record IDs), Record ID box on the first page, Re-evaluate button on the result page.
+  Route table and traceability rows.
+- Next: A7 demo script and `rerun` timings (Allyanna).
+- Renamed UC.2 -> UC.8 (Turkhan, 2026-12-02: UC.2 is already taken; the second primary use case
+  is UC.8, which he has not written in Innoslate yet). The use-case doc is a draft until then;
+  his steps win. Held on `allyanna`, not merged to main or shown in the demo yet (team, 2026-12-02).
+
+
+## Chapter 13: implementation and integration (2026-12-06)
+
+Branch `ch13-integration` (off `allyanna`). Report 1 sections owned by Allyanna and partner:
+2.2, 3, 7, 8, 9.1, 10.1, 10.2. Everything below lands in `docs/ch13/` as new files; no existing
+file is edited and nothing is committed until a human has reviewed it.
+
+### Assumptions (team to confirm)
+
+- Primary use case for integration and the demo is UC.1. UC.8 is secondary and stays as built on
+  `allyanna`; whether it is in the handed-in build is a team decision (still held, 2026-12-02).
+- Integration strategy (teammate's Part 2): thread integration along UC.1, proposed order
+  data source (F.1.x data access) -> language model adapter (F.8, LM Studio) -> F.1.1-F.1.7 ->
+  REST API (`backend/app.py`) -> front end. Highest-risk interface: F.8 language model boundary,
+  exercised first. Teammate confirms or changes this before the results are final.
+
+### Work packages
+
+| WP | Report section | Output in `docs/ch13/` | Who |
+|---|---|---|---|
+| WP1 | 3, part of 2.2 | `traceability-consolidated.md`, `provenance-summary.md` | agent drafts, Allyanna reviews |
+| WP2 | 2.2, 9.1 | `divergence-inventory.md` (ADR gaps listed, ADRs not written) | agent inventories, team writes ADRs |
+| WP3 | 7, 8 | `interface-verification.md`, `defects.md` | agent runs and records, Allyanna reviews; fixes after review |
+| WP4 | 10.1, 10.2 | `clean-machine-setup.md`, `demo-uc1.md`, pinned requirements proposal | agent drafts, teammate repeats on own machine |
+
+Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry for its own run
+(reviewer left blank), to be merged into `docs/prompt-log.md` after review.
+
+### Known before starting
+
+- LM Studio was not running on 2026-12-06; WP3's live checks need it (`qwen2.5-7b-instruct-1m`, ADR-0009).
+- `backend/app.py` runs Flask on the default port 5000, which macOS AirPlay (ControlCenter) holds.
+- `backend/requirements.txt` is UTF-16 with CRLF and lists chromadb/onnxruntime the tests do not need.
+
+### Team-only (assistant does not write these)
+
+- ADRs for divergences and their stale model entities (9.1).
+- The comment on the defect distribution and what the team would do differently (8).
+- Prompt-log reviewer names and assumption dispositions.
+- Integration sequence action diagram in Innoslate.
+
+### Progress (2026-12-06)
+
+- Team decision (Allyanna, 2026-12-06): UC.8 is in the handed-in build.
+- WP1-WP4 drafts are in `docs/ch13/` (traceability, provenance summary, divergence inventory,
+  interface verification, defects, clean-machine setup, demo script, harness).
+- Fixed: INT-01 (app on 127.0.0.1:5050, `PORT` in .env), INT-02 (/confirm with no model data shows
+  "No model data available" with 503 and keeps the mapping; `python -m provide_benchmark_evidence seed`
+  stores the frozen 14-model pull, so a clean machine needs no API key), INT-06 (a type-mismatched
+  threshold returns the review page with 422). Tests: `tests/test_integration_defects.py`.
+- Setup: pinned `backend/requirements.txt` (Flask only, UTF-8) and `requirements-dev.txt` (CI uses
+  it); Python 3.12+ checked at start and stated in README; `backend/.venv` untracked; README
+  "Getting started" rewritten with LM Studio steps and a shallow clone.
+- Fixed stale records: traceability (SR 1.3.1, 1.4.1, 2.1.1 pass; 5.2.2.1 built), route table
+  (UC.1.9 and re-run built), this file (5.2.2.1).
+- Live checks done (interface-verification.md "Live checks"; harness/live.py): UC.1 end to end with
+  the pinned model passes; INT-08 confirmed; the 4 reference-set tests pass live.
+- A7 done: docs/validation/demo-uc8.md (flow checked through the test client).
+- B (rerun) done: 4 `rerun` walkthroughs, SCENARIO_01-04, 1 s each (Allyanna, 2026-12-06).
+- Open: ADRs and the defect
+  distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.

@@ -25,6 +25,11 @@ POST /confirm         -- UC.1.9 Confirm the mapping (with UC.1.7 review/amend an
   weights). Added 2026-11-03. Triggered by the review page's Confirm button. C.1.1.4
   distribute_confirmed_mapping -> F.1.2 -> F.7 -> F.1.3-F.1.6 -> F.1.7 stores the record;
   shows the result page (backend/templates/result.html). SR 1.3.1, CR 1.1.1, CR 1.3.6.
+POST /rerun           -- UC.8.1-UC.8.7 Re-evaluate a past selection. Added 2026-12-02
+  (SR 1.4.1.9, SR 2.1.2; ADR-0011). Triggered by the Record ID box on GET / or the
+  result page's Re-evaluate button. F.1.7 retrieve -> F.1.2 -> F.7 -> F.1.3-F.1.6
+  (changes) -> F.1.7 stores a new record with rerun_of; shows backend/templates/rerun.html.
+  Unknown ID: 404 on the first page, nothing stored (UC.8 alt flow 2a).
 python3 backend/app.py -- UC.1. Starts mechanism C.1's web server, which is how the
   Technical Lead reaches GET /. Was app.run(debug=True). The Werkzeug interactive
   debugger traces to no requirement, so the team turned it off: now app.run().
@@ -41,7 +46,7 @@ python3 -m provide_benchmark_evidence refresh (from backend/) -- UC.1.10/UC.1.11
 
 Found: 4 entry points. 1 was an orphan and was deleted, so 3 remain, all tracing to
 UC.1 (2026-10-28). POST /confirm (UC.1.9) and the refresh CLI were added on 2026-11-03.
-**Orphans remaining: 0.** `app.url_map` holds `/` and `/confirm`. Neither pass found
+**Orphans remaining: 0.** `app.url_map` holds `/`, `/confirm` and `/rerun` (UC.8, added 2026-12-02). Neither pass found
 any other route, error handler, request hook, `__main__` block, CLI parser, script,
 or live call to an external system.
 
@@ -76,10 +81,10 @@ so they need no entry point.
 
 | Item | Model | Disposition (team, 2026-10-28) |
 |---|---|---|
-| UC.1.9 Confirm the mapping (with 1.7, 1.8) | On the sequence diagram | **Planned.** A confirm step in the web interface, needed by SR 1.3.1 ("6 of 6 UC.1 exchanges"). |
+| UC.1.9 Confirm the mapping (with 1.7, 1.8) | On the sequence diagram | **Built** 2026-11-03: POST /confirm. |
 | UC.1.17 Review recommendation and select a model | On the sequence diagram | **Planned.** A select step in the web interface, needed by SR 1.3.1. |
 | UC.1.19 Export decision record | Action diagram only. No input/output on either IDEF0 (report p17). | **Planned.** The model needs an output arrow first. No entry point until it has one. |
-| Decision reuse: retrieve a stored record and re-run it (5.1.5.1, 5.1.5.2) | No use case (risk R6, report p24) | **Planned.** The team adds a reuse use case to the model before any entry point is built. `retrieve_decision_record` exists (F.1.7) but has no route. The 5.1.5.2 tests stay strict xfail. The 5.1.5.1 not-found test XPASSes under strict, which fails CI; its marker is a pending team decision (docs/PLAN.md). |
+| Decision reuse: retrieve a stored record and re-run it (5.1.5.1, 5.1.5.2) | UC.8 Re-evaluate a past selection (added to the model 2026-12-02; Innoslate entry by Turkhan) | **Built** 2026-12-02: POST /rerun (SR 1.4.1.9, ADR-0011). The xfail markers were removed (deviation log T-10); the 5.1.5.2 tests now wait only on the logged `rerun` walkthroughs. |
 
 ## Count reconciliation
 

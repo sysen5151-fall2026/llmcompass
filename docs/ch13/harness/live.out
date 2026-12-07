@@ -1,0 +1,110 @@
+{
+  "model": "qwen2.5-7b-instruct-1m",
+  "f11_live": [
+    {
+      "text": "Summarize technical documents of around twenty pages accurately.",
+      "seconds": 46.6,
+      "status": "proposed",
+      "criteria": [
+        [
+          "intelligence_index",
+          ">=",
+          70,
+          "index",
+          "strong"
+        ],
+        [
+          "time_to_first_answer_token_seconds",
+          "<=",
+          5,
+          "seconds",
+          "moderate"
+        ]
+      ]
+    },
+    {
+      "text": "Stay under two hundred dollars a month at five thousand requests per day.",
+      "seconds": 69.3,
+      "status": "proposed",
+      "criteria": [
+        [
+          "input_price",
+          "<=",
+          0.2,
+          "USD per 1M input tokens",
+          "strong"
+        ],
+        [
+          "output_price",
+          "<=",
+          0.2,
+          "USD per 1M output tokens",
+          "strong"
+        ],
+        [
+          "latency_p50",
+          "<=",
+          2.0,
+          "seconds",
+          "moderate"
+        ]
+      ]
+    },
+    {
+      "text": "Respond within a few seconds.",
+      "seconds": 25.2,
+      "status": "proposed",
+      "criteria": [
+        [
+          "latency_p50",
+          "<=",
+          2.0,
+          "seconds",
+          "strong"
+        ]
+      ]
+    },
+    {
+      "text": "Process data that may not leave the United States.",
+      "seconds": 26.1,
+      "status": "proposed",
+      "criteria": [
+        [
+          "data_residency",
+          "in",
+          [
+            "US"
+          ],
+          "",
+          "strong"
+        ]
+      ]
+    },
+    {
+      "text": "The vendor's logo must be blue.",
+      "seconds": 7.6,
+      "status": "proposed",
+      "criteria": []
+    },
+    {
+      "text": "Must translate Klingon poetry with feeling.",
+      "seconds": 6.4,
+      "status": "proposed",
+      "criteria": []
+    }
+  ],
+  "f11_timing_s": {
+    "n": 6,
+    "mean": 30.2,
+    "max": 69.3,
+    "timeout_s": 110.0
+  },
+  "int08_two_replies_identical": true,
+  "uc1_live": {
+    "review_status": 200,
+    "confirm_status": 200,
+    "seconds": 144.7,
+    "record_id_shown": true,
+    "result_excerpt": " LLM Compass LLM Compass Local model qwen2.5-7b-instruct-1m Ranking Models scored against the criteria you confirmed. Models that do not meet a must-pass criterion are listed under Excluded models with the reason. 1. Requirements 2. Criteria 3. Ranking Models ranked 3 Excluded 11 Criteria applied 7 Record ID REC-dd357c1e3ec74c6cb4a99a8efe2293e7 Rank Model Score intelligence_index weight 1 time_to_"
+  }
+}

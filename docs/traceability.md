@@ -31,8 +31,8 @@ All seven have their modules (F.1.7 on 2026-10-26, the rest on 2026-10-28). F.1'
 | F.1.3 | Apply Hard Constraints | 1.4.1.3 | apply_hard_constraints (built 2026-10-28) |
 | F.1.4 | Score and Rank Candidates | 1.4.1.4 | score_and_rank_candidates (built 2026-10-28) |
 | F.1.5 | Analyze Ranking Sensitivity | 1.4.1.5 | analyze_ranking_sensitivity (built 2026-10-28) |
-| F.1.6 | Report Selection Rationale | 1.4.1.6 | report_selection_rationale (built 2026-10-28) |
-| F.1.7 | Generate and Store Decision Record | 1.4.1.7 | generate_and_store_decision_record (built 2026-10-26) |
+| F.1.6 | Report Selection Rationale | 1.4.1.6, 1.4.1.9 | report_selection_rationale (built 2026-10-28; re-run changes `_ranking_changes` 2026-12-02, ADR-0011) |
+| F.1.7 | Generate and Store Decision Record | 1.4.1.7, 1.4.1.9 | generate_and_store_decision_record (built 2026-10-26; `rerun_of` link 2026-12-02, ADR-0011) |
 
 Entry points (routes, launcher) are mapped to use cases in docs/route-table.md.
 `backend/app.py` has no row. It isn't a function on the IDEF0: it calls the
@@ -64,10 +64,10 @@ shown in the second column. "Status" is the state of the test in this build (202
 | SR 1.2.3 | F.1 `request_interpretation`; F.8 | 5.1.1.2 | SN-TL-01 | test_SR_1_2_3_one_request_per_requirement_with_id_and_unaltered_text | pass |
 | SR 1.2.4 | F.1 `present_criteria_mapping`; F.6 | 5.1.1.3 | SN-TL-01 | test_SR_1_2_4_presented_criterion_shows_requirement_and_strength | pass |
 | SR 1.2.5 | F.1 `present_ranking_and_sensitivity`; F.6 | 5.1.3.1, 5.1.4.1 | SN-TL-04, SN-TL-05, SN-PO-05 | test_SR_1_2_5_contributions_and_unstable_pairs_match_known_answer | pass |
-| SR 1.3.1 | F.1 web interface (C.1-C.6 conduit) | 5.1.1.1 | SN-TL-01 | test_SR_1_3_1_uc1_walkthrough_through_interface_logged | fail: no full_comparison walkthrough logged; web review/confirm built 2026-11-03 (tests/test_mapping_review_ui.py), select (UC.1.17) pending |
+| SR 1.3.1 | F.1 web interface (C.1-C.6 conduit) | 5.1.1.1 | SN-TL-01 | test_SR_1_3_1_uc1_walkthrough_through_interface_logged | pass (4 full_comparison walkthroughs logged 2026-12-02; checked 2026-12-06); select (UC.1.17) pending |
 | SR 1.3.2 | F.1 <-> F.8 conduit; F.8 `propose_criteria` (LM Studio adapter, Lab Manual 8.5) | 5.1.1.2 | SN-TL-01 | test_SR_1_3_2_model_contract_conformance_and_timeout_as_invalid | pass |
 | SR 1.3.3 | F.1 <-> F.7 conduit; F.7 `provide_model_data`, `refresh_model_data` (snapshot fallback) | 5.1.2.1 | SN-TL-02 | test_SR_1_3_3_data_contract_and_stored_figures_shown_dated_and_flagged; tests/test_data_access_component.py | pass |
-| SR 1.4.1 | F.1 (whole) | all | all | test_SR_1_4_1_full_comparison_walkthrough_within_30_minutes | fail: no walkthrough logged; catalog < 10 |
+| SR 1.4.1 | F.1 (whole) | all | all | test_SR_1_4_1_full_comparison_walkthrough_within_30_minutes | pass (walkthroughs logged 2026-12-02; api-mode catalog of 14; checked 2026-12-06) |
 
 Requirements 1.4.1.1-1.4.1.7 are derived from the diagrams, not exported (SPEC §6). 1.4.1.8 was added in
 Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verification criterion is derived.
@@ -84,6 +84,7 @@ Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verificatio
 | SR 1.4.1.6 (Product Owner trade-off summaries, 2026-11-30) | F.1 `tradeoff_summaries` (F.1.6 module) | 5.2.2.1 | test_SN_PO_01_5_2_2_1_summaries_have_no_technical_terms, test_SN_PO_03_5_2_2_1_states_gains_and_losses | pass |
 | SR 1.4.1.7 | F.1.7 | 5.1.3.2, 5.1.3.3 | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | SR 1.4.1.8 | F.1.2 (check), F.1.6 (page), F.1.7 (record), F.7 (known-models list); R4.M1, ADR-0010 | 5.1.6.3 | test_SR_1_4_1_8_named_non_catalog_models_reported_in_presented_ranking_and_record; tests/test_risk_r4_fallback.py (T1-T8) | pass |
+| SR 1.4.1.9 (UC.8, 2026-12-02) | F.1 `request_rerun_evidence`, `rerun_decision`: F.1.7 (retrieve, flow 9.1), F.1.2-F.1.5, F.1.6 (changes), F.1.7 (`rerun_of`); POST /rerun; ADR-0011 | 5.1.5.1, 5.1.5.2 | tests/test_rerun.py (test_SR_1_4_1_9_*, 8 tests) | pass |
 
 Control input requirements and system-wide requirements (Lab Manual 8.5, 2026-11-03; SPEC §6).
 Each is satisfied by C.1; the "Element" column is the Form report Table 4 allocation.
@@ -93,8 +94,8 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | SR 1.1.6 | F.1 `staleness_threshold` control | 5.1.2.2 | test_SR_1_1_6_staleness_threshold_90_days_flags_only_older_figures | pass |
 | SR 1.1.7 | F.1 `sensitivity_policy` control | 5.1.4.1 | test_SR_1_1_7_sensitivity_policy_value_changes_variation_default_is_10_percent | pass |
 | SR 1.1.8 | F.1 `known_metrics` control | 5.1.1.2 | test_SR_1_1_8_criterion_off_known_metrics_list_rejected_on_list_accepted | pass |
-| SR 2.1.1 | whole system; C.1.1, C.1.2 | 5.3.1.1 | test_SR_2_1_1_full_comparison_walkthroughs_within_30_minutes | fail: no walkthrough logged; catalog < 10 in file mode |
-| SR 2.1.2 | C.1.7, C.1.3-C.1.5 | 5.1.5.2 | test_SR_2_1_2_rerun_walkthroughs_within_10_minutes | fail: no rerun walkthrough logged |
+| SR 2.1.1 | whole system; C.1.1, C.1.2 | 5.3.1.1 | test_SR_2_1_1_full_comparison_walkthroughs_within_30_minutes | pass (walkthroughs logged 2026-12-02; checked 2026-12-06) |
+| SR 2.1.2 | C.1.7, C.1.3-C.1.5 | 5.1.5.2 | test_SR_2_1_2_rerun_walkthroughs_within_10_minutes | pass (4 rerun walkthroughs logged 2026-12-06, about 1 s each) |
 | SR 2.1.3 | C.1.3-C.1.5 | 5.1.3.2 | test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking | pass |
 | SR 2.1.4 | C.1.7 (SQLite, ADR-0005) | 5.1.3.3 | test_SR_2_1_4_records_stored_in_sqlite_and_retrievable_after_session_ends | pass (six months not simulated) |
 | SR 2.1.5 | C.1.2, C.1.6, C.1.7 | 5.1.2.1 | test_SR_2_1_5_displayed_and_exported_figures_carry_source_and_date | pass |
@@ -110,7 +111,7 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | StR | Statement (short) | Why not met | Accepted by | Revisit |
 |---|---|---|---|---|
 | 5.3.2.1 | Interpret requirements whenever a comparison is run, without depending on a specific team member's machine | The runtime trade study selected the local runtime (C.8 on one team machine; EC.5 Availability = 0). SR 2.2.1 requires a locally hosted runtime, and the adapter accepts loopback hosts only | Team, 2026-11-22 (ADR-0009; risk R2) | If the team adopts a shared team server (trade study: A rises to 87.2), SR 2.2.1's "locally hosted" has to be confirmed to include it first |
-| 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Not built: SR 2.1.6 is "not verifiable" until the restricted term list is defined, and the wording of the gains and losses is not specified (SPEC §5). `tradeoff_summaries` does not exist; 2 tests red. | Team decision, 2026-11-28 | When the team defines the restricted term list |
+| 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Built 2026-11-30 (commit `ee99f52`): `tradeoff_summaries` in the F.1.6 module; its 2 tests pass (checked 2026-12-06). Still open: SR 2.1.6 has no test until the restricted term list is defined (SPEC §5). | Team decision, 2026-11-28; built 2026-11-30 | When the team defines the restricted term list (SR 2.1.6 only) |
 | 5.2.3.1 | Vendor dependence, switching cost and deprecation risk per candidate (SN-PO-04) | Not built: SPEC says "Units/scale not decided yet" (§5), and the catalog has no vendor-dependence or switching-cost data. `risk_report` does not exist; 1 test red. | Team decision, 2026-11-28 | When the team decides the risk scales and their source |
 
 ## C.1.1 Criteria Mapper component requirements (SPEC §7, Lab Manual 9.4)
@@ -174,9 +175,9 @@ decision-record arrow, which has no output end on the IDEF0.
 | StR | Test | Traces to | Status |
 |---|---|---|---|
 | 5.1.3.3 | test_SN_TL_06_5_1_3_3_stored_record_round_trips | SR 1.4.1.7 Generate and Store Decision Record (F.1.7) | pass |
-| 5.1.5.1 | test_SN_TL_06_5_1_5_1_unknown_record_is_not_found | none yet: no retrieval request on the IDEF0 | XPASS (strict, fails the run): F.1.7's retrieve already reports not-found. Team decision pending |
-| 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | none yet: no re-run request on the IDEF0 | xfail (strict) |
-| 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | none yet: no re-run request on the IDEF0 | xfail (strict) |
+| 5.1.5.1 | test_SN_TL_06_5_1_5_1_unknown_record_is_not_found | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-9) |
+| 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-10) |
+| 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | pass (4 rerun walkthroughs logged 2026-12-06; marker removed, T-10) |
 
 The xfail markers come off when the retrieval/re-run arrow is modeled and the
 next SRD export generates its system requirement. Strict means an unexpected

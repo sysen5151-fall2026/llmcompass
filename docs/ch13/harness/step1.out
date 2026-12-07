@@ -1,0 +1,75 @@
+{
+ "api": {
+  "candidates": 14,
+  "contract_problems": [],
+  "unit_strings_differing_from_SPEC2": [
+   "\"ISO 3166-1 alpha-2 (default data storage location of the first-party API); 'Your static data always remains in the selected region'\"",
+   "\"ISO 3166-1 alpha-2 (default data storage location of the first-party API); 'process and store information in India' (may transfer)\"",
+   "\"days (default retention of API inputs and outputs); 'up to 30 days'\"",
+   "\"days (default retention of API inputs and outputs); abuse-monitoring logs 'up to 30 days'\"",
+   "'ISO 3166-1 alpha-2 (default data storage location of the first-party API)'",
+   "'ISO 3166-1 alpha-2 exceptionally reserved code EU (default",
+   "'date (retirement not sooner than)'",
+   "'days (default retention of API inputs and outputs); abuse monitoring, 30 rolling days'",
+   "'days (default retention of API inputs and outputs); paid-tier abuse monitoring, 55 days'"
+  ],
+  "unit_mismatch_count": 17
+ },
+ "file": {
+  "candidates": 3,
+  "contract_problems": [],
+  "unit_mismatch_count": 9
+ },
+ "receiveModelData": {
+  "contract_problems": [],
+  "stale_figures": 0,
+  "all_figures_have_stale": true
+ },
+ "timing": {
+  "provide_model_data_api": {
+   "n": 30,
+   "mean_ms": 0.445,
+   "min_ms": 0.383,
+   "p95_ms": 0.565,
+   "max_ms": 0.824
+  },
+  "receive_model_data": {
+   "n": 30,
+   "mean_ms": 0.296,
+   "min_ms": 0.289,
+   "p95_ms": 0.313,
+   "max_ms": 0.347
+  },
+  "provide_known_models": {
+   "n": 30,
+   "mean_ms": 1.019,
+   "min_ms": 0.939,
+   "p95_ms": 1.151,
+   "max_ms": 1.438
+  },
+  "known_models": 765
+ },
+ "repeatable": true,
+ "errors": {
+  "no_snapshot": "provide_model_data -> []; receive_model_data -> LookupError(no model data available)",
+  "no_snapshot_known_models": "None",
+  "figure_without_source": "ValueError: claude-fable-5-1.input_price: figure has no source_id or collection_date.",
+  "refresh_source_unavailable": {
+   "status": "source_unavailable",
+   "errors": [
+    "http://127.0.0.1:9/none: <urlopen error [Errno 61] Connection refused>"
+   ],
+   "snapshot_unchanged": true
+  },
+  "refresh_no_key": {
+   "status": "source_unavailable",
+   "errors": [
+    "ARTIFICIAL_ANALYSIS_API_KEY is not set (.env)"
+   ]
+  },
+  "bad_source_mode": "ValueError: BENCHMARK_SOURCE must be 'file' or 'api', not 'bogus'",
+  "subset_with_unknown_id": [
+   "claude-fable-5-1"
+  ]
+ }
+}

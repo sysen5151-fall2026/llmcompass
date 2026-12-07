@@ -1,0 +1,225 @@
+{
+ "W1 criteria unrelated to the requirement (residency -> context window, rated strong)": {
+  "runtime_calls": 1,
+  "review_status": 200,
+  "review_badge": [
+   "1 proposed"
+  ],
+  "c112_status": "proposed",
+  "presented": [
+   [
+    "context_window",
+    ">=",
+    100000,
+    "tokens",
+    "strong"
+   ]
+  ],
+  "confirm_status": 200,
+  "ranked": [
+   "gpt-6-astra",
+   "deepseek-v4-1-flash-1017",
+   "gemini-4-argon",
+   "kimi-k3",
+   "mistral-large-4",
+   "muse-spark-open",
+   "claude-fable-5-1",
+   "claude-haiku-5-5",
+   "claude-sonnet-5-5",
+   "qwen3-8-max",
+   "solar-pro4",
+   "gemma-4-26b-a4b",
+   "gpt-oss-120b",
+   "sarvam-105b"
+  ],
+  "excluded": 0,
+  "record_stored": true,
+  "empty_ranking_message": null
+ },
+ "W2 out-of-range threshold (latency_p50 <= -1 s, compliance so default must-pass)": {
+  "runtime_calls": 1,
+  "review_status": 200,
+  "review_badge": [
+   "1 proposed"
+  ],
+  "c112_status": "proposed",
+  "presented": [
+   [
+    "latency_p50",
+    "<=",
+    -1,
+    "seconds",
+    "strong"
+   ]
+  ],
+  "confirm_status": 200,
+  "ranked": [],
+  "excluded": 14,
+  "record_stored": true,
+  "empty_ranking_message": "No candidate met every hard constraint. See Excluded models for the reasons;\n        relaxing a must-pass criterion, or "
+ },
+ "W3 wrong unit (context_window >= 128 'thousand tokens', must-pass)": {
+  "runtime_calls": 1,
+  "review_status": 200,
+  "review_badge": [
+   "1 proposed"
+  ],
+  "c112_status": "proposed",
+  "presented": [
+   [
+    "context_window",
+    ">=",
+    128,
+    "thousand tokens",
+    "strong"
+   ]
+  ],
+  "confirm_status": 200,
+  "ranked": [
+   "claude-fable-5-1",
+   "claude-haiku-5-5",
+   "claude-sonnet-5-5",
+   "deepseek-v4-1-flash-1017",
+   "gemini-4-argon",
+   "gemma-4-26b-a4b",
+   "gpt-6-astra",
+   "gpt-oss-120b",
+   "kimi-k3",
+   "mistral-large-4",
+   "muse-spark-open",
+   "qwen3-8-max",
+   "sarvam-105b",
+   "solar-pro4"
+  ],
+  "excluded": 0,
+  "record_stored": true,
+  "empty_ranking_message": null
+ },
+ "W4 hallucinated metric (mmlu_pro)": {
+  "runtime_calls": 2,
+  "review_status": 200,
+  "review_badge": [
+   "Needs manual entry"
+  ],
+  "c112_status": "interpretation_failed",
+  "presented": []
+ },
+ "W5 hallucinated model name in reply.model (another model answered)": {
+  "runtime_calls": 2,
+  "review_status": 200,
+  "review_badge": [
+   "Needs manual entry"
+  ],
+  "c112_status": "interpretation_failed",
+  "presented": []
+ },
+ "W6 requirement_id of another requirement": {
+  "runtime_calls": 2,
+  "review_status": 200,
+  "review_badge": [
+   "Needs manual entry"
+  ],
+  "c112_status": "interpretation_failed",
+  "presented": []
+ },
+ "W7 a weight smuggled into the reply (weight: 50)": {
+  "runtime_calls": 2,
+  "review_status": 200,
+  "review_badge": [
+   "Needs manual entry"
+  ],
+  "c112_status": "interpretation_failed",
+  "presented": []
+ },
+ "W8 no_suitable_proxy for a measurable requirement": {
+  "runtime_calls": 1,
+  "review_status": 200,
+  "review_badge": [
+   "No suitable metric"
+  ],
+  "c112_status": "proposed",
+  "presented": []
+ },
+ "W9 type-valid threshold the data cannot compare (deprecation_date >= 2027, must-pass)": {
+  "runtime_calls": 1,
+  "review_status": 200,
+  "review_badge": [
+   "1 proposed"
+  ],
+  "c112_status": "proposed",
+  "presented": [
+   [
+    "deprecation_date",
+    ">=",
+    2027,
+    "date",
+    "moderate"
+   ]
+  ],
+  "confirm_status": 500,
+  "ranked": [],
+  "excluded": null,
+  "record_stored": false,
+  "empty_ranking_message": null,
+  "confirm_body": " 500 Internal Server Error Internal Server Error The server encountered an internal error and was un"
+ },
+ "W10 string where data holds a list (data_residency == 'US', must-pass)": {
+  "runtime_calls": 1,
+  "review_status": 200,
+  "review_badge": [
+   "1 proposed"
+  ],
+  "c112_status": "proposed",
+  "presented": [
+   [
+    "data_residency",
+    "==",
+    "US",
+    "country codes (ISO 3166-1 alpha-2)",
+    "strong"
+   ]
+  ],
+  "confirm_status": 200,
+  "ranked": [],
+  "excluded": 14,
+  "record_stored": true,
+  "empty_ranking_message": "No candidate met every hard constraint. See Excluded models for the reasons;\n        relaxing a must-pass criterion, or "
+ },
+ "W11 wrong direction (input_price >= 5: prefers expensive models, scored)": {
+  "runtime_calls": 1,
+  "review_status": 200,
+  "review_badge": [
+   "1 proposed"
+  ],
+  "c112_status": "proposed",
+  "presented": [
+   [
+    "input_price",
+    ">=",
+    null,
+    "USD per 1M input tokens",
+    "strong"
+   ]
+  ],
+  "confirm_status": 200,
+  "ranked": [
+   "claude-fable-5-1",
+   "gpt-6-astra",
+   "gemini-4-argon",
+   "kimi-k3",
+   "claude-sonnet-5-5",
+   "qwen3-8-max",
+   "muse-spark-open",
+   "mistral-large-4",
+   "deepseek-v4-1-flash-1017",
+   "solar-pro4",
+   "gpt-oss-120b",
+   "claude-haiku-5-5",
+   "gemma-4-26b-a4b",
+   "sarvam-105b"
+  ],
+  "excluded": 0,
+  "record_stored": true,
+  "empty_ranking_message": null
+ }
+}

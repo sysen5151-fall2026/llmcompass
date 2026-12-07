@@ -166,7 +166,7 @@ def test_SN_TL_06_5_1_5_1_unknown_record_is_not_found():
         retrieve("does-not-exist")
 
 
-@NO_RETRIEVAL_ARROW
+# Strict xfail removed 2026-12-02 (deviation log T-10): SR 1.4.1.9 (UC.8, ADR-0011) now traces 5.1.5.2.
 def test_SN_TL_06_5_1_5_2_rerun_uses_current_data(sample_record, candidates, today):
     store = impl("provide_llm_selection_decision_support", "store_decision_record")
     rerun = impl("provide_llm_selection_decision_support", "rerun_decision")
@@ -176,7 +176,7 @@ def test_SN_TL_06_5_1_5_2_rerun_uses_current_data(sample_record, candidates, tod
     assert result["ranked"][0]["model_id"] == "model-e"
 
 
-@NO_RETRIEVAL_ARROW
+# Strict xfail removed 2026-12-02 (deviation log T-10): red until a timed `rerun` walkthrough is logged.
 def test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes():
     minutes = walkthrough_minutes("rerun")
     assert max(minutes) <= 10, minutes

@@ -181,6 +181,12 @@ def check_payloads() -> None:
         raises("retrieveDecisionRecord", "REC-does-not-exist")
         raises("generateAndStoreDecisionRecord", rationale, "model-not-ranked", basis)
         raises("generateAndStoreDecisionRecord", rationale, selection, {**basis, "weights": {}})
+        # SR 1.4.1.9 (UC.8, A40-A42): flow 9.1, the stored record back into F.1.6, then a linked record
+        re_presented, re_rationale = call("reportSelectionRationale", ranking, exclusions, finding,
+                                          {"catalog_check": "could_not_run", "requested_not_compared": []},
+                                          copy.deepcopy(retrieved))
+        rerun_record = call("generateAndStoreDecisionRecord", re_rationale, None, basis)
+        still_stored = call("retrieveDecisionRecord", record["record_id"])
 
     order = [e["model_id"] for e in ranking]
     pos = {m: i for i, m in enumerate(order)}
@@ -215,6 +221,18 @@ def check_payloads() -> None:
     expect(all(record[k] == basis[k] for k in ("requirements", "criteria_mapping", "weights")),
            "record's requirements, mapping and weights come from 5.4 (ADR-0002)")
     expect(record["selected_model"] == selection and retrieved == record, "record keeps the selection, retrieves unchanged")
+    expect("rerun" not in presented and "rerun" not in rationale and "rerun_of" not in record,
+           "no stored record in, no rerun section (A40, A42)")
+    rerun = re_presented["rerun"]
+    expect(rerun == re_rationale["rerun"] and rerun["rerun_of"] == record["record_id"]
+           and rerun["previous_ranking"] == record["ranking"], "9.1 rerun section links the stored record (A40)")
+    expect([c["model_id"] for c in rerun["changes"]] == order + [e["model_id"] for e in exclusions]
+           and all(c["change"] == "unchanged" for c in rerun["changes"][:len(order)])
+           and all(c["change"] == "still_excluded" for c in rerun["changes"][len(order):]),
+           "same data: every model once, ranked unchanged, excluded still_excluded (A41)")
+    expect(rerun_record["rerun_of"] == record["record_id"] and rerun_record["changes"] == rerun["changes"]
+           and rerun_record["record_id"] != record["record_id"] and still_stored == record,
+           "new record linked by rerun_of, stored record unchanged (A42)")
 
     raises("splitConfirmedMapping", [{**mapping[0], "metric": "not_a_metric"}])
     raises("compileDecisionBasis", ["text"], [{**mapping[0], "metric": "not_a_metric"}])

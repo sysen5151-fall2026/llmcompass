@@ -1,0 +1,79 @@
+[2026-12-06 20:28:31,561] ERROR in app: Exception on /confirm [POST]
+Traceback (most recent call last):
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/backend/app.py", line 221, in confirm
+    result = run_confirmed_mapping(confirmed, requirement_set)
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/backend/app.py", line 82, in run_confirmed_mapping
+    evidence = receive_model_data(model_data)                                        # F.1.2
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/backend/provide_llm_selection_decision_support/retrieve_model_data.py", line 73, in receive_model_data
+    raise LookupError("no model data available")
+LookupError: no model data available
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5050
+Press CTRL+C to quit
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:33] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 20:28:34] "POST /confirm HTTP/1.1" 200 -

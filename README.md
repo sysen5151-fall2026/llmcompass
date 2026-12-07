@@ -253,7 +253,7 @@ See the team's Toolset Justification doc for full rationale.
 │   ├── provide_technical_decision_oversight/  # F.6 (stub, signatures only)
 │   ├── provide_requirement_interpretation/  # F.8, C.8 adapter: LM Studio on localhost (Lab Manual 8.5); the UI path still uses the stored interpretation
 │   ├── provide_benchmark_evidence/  # F.7, C.7 data access: stored catalog (file mode) or the on-demand pull's SQLite snapshot (api mode)
-│   └── requirements.txt       # Python deps for the planned backend
+│   └── requirements.txt       # pinned runtime deps (Flask); requirements-dev.txt adds the test set
 ├── sample_data/               # 4 UC.1 scenarios (user_inputs, expected_outputs, scenario_criteria) and model data
 ├── hello.txt                  # initial pipeline smoke test
 ├── CLAUDE.md                  # project rules for the coding assistant
@@ -292,27 +292,91 @@ docs/traceability.md. C.7 and C.8 are the only external assets the system calls.
 
 ## Getting started
 
+Tested on a clean clone, 2026-12-06 (docs/ch13/clean-machine-setup.md). Commands are macOS/Linux;
+Windows equivalents are in brackets.
+
+### 1. Python 3.12 or later
+
+The pinned packages need Python 3.12+. macOS's built-in `python3` is 3.9 and **will not work**.
+Check with `python3 --version`. If it is older than 3.12:
+- macOS: `brew install python@3.12`, then use `python3.12` in step 3.
+- Windows: install 3.12 from python.org, then use `py -3.12` in step 3.
+
+### 2. Clone
+
 ```
-python3 -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
-cd backend && ../.venv/bin/python app.py
+git clone --depth 1 https://github.com/sysen5151-fall2026/llmcompass.git
+cd llmcompass
 ```
 
-Start LM Studio (Bionic) with `qwen2.5-7b-instruct-1m` (GGUF Q4_K_M, pinned by ADR-0009) on `127.0.0.1:1234` first, and set
-`BENCHMARK_SOURCE=api` in `.env` to rank the live snapshot (see docs/deployment.md). Open
-http://127.0.0.1:5000 and type any requirements, one per line:
-- **Submit** sends each requirement to the local model (C.1.1 Criteria Mapper) and shows the
-  mapping review page: each proposed criterion with its proxy-strength rating. If the model fails
-  twice, the requirement shows `interpretation_failed` and you enter its criteria by hand.
+`--depth 1` skips old history (an earlier commit held a whole virtual environment), so the clone
+takes seconds. Teammates who need full history can drop it.
+
+### 3. Install
+
+```
+python3.12 -m venv .venv                # [py -3.12 -m venv .venv]
+.venv/bin/pip install -r backend/requirements.txt   # [.venv\Scripts\pip install ...]
+cp .env.example .env                    # [copy .env.example .env]
+```
+
+`.env` holds local settings (port, model, data source, optional API keys). The defaults work as is.
+
+### 4. Model data
+
+The app ranks the last stored benchmark snapshot. Without an Artificial Analysis API key, store the
+frozen 14-model pull the tests use:
+
+```
+cd backend && ../.venv/bin/python -m provide_benchmark_evidence seed && cd ..
+```
+
+With a key in `.env` (`ARTIFICIAL_ANALYSIS_API_KEY`), pull fresh data instead with `refresh` in
+place of `seed`. To use the 3-model hand-entered catalog, set `BENCHMARK_SOURCE=file` in `.env`.
+
+### 5. LM Studio (the product's language model)
+
+1. Install LM Studio from https://lmstudio.ai and open it.
+2. **Download the model:** Discover tab (magnifier icon), search `Qwen2.5-7B-Instruct-1M`, choose
+   the **lmstudio-community** GGUF build at **Q4_K_M** (about 4.7 GB). This exact build is pinned
+   by ADR-0009; a reply from any other model is rejected.
+3. **Start the server:** Developer tab (`>_` icon), load `qwen2.5-7b-instruct-1m` at the top, and
+   switch **Status** to Running. It must listen on port **1234**.
+4. **Check it:** `curl http://127.0.0.1:1234/v1/models` lists `qwen2.5-7b-instruct-1m`.
+
+Command-line alternative: `lms get lmstudio-community/Qwen2.5-7B-Instruct-1M-GGUF@Q4_K_M`,
+`lms load qwen2.5-7b-instruct-1m`, `lms server start`.
+If LM Studio is not running, the app still works: each requirement shows `interpretation_failed`
+and you enter its criteria by hand on the review page.
+
+### 6. Run
+
+```
+cd backend && ../.venv/bin/python app.py    # [..\.venv\Scripts\python app.py]
+```
+
+Open **http://127.0.0.1:5050** (port 5000 is taken by macOS AirPlay; change `PORT` in `.env` if
+needed). Type requirements, one per line:
+- **Propose criteria** sends each requirement to the local model (C.1.1 Criteria Mapper) and shows
+  the mapping review page: each proposed criterion with its proxy-strength rating. If the model
+  fails twice, the requirement shows `interpretation_failed` and you enter its criteria by hand.
 - **Confirm mapping** (UC.1.9) after keeping, editing, removing or adding criteria and setting hard
   or weighted and the weights. The result page shows the ranking, contributions, exclusions,
   sensitivity, sourced and dated evidence, and the stored decision record's ID.
-The demo walk-through is docs/validation/demo-milestone-2.md. To run the
-acceptance tests (most fail until features are built):
+- **Re-evaluate** (UC.8) a past decision: enter its Record ID on the first page, or use the button
+  on the result page.
+
+The grader's walk-through is docs/ch13/demo-uc1.md.
+
+### 7. Tests
 
 ```
-pip install pytest
-pytest
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
 ```
+
+Expected without LM Studio: 4 reference-set tests fail (they need the live model), plus the known
+gaps listed in docs/traceability.md.
 
 ## Roadmap
 

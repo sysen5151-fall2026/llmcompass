@@ -1,0 +1,30 @@
+__________ test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes ___________
+
+    def test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes():
+>       minutes = walkthrough_minutes("rerun")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_technical_lead.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+scenario = 'rerun'
+
+    def walkthrough_minutes(scenario):
+        if not WALKTHROUGHS.exists():
+            pytest.fail(f"no timed walkthroughs logged yet: {WALKTHROUGHS}")
+        with WALKTHROUGHS.open() as f:
+            minutes = [float(r["minutes"]) for r in csv.DictReader(f) if r["scenario"] == scenario]
+        if not minutes:
+>           pytest.fail(f"no '{scenario}' walkthrough logged in {WALKTHROUGHS.name}")
+E           Failed: no 'rerun' walkthrough logged in walkthroughs.csv
+
+tests/test_technical_lead.py:28: Failed
+=========================== short test summary info ============================
+FAILED tests/test_product_owner.py::test_SN_PO_04_5_2_3_1_risk_fields_reported
+FAILED tests/test_system_requirements.py::test_SR_2_1_2_rerun_walkthroughs_within_10_minutes
+FAILED tests/test_technical_lead.py::test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[0-Summarize technical documents of around twenty pages accurately.]
+FAILED tests/test_technical_lead.py::test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[1-Stay under two hundred dollars a month at five thousand requests per day.]
+FAILED tests/test_technical_lead.py::test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[2-Respond within a few seconds.]
+FAILED tests/test_technical_lead.py::test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[3-Process data that may not leave the United States.]
+FAILED tests/test_technical_lead.py::test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes
+7 failed, 347 passed, 1 xfailed in 31.79s

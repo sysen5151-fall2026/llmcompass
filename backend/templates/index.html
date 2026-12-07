@@ -31,4 +31,18 @@
       </span>
     </div>
   </form>
+
+  {# UC.8.1 Re-evaluate a past selection (SR 1.4.1.9, SR 2.1.2) #}
+  <section class="section" style="max-width:800px">
+    <div class="section-head"><div><h2>Re-evaluate a stored decision</h2>
+      <p class="sub">Rank an earlier decision again on today's model data, without re-entering the requirements.</p></div></div>
+    <form method="post" action="/rerun" class="layer form">
+      <label for="record_id">Record ID</label>
+      <input type="text" id="record_id" name="record_id" value="{{ record_id or '' }}" placeholder="REC-…" autocomplete="off" required>
+      <div class="actions">
+        <button type="submit" class="btn btn-secondary">Re-evaluate
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+    </form>
+  </section>
 {% endblock %}
