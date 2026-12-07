@@ -97,6 +97,25 @@ def value_type_problem(metric, operator, threshold) -> Optional[str]:
             f"({kind}); use {expected}")
 
 
+def range_problem(metric, threshold) -> Optional[str]:
+    """CR 1.4.2 second sentence (Ch. 13 INT-11, ADR-0012, contract A46): a threshold inside its metric's range.
+
+    Numbers within the metric's [min, max]; residency codes of two capital letters. A null threshold, a
+    threshold of another type (INT-05 handles it) or a metric with no range is not checked here.
+    """
+    from provide_benchmark_evidence import METRIC_RANGES, RESIDENCY_CODE
+    if metric == "data_residency" and isinstance(threshold, list):
+        bad = [v for v in threshold if not (isinstance(v, str) and RESIDENCY_CODE.fullmatch(v))]
+        return f"{bad!r} are not ISO 3166-1 alpha-2 country codes" if bad else None
+    if not _is_number(threshold) or metric not in METRIC_RANGES:
+        return None
+    lo, hi = METRIC_RANGES[metric]
+    if (lo is not None and threshold < lo) or (hi is not None and threshold > hi):
+        return (f"threshold {threshold} is outside the valid range of {metric} "
+                f"({'-inf' if lo is None else lo} to {'inf' if hi is None else hi})")
+    return None
+
+
 def _check_requirement_set(requirement_set) -> list:
     if not isinstance(requirement_set, list) or not requirement_set:
         raise ValueError("requirement set must be a non-empty list (flow 1.0.1)")
@@ -126,7 +145,8 @@ def _criterion_problem(criterion, known: frozenset) -> Optional[str]:
         return f"category {criterion['category']!r} is not capability, cost, compliance or other"
     if not isinstance(criterion["unit"], str) or not isinstance(criterion["rationale"], str):
         return "unit and rationale must be strings"
-    return unit_problem(criterion["metric"], criterion["unit"], criterion["threshold"])  # INT-03
+    return (unit_problem(criterion["metric"], criterion["unit"], criterion["threshold"])  # INT-03
+            or range_problem(criterion["metric"], criterion["threshold"]))  # CR 1.4.2 (INT-11)
 
 
 def _response_problem(response, requirement_id: str, known: frozenset) -> Optional[str]:

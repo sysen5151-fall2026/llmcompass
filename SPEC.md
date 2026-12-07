@@ -268,6 +268,11 @@ Missing values:
 - Missing data for a hard constraint: candidate is excluded with reason
   `missing_data:<field>`. (Need team sign-off on this.)
 - A figure with no source_id or collection_date is rejected at entry.
+- Valid threshold ranges (CR 1.4.2 second sentence, Ch. 13 INT-11): `input_price`,
+  `output_price`, `latency_p50` and `data_retention` are 0 or more; `context_window` is 1 or more;
+  `data_residency` codes are two capital letters (ISO 3166-1 alpha-2, or `EU`); a benchmark's
+  range is its `range` in `benchmark_map.json` (index 0-100, AA-Omniscience -100 to 100, % 0-100,
+  seconds and tokens per second 0 or more).
 - A figure whose unit is not its field's unit code is rejected at entry (refresh or seed) and
   becomes a gap with that reason. Only codes are stored. Any explanation goes in `note`
   (Ch. 13 INT-04, ADR-0012).
@@ -317,6 +322,7 @@ Valid only if:
 - either `criteria` has 1+ entries, or `no_suitable_proxy` is true and `criteria`
   is empty, never both
 - every `metric` exists in section 2
+- a non-null `threshold` is inside its metric's valid range (section 2; CR 1.4.2, Ch. 13 INT-11)
 - a criterion with a non-null `threshold` has its metric's unit code as `unit` (section 2:
   the Unit column, or the benchmark's unit). A null threshold's unit is not checked
   (Ch. 13 INT-03, ADR-0012)
@@ -732,7 +738,7 @@ Verification: T = test, I = inspection, A = analysis, D = demonstration.
 | CR 1.3.7 | Criteria Mapper / Language model runtime | The Criteria Mapper shall interface with the Language model runtime to provide Interpretation request and to accept Proposed criteria. | SR 1.3.2 Interpretation request and proposed criteria | The component is the system's single point of contact with the runtime. | Exchanges that follow the model contract. Target: 100% | T: contract validation |
 | CR 1.3.8 | Criteria Mapper / Benchmark Data Sources | The Criteria Mapper shall interface with the Benchmark Data Sources to accept the Known metrics list. | SR 1.3.3 Data request and model data with provenance | Validation needs the list of metrics the data sources can supply. | Known metrics list loaded. Target: 100% of runs | T: load test |
 | CR 1.4.1 | Request Interpretation | The Criteria Mapper shall Request Interpretation. | SR 1.4.1.1 Propose Criteria Mapping | Turns free-text requirements into measurable criteria without manual effort. | Stated requirements with an interpretation request. Target: 100% | T: request log per scenario |
-| CR 1.4.2 | Validate Proposed Criteria | The Criteria Mapper shall Validate Proposed Criteria. | SR 1.4.1.1 Propose Criteria Mapping | A model's proposal can be malformed or name a metric with no data, so it is checked before review. | Invalid or unknown criteria caught. Target: 100% | T: inject invalid and unknown criteria |
+| CR 1.4.2 | Validate Proposed Criteria | The Criteria Mapper shall Validate Proposed Criteria. A proposed threshold outside its metric's valid range shall be invalid. *(second sentence: team decision 2026-12-07, Ch. 13 defect INT-11, ADR-0012; to be entered in Innoslate)* | SR 1.4.1.1 Propose Criteria Mapping | A model's proposal can be malformed, name a metric with no data, or set a threshold no model can have, so it is checked before review. | Invalid or unknown criteria, and out-of-range thresholds, caught. Target: 100% | T: inject invalid and unknown criteria and out-of-range thresholds |
 | CR 1.4.3 | Present Criteria Mapping | The Criteria Mapper shall Present Criteria Mapping. | SR 1.4.1.1 Propose Criteria Mapping | The Technical Lead stays in control of how requirements become criteria. | Proposed criteria shown with their rating. Target: 100% | D: walkthrough of each scenario |
 | CR 1.4.4 | Distribute Confirmed Mapping | The Criteria Mapper shall Distribute Confirmed Mapping. | SR 1.4.1.1 Propose Criteria Mapping | Every downstream subsystem must work from the confirmed mapping. | Downstream subsystems that receive it. Target: 5 of 5 | T: integration test |
 | CR 2.1.1 | Mapping review effort | The Criteria Mapper shall allow an operator to review and confirm the criteria mapping for one comparison within 10 minutes of operator effort. | SR 2.1.1 Comparison effort | Apportionment of the 30-minute effort budget (Table 9). | Operator minutes to review and confirm. Target: ≤ 10 | D: timed walkthrough of each scenario |

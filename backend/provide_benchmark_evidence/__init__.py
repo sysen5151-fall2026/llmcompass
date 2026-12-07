@@ -41,6 +41,12 @@ METRIC_UNITS = {**FIGURE_UNITS, **{bid: b["unit"] for bid, b in BENCHMARK_MAP.it
 # SPEC section 2 value types (Ch. 13 INT-05, ADR-0012, contract A45): every metric holds a number,
 # except data_residency (a list of country codes) and deprecation_date (a YYYY-MM-DD date).
 METRIC_KINDS = {metric: "number" for metric in METRIC_UNITS} | {"data_residency": "list", "deprecation_date": "date"}
+# Valid threshold range [min, max] per number metric, None = unbounded (CR 1.4.2 second sentence,
+# Ch. 13 INT-11, ADR-0012, contract A46): SPEC 2 fields here, benchmarks in benchmark_map.json "range".
+METRIC_RANGES = {"input_price": (0, None), "output_price": (0, None), "context_window": (1, None),
+                 "latency_p50": (0, None), "data_retention": (0, None)} | {
+    bid: tuple(b["range"]) for bid, b in BENCHMARK_MAP.items() if "range" in b}
+RESIDENCY_CODE = re.compile(r"[A-Z]{2}")  # ISO 3166-1 alpha-2 form; EU is the reserved code (SPEC 2)
 
 
 def unit_problem(metric: str, fig: dict) -> Optional[str]:

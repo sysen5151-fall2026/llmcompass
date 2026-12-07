@@ -7,6 +7,7 @@ INT-10: a weight outside 0-100 is rejected (contract A20), so two huge weights c
 INT-03: a criterion with a threshold must use its metric's unit (W3: 128 "thousand tokens" let all 14 pass).
 INT-04: figures carry unit codes; prose is in `note`; a manual entry with a prose unit becomes a gap.
 INT-05: operators and thresholds suit the metric's value type (number, list, date); dates are compared and scored.
+INT-11 / CR 1.4.2 second sentence: an out-of-range threshold is invalid (W2: latency_p50 <= -1 s excluded all 14).
 Seed: the frozen pull in tests/fixtures/ can be stored as the api-mode snapshot without a key (README setup).
 """
 
@@ -200,3 +201,39 @@ def test_INT_05_operator_and_threshold_suit_the_metric_value_type():
     assert {e["model_id"] for e in excluded} == {"b", "c"}
     ranking = f14.score_and_rank_candidates(cands, weighted_criteria=weighted)  # dates scored, no TypeError
     assert [e["model_id"] for e in ranking][:2] == ["d", "c"]
+
+
+@pytest.mark.parametrize("metric,op,threshold,unit", [
+    ("latency_p50", "<=", -1, "seconds"),                       # wbw.py W2
+    ("input_price", "<=", -0.5, "USD per 1M input tokens"),
+    ("context_window", ">=", 0, "tokens"),
+    ("intelligence_index", ">=", 140, "index"),
+    ("aa_lcr_v1_1_percent", ">=", -5, "%"),
+    ("data_residency", "in", ["us", "USA"], "ISO 3166-1 alpha-2"),
+])
+def test_INT_11_CR_1_4_2_out_of_range_threshold_invalid(metric, op, threshold, unit):
+    # CR 1.4.2 second sentence (team 2026-12-07, ADR-0012, contract A46). T: inject out-of-range thresholds.
+    import importlib
+
+    pkg = "provide_llm_selection_decision_support.propose_criteria_mapping."
+    c112 = importlib.import_module(pkg + "validate_proposed_criteria")
+    c114 = importlib.import_module(pkg + "distribute_confirmed_mapping")
+    rs = [{"requirement_id": "REQ-1", "text": "Some requirement."}]
+    proposed = {"criterion_id": "c1", "metric": metric, "operator": op, "threshold": threshold, "unit": unit,
+                "proxy_strength": "strong", "category": "other", "rationale": "Stands in."}
+    result = c112.validate_proposed_criteria({"requirement_id": "REQ-1", "no_suitable_proxy": False,
+                                              "criteria": [proposed]}, rs)
+    c112._failures.clear()
+    assert result["status"] == "retry"
+    with pytest.raises(ValueError, match="range|country codes"):
+        c114.distribute_confirmed_mapping([{**proposed, "requirement_id": "REQ-1", "designation": "hard"}], rs)
+
+
+def test_INT_11_in_range_thresholds_and_the_eu_code_stay_valid():
+    import importlib
+
+    c112 = importlib.import_module(
+        "provide_llm_selection_decision_support.propose_criteria_mapping.validate_proposed_criteria")
+    for metric, threshold in (("latency_p50", 0), ("context_window", 1), ("aa_omniscience_index", -100),
+                              ("intelligence_index", 100), ("data_residency", ["US", "EU", "DE"])):
+        assert c112.range_problem(metric, threshold) is None, metric
