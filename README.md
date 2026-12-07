@@ -220,8 +220,8 @@ acceptance tests are wired into CI; the rest fail until their features are built
 | AI coding assistant | Claude Code | Alternatives considered: Cursor, Codex |
 | Editor / IDE | VS Code, Cursor | Team uses both — member's choice |
 | Version control & CI | Git + GitHub, GitHub Actions | |
-| Backend / data storage | PostgreSQL (Supabase) | Alternative considered: SQLite |
-| Hosting / deployment | Netlify | Alternative considered: DigitalOcean |
+| Backend / data storage | SQLite (ADR-0005, 2026-11-03) | ADR-0001 picked PostgreSQL (Supabase); replaced because the product runs on one team laptop |
+| Hosting / deployment | One team laptop, nothing deployed (docs/deployment.md) | ADR-0001 picked Netlify (DigitalOcean considered); not used, because a hosted app can't reach the local runtime (Form report §2.3) |
 | LLM API | LM Studio | Local/free; may need a hosted API (Anthropic/OpenAI/Hugging Face) once the app is deployed live |
 
 See the team's Toolset Justification doc for full rationale.
