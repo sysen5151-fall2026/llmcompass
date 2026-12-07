@@ -10,6 +10,15 @@ machine that has never seen the project." "Pin dependency versions." "Document h
 the data, and provide a small sample if the real source is unavailable to a grader." "Document how to
 start the model your product uses: if local, which model and quantization."
 
+> **Status 2026-12-07: the problems found below are fixed on `allyanna`** (commit `8f0cbd2`):
+> `python -m provide_benchmark_evidence seed` stores the frozen 14-model pull without a key, so
+> api mode works on a clean machine; Confirm without data returns 503 with a message, not 500
+> (INT-02); the port is 5050 (INT-01); `backend/requirements.txt` is the 7 pinned runtime packages
+> and `requirements-dev.txt` the test set; the README states Python 3.12+ and copies `.env.example`.
+> What is still open: **a teammate repeats README "Getting started" on a machine that has never had
+> the project** (Windows if possible) and records the result here. The paragraph below describes
+> the build before those fixes.
+
 ## 1. Result in one paragraph
 
 Neither `main` nor `allyanna` gets a grader to a ranked result by following README "Getting started"

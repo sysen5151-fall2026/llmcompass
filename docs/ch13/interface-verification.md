@@ -233,3 +233,48 @@ Well-formed but wrong, seen live (not injected):
   (`time_to_first_answer_token_seconds <= 5` added).
 - Nothing in code catches these. As specified (SPEC §3, risk R1), human review on the mapping page
   is the control; with defaults left as shown, Confirm ranked with them.
+
+## Trace to the interface contract and the I² views (added 2026-12-07)
+
+The rubric asks that results be "traced to the interface contract and I-squared views". The
+physical views are in the Form report (`form_architecture_definition.pdf`): Table 5 and Figure 9
+(the three top-level conduits of C.1), Table 6 and Figure 10 (the twelve conduits between the
+first-level subsystems C.1.1-C.1.7), Figure 11 (inside C.1.1) and **Figure 12, the I² diagram**
+(the same twelve conduits as cells above the diagonal). Each interface exercised above is listed
+here against its conduit, its I² cell and its contract.
+
+### Top-level conduits (Table 5, Figure 9)
+
+| Conduit (Table 5) | Transfers (Table 5) | Contract | Verified in | Result |
+|---|---|---|---|---|
+| Requirements and recommendations (C.1 ↔ C.6 Technical Lead) | Stated requirements, presented mapping, confirmed criteria mapping, presented ranking and sensitivity, model selection, decision record | REST routes: `docs/route-table.md` (no written route contract, finding in step 4); payload shapes from `contracts/api-v1.yaml` | Steps 4 and 5; UC.8 routes in `tests/test_rerun.py` | PASS. Model selection crosses only in UC.8.10 (POST /rerun/confirm); UC.1.17 is not built (`stubs-and-unbuilt.md` ST-1); route error statuses unspecified (INT-07) |
+| Interpretation request and proposed criteria (C.1 ↔ C.8 language model runtime) | Interpretation request, proposed criteria | SPEC §3 model contract and Adapter table; F.8 `propose_criteria` | Step 2; "Live checks" | PASS live (2026-12-06); INT-08, INT-09 |
+| Data request and model data with provenance (C.1 ↔ C.7 Benchmark Data Sources) | Data request, model data with provenance, known metrics list | SPEC §2 data contract; `contracts/api-v1.yaml` schemas `Candidate`, `Figure` | Step 1 | PASS with the units caveat (INT-04) |
+
+### First-level conduits (Table 6, Figure 10, I² Figure 12)
+
+Row and column are the I² rows and columns (C.1.1 Criteria Mapper ... C.1.7 Decision Recorder).
+Flow numbers and operations are from `contracts/api-v1.yaml` v1.5.0.
+
+| I² cell (row → column) | Transfers | Contract flow / operations | Verified in | Result |
+|---|---|---|---|---|
+| C.1.1 → C.1.2 Evidence Retriever | Required metrics | 5.1; `splitConfirmedMapping` → `requestModelData` | Step 3 | PASS (each metric once, A25) |
+| C.1.1 → C.1.3 Constraint Filter | Hard constraints | 5.2; `applyHardConstraints(hard_constraints=)` | Step 3 | PARTIAL: INT-05 / INT-06 (type of threshold not checked; INT-06 fixed in code) |
+| C.1.1 → C.1.4 Ranking Engine | Weighted criteria | 5.3; `scoreAndRankCandidates(weighted_criteria=)` | Step 3 | PARTIAL: INT-10 (no maximum weight) |
+| C.1.1 → C.1.5 Sensitivity Analyzer | Weighted criteria | 5.3; `analyzeRankingSensitivity(weighted_criteria=)` | Step 3 | PASS (own copy, CR 1.2.6) |
+| C.1.1 → C.1.7 Decision Recorder | Decision basis | 5.4; `compileDecisionBasis` → `generateAndStoreDecisionRecord` | Step 3 | PASS (ADR-0002) |
+| C.1.2 → C.1.3 | Candidate evidence | 7.1; `receiveModelData` → `applyHardConstraints` | Steps 1 and 3 | PASS (source, date and stale flag kept) |
+| C.1.3 → C.1.4 | Eligible candidates | 7.2 | Step 3 | PASS (eligible + excluded = all 14) |
+| C.1.3 → C.1.6 Rationale Reporter | Exclusions | 7.3; `reportSelectionRationale` | Step 3 | PASS |
+| C.1.4 → C.1.5 | Ranking | 7.4 | Step 3 | PASS |
+| C.1.4 → C.1.6 | Ranking | 7.4 | Step 3 | PASS (descending; score = sum of contributions) |
+| C.1.5 → C.1.6 | Sensitivity finding | 7.5 | Step 3 | PASS (A9 pair order) |
+| C.1.6 → C.1.7 | Selection rationale | 8.1; `generateAndStoreDecisionRecord` | Step 3 | PASS (record read back equals record stored) |
+
+### Interfaces in the build that are not on the I² diagram (divergences)
+
+| Build interface | Where | Why it is not on Figure 12 | Decision record |
+|---|---|---|---|
+| 7.6 Requested models report, C.1.2 → C.1.6 | `checkRequestedModels` → `reportSelectionRationale` | Added after the Form report (R4 fallback) | ADR-0010 |
+| 9.1 Stored decision record, **C.1.7 → C.1.6** | UC.8 re-evaluation, `reportSelectionRationale(previous_record)` | Added with UC.8 after the Form report. It is the only conduit **below the diagonal**: information now flows back from the Decision Recorder to the Rationale Reporter. This contradicts the I² observation that "all conduits lie above the diagonal ... without feedback". | ADR-0011 (to be updated by the team; it does not yet name Figure 12 as a stale entity) |
+| Known metrics list, C.7 → C.1.1 | `provide_known_models` / `KNOWN_METRICS` sent in the interpretation prompt | In Table 5 at the top level, but no first-level arrow takes it to C.1.1 | none yet (candidate ADR, `divergence-inventory.md`) |

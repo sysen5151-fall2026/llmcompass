@@ -1595,5 +1595,10 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
 - SR 2.1.6 and StR 5.2.3.1 closed (2026-12-07, team decisions on SPEC §5 Q7 and Q8):
   test_SR_2_1_6 added; `risk_report` built in the F.1.6 module with tests/test_risk_report.py.
   Neither the trade-off summaries nor the risk fields are on a page yet (Product Owner view).
+- Ch. 13 drafts added 2026-12-07: `docs/ch13/acquisition-supply.md` (report 2.2; team to verify
+  licences, AA terms: public repo holds AA data, issue A1), `docs/ch13/stubs-and-unbuilt.md`
+  (UC.1.17, UC.1.19, F.6), and the contract / I² trace in `interface-verification.md` (finding:
+  flow 9.1 is the only below-diagonal conduit). Footer credits Artificial Analysis (free-API terms).
+  Still for people: re-time 4 UC.8 reruns (demo-uc8.md steps 5-8); teammate clean-machine run.
 - Open: ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.
