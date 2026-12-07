@@ -1589,3 +1589,19 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
 - B (rerun) done: 4 `rerun` walkthroughs, SCENARIO_01-04, 1 s each (Allyanna, 2026-12-06).
 - Open: ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.
+
+## Ch. 13 open defects cleared before Ch. 14 (2026-12-07)
+
+Decisions and rules: ADR-0012. Defect list: docs/ch13/defects.md (status column updated per fix).
+One commit per defect. For each: SPEC/contract change first, then regenerate stubs, then code,
+then a regression test in tests/test_integration_defects.py.
+
+| Step | Defect | Change |
+|---|---|---|
+| 1 | INT-09 | SPEC 3 "no other keys"; adapter schema and contract `additionalProperties: false`; one validator |
+| 2 | INT-10 | contract weight maximum 100; C.1.1.4 rejects outside 0-100 |
+| 3 | INT-04, INT-03 | unit vocabulary and figure `note`; F.7 checks units at build; criterion unit = metric unit |
+| 4 | INT-05 | operators by value type in C.1.1.4; F.1.3/F.1.4 compare dates |
+| 5 | INT-11 | CR 1.4.2 second sentence; per-metric ranges in C.1.1.2 and C.1.1.4 |
+| 6 | INT-07 | route error table; configuration errors kept apart from mapping errors |
+| 7 | INT-08 | feedback retry in F.1.1 and the F.8 prompt |
