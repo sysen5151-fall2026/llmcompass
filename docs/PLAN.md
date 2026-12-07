@@ -1599,6 +1599,7 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
   licences, AA terms: public repo holds AA data, issue A1), `docs/ch13/stubs-and-unbuilt.md`
   (UC.1.17, UC.1.19, F.6), and the contract / I² trace in `interface-verification.md` (finding:
   flow 9.1 is the only below-diagonal conduit). Footer credits Artificial Analysis (free-API terms).
-  Still for people: re-time 4 UC.8 reruns (demo-uc8.md steps 5-8); teammate clean-machine run.
+  UC.8 reruns re-timed 2026-12-07 with the confirm step: SCENARIO_01-04, about 4 s each.
+  Still for people: teammate clean-machine run.
 - Open: ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.

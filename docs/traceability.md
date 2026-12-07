@@ -84,7 +84,7 @@ Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verificatio
 | SR 1.4.1.6 (Product Owner trade-off summaries, 2026-11-30) | F.1 `tradeoff_summaries` (F.1.6 module) | 5.2.2.1 | test_SN_PO_01_5_2_2_1_summaries_have_no_technical_terms, test_SN_PO_03_5_2_2_1_states_gains_and_losses | pass |
 | SR 1.4.1.7 | F.1.7 | 5.1.3.2, 5.1.3.3 | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | SR 1.4.1.8 | F.1.2 (check), F.1.6 (page), F.1.7 (record), F.7 (known-models list); R4.M1, ADR-0010 | 5.1.6.3 | test_SR_1_4_1_8_named_non_catalog_models_reported_in_presented_ranking_and_record; tests/test_risk_r4_fallback.py (T1-T8) | pass |
-| SR 1.4.1.9 (UC.8, 2026-12-02) | F.1 `request_rerun_evidence`, `rerun_decision`: F.1.7 (retrieve, flow 9.1), F.1.2-F.1.5, F.1.6 (changes), F.1.7 (`rerun_of`); POST /rerun; ADR-0011 | 5.1.5.1, 5.1.5.2 | tests/test_rerun.py (test_SR_1_4_1_9_*, 8 tests) | pass |
+| SR 1.4.1.9 (UC.8, 2026-12-02; UC.8.1-UC.8.11 2026-12-07) | F.1 `request_rerun_evidence`, `rerun_decision`, `record_rerun_decision`: F.1.7 (retrieve, flow 9.1), F.1.2-F.1.5, F.1.6 (changes), F.1.7 (`rerun_of`, selection); POST /rerun, POST /rerun/confirm; ADR-0011 | 5.1.5.1, 5.1.5.2 | tests/test_rerun.py (test_SR_1_4_1_9_*, 12 tests) | pass |
 
 Control input requirements and system-wide requirements (Lab Manual 8.5, 2026-11-03; SPEC §6).
 Each is satisfied by C.1; the "Element" column is the Form report Table 4 allocation.
@@ -95,7 +95,7 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | SR 1.1.7 | F.1 `sensitivity_policy` control | 5.1.4.1 | test_SR_1_1_7_sensitivity_policy_value_changes_variation_default_is_10_percent | pass |
 | SR 1.1.8 | F.1 `known_metrics` control | 5.1.1.2 | test_SR_1_1_8_criterion_off_known_metrics_list_rejected_on_list_accepted | pass |
 | SR 2.1.1 | whole system; C.1.1, C.1.2 | 5.3.1.1 | test_SR_2_1_1_full_comparison_walkthroughs_within_30_minutes | pass (walkthroughs logged 2026-12-02; checked 2026-12-06) |
-| SR 2.1.2 | C.1.7, C.1.3-C.1.5 | 5.1.5.2 | test_SR_2_1_2_rerun_walkthroughs_within_10_minutes | pass (4 rerun walkthroughs logged 2026-12-06, about 1 s each) |
+| SR 2.1.2 | C.1.7, C.1.3-C.1.5 | 5.1.5.2 | test_SR_2_1_2_rerun_walkthroughs_within_10_minutes | pass (4 rerun walkthroughs logged 2026-12-07 with the UC.8.10 confirm step, about 4 s each; the 2026-12-06 rows, about 1 s, predate that step) |
 | SR 2.1.3 | C.1.3-C.1.5 | 5.1.3.2 | test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking | pass |
 | SR 2.1.4 | C.1.7 (SQLite, ADR-0005) | 5.1.3.3 | test_SR_2_1_4_records_stored_in_sqlite_and_retrievable_after_session_ends | pass (six months not simulated) |
 | SR 2.1.5 | C.1.2, C.1.6, C.1.7 | 5.1.2.1 | test_SR_2_1_5_displayed_and_exported_figures_carry_source_and_date | pass |

@@ -13,8 +13,8 @@ Status: the flow was checked on 2026-12-06 through the Flask test client (manual
 no model call): UC.1 ranked 3 models, the re-evaluation ranked 14, 11 marked **New model**, 3
 **Moved down**, a new Record ID linked to the original. On 2026-12-07 the confirm step (UC.8.10)
 was added before the record is stored, to match the Innoslate model; steps 5-8 below are the new
-flow. The 4 `rerun` timings logged on 2026-12-06 were taken before that step existed and should be
-taken again.
+flow. The 4 `rerun` timings were taken again on 2026-12-07 with that step: about 4 s each (0.07 min,
+`walkthroughs.csv`). The 2026-12-06 rows (about 1 s) predate the confirm step.
 
 ## Before you start
 
