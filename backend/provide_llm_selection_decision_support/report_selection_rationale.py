@@ -173,3 +173,61 @@ def tradeoff_summaries(result: dict) -> dict:
             gains, gives_up = _compare(figures[mid], figures[oid])
             out[mid][oid] = {"gains": gains, "gives_up": gives_up}
     return out
+
+
+# SN-PO-04 / StR 5.2.3.1 -- vendor dependence, switching cost and deprecation risk per candidate.
+# Scales and rules: team decision 2026-12-07 (SPEC section 5 Q8). Every field is low / medium / high,
+# or "unknown" when the data holds no value, so it is never null. Each field carries a plain-language
+# basis for the Product Owner (SR 2.1.6: no field names or benchmark names in it).
+_RISK_FIELDS = ("vendor_dependence", "switching_cost", "deprecation_risk")
+HIGH_WITHIN_DAYS, MEDIUM_WITHIN_DAYS = 183, 365  # under 6 months, under 12 months
+
+
+def _vendor(candidate: dict):
+    v = candidate.get("vendor")
+    return v.get("value") if isinstance(v, dict) else v
+
+
+def _vendor_dependence(candidate: dict, catalog):
+    vendor = _vendor(candidate)
+    if catalog is None or not vendor:
+        return "unknown", "Not assessed: the other models compared were not available for this check."
+    count = sum(1 for c in catalog if _vendor(c) == vendor)
+    level = "high" if count <= 1 else "medium" if count <= 3 else "low"
+    others = count - 1
+    return level, (f"{vendor} offers {count} of the {len(catalog)} models compared, so "
+                   + (f"{others} other model{'s' if others != 1 else ''} from the same vendor could replace it."
+                      if others else "no other model from the same vendor could replace it."))
+
+
+def _deprecation_risk(candidate: dict, today):
+    from datetime import date
+    fig = candidate.get("deprecation_date")
+    value = fig.get("value") if isinstance(fig, dict) else fig
+    if not value:
+        return "unknown", "The vendor has not published a retirement date."
+    retires = value if isinstance(value, date) else date.fromisoformat(str(value)[:10])
+    days = (retires - today).days
+    if days < 0:
+        return "high", f"The vendor retired this model on {retires.isoformat()}."
+    level = "high" if days < HIGH_WITHIN_DAYS else "medium" if days < MEDIUM_WITHIN_DAYS else "low"
+    return level, f"Supported until at least {retires.isoformat()}, about {round(days / 30.44)} months from now."
+
+
+def risk_report(candidate: dict, *, catalog: Optional[list] = None, today=None) -> dict:
+    """SN-PO-04 / StR 5.2.3.1 -- the three risk fields for one candidate (F.1.6 reporting).
+
+    in: candidate (model data with provenance). control: catalog (every model compared, for vendor
+    dependence; None = not assessed), today (default: the current date).
+    out: {"vendor_dependence", "switching_cost", "deprecation_risk", "basis": {field: text}}.
+    """
+    from datetime import date
+    today = today or date.today()
+    vendor, vendor_basis = _vendor_dependence(candidate, catalog)
+    deprecation, deprecation_basis = _deprecation_risk(candidate, today)
+    # Assumption (team 2026-12-07): every catalog model is a hosted API; the data has no switching-cost source
+    switching_basis = ("Assumed medium: the model is used through the vendor's hosted service, so moving to "
+                       "another vendor means reworking prompts and the connection to it. No data source yet.")
+    return {"vendor_dependence": vendor, "switching_cost": "medium", "deprecation_risk": deprecation,
+            "basis": {"vendor_dependence": vendor_basis, "switching_cost": switching_basis,
+                      "deprecation_risk": deprecation_basis}}

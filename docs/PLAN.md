@@ -1592,5 +1592,8 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
   `record_rerun_decision`). The 2026-12-06 rerun timings predate this step: re-time SCENARIO_01-04
   with demo-uc8.md steps 5-8. ADR-0011 still describes the old order (record stored at once, no
   selection): team to update it.
+- SR 2.1.6 and StR 5.2.3.1 closed (2026-12-07, team decisions on SPEC §5 Q7 and Q8):
+  test_SR_2_1_6 added; `risk_report` built in the F.1.6 module with tests/test_risk_report.py.
+  Neither the trade-off summaries nor the risk fields are on a page yet (Product Owner view).
 - Open: ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.

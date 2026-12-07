@@ -49,6 +49,7 @@ from .retrieve_model_data import (  # noqa: F401 -- SPEC section 4 re-export (is
 )
 from .report_selection_rationale import report_selection_rationale
 from .report_selection_rationale import tradeoff_summaries  # noqa: F401 -- SPEC section 4 (5.2.2.1)
+from .report_selection_rationale import risk_report  # noqa: F401 -- SPEC section 4 (5.2.3.1)
 from .score_and_rank_candidates import score_and_rank_candidates
 
 SAMPLE_DATA = Path(__file__).resolve().parents[2] / "sample_data"

@@ -989,6 +989,33 @@ def test_SR_2_1_5_displayed_and_exported_figures_carry_source_and_date(scenario,
         date.fromisoformat(entry["collection_date"])
 
 
+# SR 2.1.6 Business legibility -- "The LLM Compass shall present business-facing output without
+# benchmark names or technical metric identifiers." MOP: restricted terms in business-facing output = 0.
+# Verification (T): the trade-off summaries checked against the restricted term list. The list is
+# every benchmark_id in the model data plus the SPEC section 2 field names (team decision 2026-12-07,
+# SPEC section 5 Q7). The risk report's plain-language basis is business-facing too (5.2.3.1).
+
+RESTRICTED_FIELD_NAMES = [
+    "model_id", "input_price", "output_price", "context_window", "latency_p50",
+    "data_residency", "data_retention", "deprecation_date", "benchmark_id",
+]
+
+
+def test_SR_2_1_6_business_facing_output_has_no_restricted_terms(candidates, criteria, today):
+    import json as _json
+    rank = impl("provide_llm_selection_decision_support", "rank")
+    summaries = impl("provide_llm_selection_decision_support", "tradeoff_summaries")
+    risk_report = impl("provide_llm_selection_decision_support", "risk_report")
+    result = rank(candidates, criteria, today)
+    out = summaries(result)
+    assert len(out) == min(3, len(result["ranked"]))
+    basis = [risk_report(c, catalog=candidates, today=today)["basis"] for c in candidates]
+    text = _json.dumps([out, basis]).lower()
+    restricted = RESTRICTED_FIELD_NAMES + [b["benchmark_id"] for c in candidates for b in c["benchmarks"]]
+    found = [term for term in restricted if term.lower() in text]
+    assert found == [], found
+
+
 def test_SR_2_2_1_interpretation_requests_sent_to_local_runtime(monkeypatch):
     # "Interpretation requests sent to a locally hosted runtime: 100% (I: runtime configuration points to a local endpoint)"
     runtime_config = adapter(F8, "runtime_config")

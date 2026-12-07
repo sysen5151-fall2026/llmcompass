@@ -21,7 +21,8 @@ chain in a single table, as Lab Manual Chapter 13 Part 1 asks.
     are marked "fail (needs LM Studio)" and are not defects.
   - 2 failures are a missing human walkthrough log, not code: no `rerun` row in
     `docs/validation/walkthroughs.csv`.
-  - 1 failure is a feature that was not built: `risk_report` (5.2.3.1).
+  - 1 failure is a feature that was not built: `risk_report` (5.2.3.1). Built 2026-12-07 (rules:
+    team decision, SPEC §5 Q8); its tests pass.
   - 1 xfail is a superseded test kept as a strict xfail (deviation log T-8).
 
 Status values: **pass**; **fail**; **fail (needs LM Studio)**; **xfail**; **not built** (no module
@@ -77,10 +78,10 @@ code); **known gap** (recorded as not met, or met only in part, in `docs/traceab
 | 21 | SN-TL-09 | StR 5.1.3.2; SR 1.1.3, SR 1.2.2, SR 1.4.1.7; CR 1.2.1, CR 1.3.1 | F.1.7 Generate and Store Decision Record; F.1.1 `compile_decision_basis` (flow 5.4); F.6 Provide Technical Decision Oversight (`choose_model`, STUB) | `F1/generate_and_store_decision_record.py`; `CM/_first_level.py`; `CM/distribute_confirmed_mapping.py`; `F1/__init__.py` (`record_decision`); `F6/__init__.py` (STUB, not called) | SR::test_SR_1_1_3_selection_appears_unchanged_in_record; SR::test_SR_1_2_2_record_has_seven_sections_and_sourced_evidence; SR::test_SR_1_2_2_hard_only_record_stored_with_empty_weights; SR::test_SR_1_2_2_record_still_refused_when_a_section_is_wrongly_empty; SR::test_SR_1_2_2_scenario_04_hard_only_record_has_empty_weights; SR::test_SR_1_2_2_web_confirm_hard_only_mapping_produces_record_with_empty_weights; TL::test_SN_TL_09_5_1_3_2_decision_record_has_all_sections; WS::test_SN_TL_09_5_1_3_2_skeleton_record_has_all_sections; WS::test_SN_TL_09_5_1_3_2_skeleton_record_without_selection; FR::test_CR_1_2_1_exported_record_holds_decision_basis_per_scenario; FR::test_CR_1_3_1_decision_basis_exchanged_with_decision_recorder; UI::test_A27_hard_only_mapping_shows_ranking_without_record | pass; xfail: UI::test_A27 (superseded by SR 1.2.2, deviation log T-8); **known gap**: no UI step selects a model (UC.1.17), so web records carry no selection |
 | 22 | SN-TL-09 | StR 5.1.3.2; SR 2.1.3; CR 2.1.2 | F.1.3 to F.1.5 (deterministic ranking); F.1.1.4 (unmodified copies); F.8 (pinned model, ADR-0009) | `F1/apply_hard_constraints.py`; `F1/score_and_rank_candidates.py`; `F1/analyze_ranking_sensitivity.py`; `CM/distribute_confirmed_mapping.py`; `F8/__init__.py` | SR::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking; DA::test_SR_2_1_3_default_model_is_the_pinned_build; DA::test_SR_2_1_3_empty_model_falls_back_to_pinned_build; DA::test_SR_2_1_3_model_override_is_respected; DA::test_SR_2_1_3_reply_from_pinned_model_is_returned; DA::test_SR_2_1_3_reply_from_unpinned_model_is_rejected; DA::test_SR_2_1_3_reply_without_model_field_is_accepted; FR::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping; FR::test_CR_2_1_2_receivers_hold_the_confirmed_mapping_unmodified | pass |
 | 23 | SN-PO-01, SN-PO-03, SN-PO-07 | StR 5.2.2.1; SR 1.4.1.6 | F.1.6 Report Selection Rationale (`tradeoff_summaries`) | `F1/report_selection_rationale.py` | PO::test_SN_PO_01_5_2_2_1_summaries_have_no_technical_terms; PO::test_SN_PO_03_5_2_2_1_states_gains_and_losses | pass |
-| 24 | SN-PO-01, SN-PO-07 | StR 5.2.2.1; SR 2.1.6 | F.1.6 Report Selection Rationale (C.1.6) | `F1/report_selection_rationale.py` (cites SR 2.1.6) | none | **known gap**: no SR 2.1.6 test; the restricted term list is still undefined (`docs/traceability.md`, PLAN) |
+| 24 | SN-PO-01, SN-PO-07 | StR 5.2.2.1; SR 2.1.6 | F.1.6 Report Selection Rationale (C.1.6) | `F1/report_selection_rationale.py` (`tradeoff_summaries`, `risk_report` basis text) | SR::test_SR_2_1_6_business_facing_output_has_no_restricted_terms | pass (restricted term list: every benchmark_id + SPEC §2 field names, team decision 2026-12-07, SPEC §5 Q7) |
 | 25 | SN-PO-02 | StR 5.2.1.1; SR 1.4.1.6 | F.1.6 Report Selection Rationale (`monthly_cost`, placed in the F.1 package `__init__`) | `F1/__init__.py` | PO::test_SN_PO_02_5_2_1_1_monthly_cost_across_volumes | pass; not shown in the UI (no fields for requests/day or tokens) |
 | 26 | SN-PO-02 | StR 5.2.1.1; SR 2.4.1; CR 2.4.1 | F.8 adapter / C.1.1.1 (no paid per-query calls) | `F8/__init__.py`; `CM/request_interpretation.py` | SR::test_SR_2_4_1_no_paid_external_calls_per_comparison; FR::test_CR_2_4_1_configuration_and_run_show_no_paid_calls | pass |
-| 27 | SN-PO-04 | StR 5.2.3.1; SR 1.4.1.6 | F.1.6 Report Selection Rationale (`risk_report`) | none (`risk_report` does not exist) | PO::test_SN_PO_04_5_2_3_1_risk_fields_reported | **not built / fail** (known gap; risk scales and data source undecided, SPEC §5 Q8) |
+| 27 | SN-PO-04 | StR 5.2.3.1; SR 1.4.1.6 | F.1.6 Report Selection Rationale (`risk_report`) | `F1/report_selection_rationale.py` | PO::test_SN_PO_04_5_2_3_1_risk_fields_reported; RR::test_5_2_3_1_* (6 tests) | pass (low/medium/high rules, team decision 2026-12-07, SPEC §5 Q8; switching cost is an assumption with no data source; not shown in the UI yet) |
 | 28 | SN-PO-06 | StR 5.2.4.1; SR 1.4.1.6 | F.1.6 Report Selection Rationale (`over_capability`, in the F.1 package `__init__`) | `F1/__init__.py` | PO::test_SN_PO_06_5_2_4_1_flags_over_capability_with_premium | pass (D-30 reading of "exceed" awaits team confirmation) |
 | 29 | none (StR added Week 12, no SN) | StR 5.3.2.1; no SR | F.8 (runtime availability) | none | none | **known gap**: not met by the local runtime (ADR-0009, risk R2) |
 | 30 | all | SR 1.4.1 (whole F.1) and the UC.1 walking-skeleton path | F.1 Provide LLM Selection Decision Support (UC.1 order) | `app` (`run_uc1`, `run_confirmed_mapping`); `F1/__init__.py`; `F7/__init__.py`; `F8/__init__.py` (`scenario_interpretation`, STUB) | WS::test_skeleton_runs_end_to_end; SR::test_SR_1_4_1_full_comparison_walkthrough_within_30_minutes (also row 19) | pass |
@@ -135,12 +136,12 @@ distinct test functions) and against the requirement IDs cited in the module sou
 
 | Requirement | No test | No module | Note |
 |---|---|---|---|
-| SR 2.1.6 Business legibility | **yes** | no (`report_selection_rationale.py` cites it) | "not verifiable" until the restricted term list is defined. PO::test_SN_PO_01 covers the StR 5.2.2.1 criterion, not the SR |
-| StR 5.2.3.1 (SN-PO-04) | no (test exists, fails) | **yes** (`risk_report` not built) | known gap |
+| ~~SR 2.1.6 Business legibility~~ | closed 2026-12-07 | | test_SR_2_1_6 added once the team adopted the restricted term list |
+| ~~StR 5.2.3.1 (SN-PO-04)~~ | closed 2026-12-07 | | `risk_report` built with the team's rules |
 | StR 5.3.2.1 (no SN) | **yes** | **yes** | known gap; no SR derived from it |
 | StR 5.4.1.1 (no SN) | no (via SR 2.2.1) | no | has no stakeholder need ID, so its row has no need |
 
-All 27 CRs have at least one passing test. Of the 36 SRs, 35 have at least one test, and only
+All 27 CRs have at least one passing test. Of the 36 SRs, all 36 have at least one test (SR 2.1.6 since 2026-12-07), and only
 SR 2.1.2 among them fails (the rerun walkthrough is not logged).
 
 Gaps in needs, not requirements (SPEC §1): SN-PO-04 "output inconsistency" and SN-PO-05

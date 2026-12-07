@@ -99,7 +99,7 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | SR 2.1.3 | C.1.3-C.1.5 | 5.1.3.2 | test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking | pass |
 | SR 2.1.4 | C.1.7 (SQLite, ADR-0005) | 5.1.3.3 | test_SR_2_1_4_records_stored_in_sqlite_and_retrievable_after_session_ends | pass (six months not simulated) |
 | SR 2.1.5 | C.1.2, C.1.6, C.1.7 | 5.1.2.1 | test_SR_2_1_5_displayed_and_exported_figures_carry_source_and_date | pass |
-| SR 2.1.6 | C.1.6 | 5.2.2.1 | none | not verifiable: restricted term list to be defined |
+| SR 2.1.6 | C.1.6 | 5.2.2.1 | test_SR_2_1_6_business_facing_output_has_no_restricted_terms | pass (restricted term list: every benchmark_id + SPEC §2 field names; team 2026-12-07) |
 | SR 2.2.1 | C.1.1.1 / F.8 adapter `runtime_config` | 5.1.1.2 | test_SR_2_2_1_interpretation_requests_sent_to_local_runtime | pass |
 | SR 2.3.1 | C.1.1.1, C.1.1.2 / F.8 adapter | 5.1.1.2 | test_SR_2_3_1_runtime_requests_and_responses_conform_to_model_contract | pass |
 | SR 2.1.3, SR 2.3.1 (ADR-0009 model pin) | F.8 adapter `runtime_config`, `propose_criteria` | 5.1.3.2, 5.1.1.2 | tests/test_data_access_component.py `test_SR_2_1_3_*`, `test_SR_2_3_1_*` (pin) | pass (9 tests; PLAN.md C.8 adapter interface, "Pinned model" bullet; ADR-0009) |
@@ -111,8 +111,8 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | StR | Statement (short) | Why not met | Accepted by | Revisit |
 |---|---|---|---|---|
 | 5.3.2.1 | Interpret requirements whenever a comparison is run, without depending on a specific team member's machine | The runtime trade study selected the local runtime (C.8 on one team machine; EC.5 Availability = 0). SR 2.2.1 requires a locally hosted runtime, and the adapter accepts loopback hosts only | Team, 2026-11-22 (ADR-0009; risk R2) | If the team adopts a shared team server (trade study: A rises to 87.2), SR 2.2.1's "locally hosted" has to be confirmed to include it first |
-| 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Built 2026-11-30 (commit `ee99f52`): `tradeoff_summaries` in the F.1.6 module; its 2 tests pass (checked 2026-12-06). Still open: SR 2.1.6 has no test until the restricted term list is defined (SPEC §5). | Team decision, 2026-11-28; built 2026-11-30 | When the team defines the restricted term list (SR 2.1.6 only) |
-| 5.2.3.1 | Vendor dependence, switching cost and deprecation risk per candidate (SN-PO-04) | Not built: SPEC says "Units/scale not decided yet" (§5), and the catalog has no vendor-dependence or switching-cost data. `risk_report` does not exist; 1 test red. | Team decision, 2026-11-28 | When the team decides the risk scales and their source |
+| 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Built 2026-11-30 (commit `ee99f52`): `tradeoff_summaries` in the F.1.6 module; its 2 tests pass (checked 2026-12-06). SR 2.1.6 test added 2026-12-07 after the team adopted the restricted term list (SPEC §5 Q7). | Team decision, 2026-11-28; built 2026-11-30 | When the team defines the restricted term list (SR 2.1.6 only) |
+| 5.2.3.1 | Vendor dependence, switching cost and deprecation risk per candidate (SN-PO-04) | Built 2026-12-07: `risk_report` in the F.1.6 module, low/medium/high rules chosen by the team (SPEC §5 Q8). Switching cost is an assumed "medium" for every hosted model (no data source). Not shown in the UI yet. | Team decision, 2026-12-07 | When a data source for switching cost exists |
 
 ## C.1.1 Criteria Mapper component requirements (SPEC §7, Lab Manual 9.4)
 

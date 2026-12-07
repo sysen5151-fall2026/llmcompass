@@ -148,7 +148,7 @@ inconsistency - surfaced before development is committed."
 
 | StR | Requirement | MOE / method | Acceptance criterion |
 |---|---|---|---|
-| 5.2.3.1 | Report vendor dependence, switching cost, deprecation risk per candidate | 100% of ranked candidates / I | All three fields are non-null for every ranked candidate. Units/scale not decided yet (see section 5). |
+| 5.2.3.1 | Report vendor dependence, switching cost, deprecation risk per candidate | 100% of ranked candidates / I | All three fields are non-null for every ranked candidate. Scale: low / medium / high, or unknown when the data has no value (team, 2026-12-07; section 5 Q8). |
 
 Gap: output inconsistency is in the need but no StR covers it (see section 5).
 
@@ -395,7 +395,7 @@ until its function exists.
 | `validate_criterion(criterion)` (raises ValueError) | provide_llm_selection_decision_support | 5.1.6.1 |
 | `monthly_cost(candidate, requests_per_day, input_tokens, output_tokens) -> float` | provide_llm_selection_decision_support | 5.2.1.1 |
 | `tradeoff_summaries(result) -> {model_id: {other_id: {"gains", "gives_up"}}}` | provide_llm_selection_decision_support | 5.2.2.1 |
-| `risk_report(candidate) -> {"vendor_dependence", "switching_cost", "deprecation_risk"}` | provide_llm_selection_decision_support | 5.2.3.1 |
+| `risk_report(candidate, *, catalog=None, today=None) -> {"vendor_dependence", "switching_cost", "deprecation_risk", "basis"}` | provide_llm_selection_decision_support | 5.2.3.1 |
 | `over_capability(result, candidates, criteria, usage) -> {model_id: premium_usd}` | provide_llm_selection_decision_support | 5.2.4.1 |
 
 Operator-effort criteria (5.1.5.2, 5.3.1.1) are checked from timed walkthroughs
@@ -425,8 +425,13 @@ Ambiguities:
    from what state?
 7. 5.2.2.1: the restricted vocabulary list needs an owner (report 3.3 says the team
    maintains it). Right now it's every `benchmark_id` + the section 2 field names.
+   **Answered 2026-12-07 (team):** that list is the restricted term list for SR 2.1.6.
 8. 5.2.3.1 has no units, scale, or data source for vendor dependence or switching
    cost, and they're not in the data contract.
+   **Answered 2026-12-07 (team):** low / medium / high, "unknown" when there is no value.
+   Vendor dependence: models the vendor offers in the catalog (1 high, 2-3 medium, 4+ low).
+   Switching cost: medium for every hosted API model (assumption; no data source).
+   Deprecation risk: retirement under 6 months away or past high, under 12 medium, later low.
 9. 5.1.2.2: do stale figures still count in the ranking, or get excluded?
 10. 5.2.1.1: OK with a 30-day month and operator-entered token counts?
 11. 5.1.3.1 wants every criterion's contribution shown, 5.2.2.1 bans metric names
@@ -604,15 +609,15 @@ I = inspection):
 | 2.1.3 | Proportion of repeated runs with an identical ranking | 100% | T: five runs per scenario with unchanged inputs | C.1.3 to C.1.5, which must compute deterministically |
 | 2.1.4 | Retention period of stored records | ≥ 6 months (provisional) | I: storage configuration; T: retrieval after the session ends | C.1.7 Decision Recorder |
 | 2.1.5 | Proportion of displayed and exported figures with source and date | 100% | I: ranking view and exported record per scenario | C.1.2, C.1.6 and C.1.7 |
-| 2.1.6 | Restricted terms in business-facing output | 0 | T: trade-off summaries checked against the restricted term list (to be defined) | C.1.6 Rationale Reporter |
+| 2.1.6 | Restricted terms in business-facing output | 0 | T: trade-off summaries checked against the restricted term list (every `benchmark_id` + section 2 field names; team 2026-12-07) | C.1.6 Rationale Reporter |
 | 2.2.1 | Interpretation requests sent to a locally hosted runtime | 100% | I: runtime configuration points to a local endpoint | C.1.1.1 Interpretation Client |
 | 2.3.1 | Requests and responses conforming to the model contract | 100% | T: contract validation, as for SR 1.3.2 | C.1.1.1 Interpretation Client and C.1.1.2 Criteria Validator |
 | 2.3.2 | Data exchanges conforming to the data contract | 100% | T: contract validation, as for SR 1.3.3 | C.1.2 Evidence Retriever |
 | 2.4.1 | Paid per-query charges per comparison | 0 | I: configuration and run logs show no paid external calls | C.1.1.1 Interpretation Client |
 
 Notes:
-- 2.1.6 can't be verified yet: the restricted term list is "to be defined" (Form report
-  §2.1.1.2). It stays open; no list is invented here.
+- 2.1.6: the restricted term list was "to be defined" (Form report §2.1.1.2). The team adopted
+  every `benchmark_id` + the section 2 field names on 2026-12-07 (section 5 Q7).
 - 2.1.1 and 2.1.2 are checked from timed walkthroughs in docs/validation/walkthroughs.csv,
   as in section 4 (`full_comparison` and `rerun`).
 - The physical architecture these allocate to (C.1.1-C.1.7, C.1.1.1-C.1.1.4) is in the
