@@ -13,6 +13,12 @@ rationale behind each choice.
 | Hosting / deployment | Netlify | DigitalOcean |
 | LLM API | LM Studio | — |
 
+**Status 2026-12-07.** This table is the team's original Toolset Justification (ADR-0001). The
+build changed two choices: storage is SQLite, not PostgreSQL (ADR-0005), and the app runs locally
+on `127.0.0.1:5050` instead of being hosted on Netlify (`docs/deployment.md`). LM Studio runs
+`qwen2.5-7b-instruct-1m` Q4_K_M (ADR-0009). The build also uses Flask and the Artificial Analysis
+API (ADR-0007). Versions and terms of use: `docs/ch13/acquisition-supply.md`.
+
 ## Tool ownership
 
 | Member | Owns |

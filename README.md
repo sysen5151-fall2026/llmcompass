@@ -2,9 +2,10 @@
 
 SYSEN 5151 — Foundations of Systems Engineering: AI-Assisted Product Build
 
-Walking skeleton runs end to end for UC.1. Stakeholder needs and requirements are
-baselined in SPEC.md with acceptance tests wired into CI; system requirements and
-architecture come next as we move through the SE lifecycle.
+LLM Compass runs end to end on one machine: UC.1 (compare models for stated requirements)
+with the local language model and the 14-model benchmark snapshot, and UC.8 (re-evaluate a
+stored decision). Chapter 13 implementation and integration is done (status updated 2026-12-07);
+verification and validation (Chapter 14) is next.
 
 ## Operational Concept
 
@@ -208,23 +209,41 @@ interact with LLM Compass directly.)
 
 ## Status
 
-Walking skeleton for UC.1 with real ranking and sensitivity analysis (UC.1.16:
-SN-TL-05 / 5.1.4.1) and a decision record with all six required sections (UC.1.18:
-SN-TL-09 / 5.1.3.2). The other steps are still stubs. SPEC.md is written and its
-acceptance tests are wired into CI; the rest fail until their features are built.
+As of 2026-12-07 (Chapter 13, implementation and integration):
+
+- **UC.1 built end to end.** The Technical Lead types requirements; the local model (LM Studio,
+  `qwen2.5-7b-instruct-1m` Q4_K_M, ADR-0009) proposes criteria; the Technical Lead reviews and
+  confirms them; the system filters, ranks, analyzes sensitivity and stores a decision record
+  (SQLite, ADR-0005). Verified live with the product's own model on 2026-12-06.
+- **UC.8 built** (re-evaluate a stored decision, UC.8.1-UC.8.11, ADR-0011): the ranking changes
+  are shown, the Technical Lead confirms or changes the selection, then a linked record is stored.
+- **Data:** a 14-model snapshot from the Artificial Analysis free API plus hand-entered vendor
+  figures, every figure with its source and date (ADR-0007). `seed` loads it without an API key.
+- **Integration defects INT-01 to INT-11 fixed** (`docs/ch13/defects.md`, ADR-0012).
+- **Tests:** one per acceptance criterion and system requirement; every requirement has a module
+  and a test (`docs/ch13/traceability-consolidated.md`). CI passes everything except the 4
+  reference-set tests that need LM Studio running, which CI does not have.
+- **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step) and
+  UC.1.19 export. The Product Owner outputs (trade-off summaries, risk fields, monthly cost) are
+  built and tested but not shown on a page. See `docs/ch13/stubs-and-unbuilt.md`.
 
 ## Toolset
 
-| Category | Tool Selected | Notes |
-|---|---|---|
-| AI coding assistant | Claude Code | Alternatives considered: Cursor, Codex |
-| Editor / IDE | VS Code, Cursor | Team uses both — member's choice |
-| Version control & CI | Git + GitHub, GitHub Actions | |
-| Backend / data storage | PostgreSQL (Supabase) | Alternative considered: SQLite |
-| Hosting / deployment | Netlify | Alternative considered: DigitalOcean |
-| LLM API | LM Studio | Local/free; may need a hosted API (Anthropic/OpenAI/Hugging Face) once the app is deployed live |
+What the build uses now (updated 2026-12-07). The original Toolset Justification choices are in
+ADR-0001; where the build changed them, the later decision is named.
 
-See the team's Toolset Justification doc for full rationale.
+| Category | In the build | Originally chosen (ADR-0001) |
+|---|---|---|
+| AI coding assistant | Claude Code | Claude Code (alternatives: Cursor, Codex) |
+| Editor / IDE | VS Code, Cursor | same |
+| Version control & CI | Git + GitHub, GitHub Actions (`.github/workflows/tests.yml`, Python 3.12) | same |
+| Web framework | Flask 3.1.2 (`backend/requirements.txt`) | not chosen then |
+| Data storage | SQLite through Python's `sqlite3`, files in `data/` (ADR-0005) | PostgreSQL (Supabase) |
+| Hosting / deployment | Runs locally on `127.0.0.1:5050`, single-user tool (`docs/deployment.md`) | Netlify |
+| Language model | LM Studio on `127.0.0.1:1234` with `qwen2.5-7b-instruct-1m` Q4_K_M (ADR-0009) | LM Studio |
+| Benchmark data | Artificial Analysis free API v2 (ADR-0007) plus vendor documentation | not chosen then |
+
+Supplied elements with versions and terms of use: `docs/ch13/acquisition-supply.md`.
 
 ## Team & tool ownership
 
@@ -236,6 +255,9 @@ See the team's Toolset Justification doc for full rationale.
 | Allyanna Panganiban | Claude/Cursor, Netlify |
 | Turkhan Yusifli | LM Studio, Claude Code |
 
+Ownership as assigned in the Toolset Justification. PostgreSQL and Netlify are no longer in the
+build (see Toolset above).
+
 ## Repo layout
 
 ```
@@ -243,15 +265,15 @@ See the team's Toolset Justification doc for full rationale.
 ├── .github/workflows/tests.yml # runs every test with pytest + Flask; red while any requirement is unmet
 ├── .claude/commands/          # /log and the explorer / spec-tracer agents
 ├── backend/
-│   ├── app.py                 # Flask UI: POST / runs C.1.1 live (review page), POST /confirm is UC.1.9 (entry points in docs/route-table.md)
-│   ├── templates/             # base.html layout; index.html form; review.html mapping review (UC.1.6-1.9); result.html ranking + record
-│   ├── provide_llm_selection_decision_support/  # F.1, the system itself: one module per sub-function F.1.1-F.1.7 (IDEF0 A1); the ICOM defs compose them; Technical Lead confirm/select are still stubs; F.1.1 is the package propose_criteria_mapping/ (C.1.1.1-C.1.1.4, Lab 9.4)
+│   ├── app.py                 # Flask UI: POST / runs C.1.1 live (review page), POST /confirm is UC.1.9, POST /rerun and /rerun/confirm are UC.8 (docs/route-table.md)
+│   ├── templates/             # base.html layout; index.html form; review.html mapping review (UC.1.6-1.9); result.html ranking + record; rerun.html UC.8
+│   ├── provide_llm_selection_decision_support/  # F.1, the system itself: one module per sub-function F.1.1-F.1.7 (IDEF0 A1); the ICOM defs compose them; F.1.1 is the package propose_criteria_mapping/ (C.1.1.1-C.1.1.4, Lab 9.4); UC.1.17 select is not built
 │   ├── define_application_technical_needs/  # F.2 (docstring only: no system requirement)
 │   ├── define_budget_constraints/  # F.3 (docstring only: no system requirement)
 │   ├── define_compliance_constraints/  # F.4 (docstring only: no system requirement)
 │   ├── define_product_needs_and_priorities/  # F.5 (docstring only: no system requirement)
 │   ├── provide_technical_decision_oversight/  # F.6 (stub, signatures only)
-│   ├── provide_requirement_interpretation/  # F.8, C.8 adapter: LM Studio on localhost (Lab Manual 8.5); the UI path still uses the stored interpretation
+│   ├── provide_requirement_interpretation/  # F.8, C.8 adapter: LM Studio on localhost (Lab Manual 8.5, ADR-0009); the UI calls it live
 │   ├── provide_benchmark_evidence/  # F.7, C.7 data access: stored catalog (file mode) or the on-demand pull's SQLite snapshot (api mode)
 │   └── requirements.txt       # pinned runtime deps (Flask); requirements-dev.txt adds the test set
 ├── sample_data/               # 4 UC.1 scenarios (user_inputs, expected_outputs, scenario_criteria) and model data
@@ -259,11 +281,11 @@ See the team's Toolset Justification doc for full rationale.
 ├── CLAUDE.md                  # project rules for the coding assistant
 ├── SPEC.md                    # needs, acceptance criteria, data + model contracts, system requirements (§6)
 ├── contracts/                 # internal interface contract (Lab Manual 7.4)
-│   ├── api-v1.yaml            # OpenAPI 3.0.3: the 10 internal flows between F.1.1-F.1.7 (the authority)
+│   ├── api-v1.yaml            # OpenAPI 3.0.3: the internal flows and operations between F.1.1-F.1.7 (the authority)
 │   ├── generated/             # signature-only stubs generated from the contract, never hand-edited
 │   ├── generate_stubs.py      # regenerates the stubs; --check fails if they differ (CI)
 │   └── check_conformance.py   # checks the F.1.x modules against the contract (CI)
-├── tests/                     # one test per acceptance criterion; test_system_requirements.py has one per system requirement (SR 1.1.1-1.4.1)
+├── tests/                     # one test per acceptance criterion; test_system_requirements.py has one per system requirement (SR 1.1.1-2.4.1)
 ├── prompts/                   # generation prompts
 ├── tools/                     # Lab 10.4 measurement (not product code): measure_uc1.py times every UC.1 boundary; compare_measured_simulated.py, export_submission.py
 ├── pytest.ini
@@ -279,12 +301,14 @@ See the team's Toolset Justification doc for full rationale.
 │   ├── validation/walkthroughs.csv  # timed runs for the operator-effort requirements
 │   ├── validation/measured-behavior.md  # Lab 10.4: Modeling report Section 6 (measured vs simulated); data and plots in measured-behavior/
 │   ├── deviation-log.md       # Lab 9.4: every difference between the C.1.1 spec and its one-pass generation
-│   └── adr/                   # 0001 toolchain; 0002-0004 divergences the interface contract forced; 0005 SQLite; 0006 C.1.1 runtime send/retry; 0007 api mode default; 0008 criterion ids unique per comparison
+│   ├── use-cases/             # UC.8 steps (UC.8.1-UC.8.11, mirrors Innoslate)
+│   ├── ch13/                  # Chapter 13 records: consolidated traceability, provenance, divergences, interface verification, defects, acquisition and supply, clean-machine setup, demo script
+│   └── adr/                   # 0001 toolchain; 0002-0004 divergences the interface contract forced; 0005 SQLite; 0006 C.1.1 runtime send/retry; 0007 api mode default; 0008 criterion ids unique per comparison; 0009 pinned local model; 0010 R4 fallback; 0011 UC.8; 0012 Ch. 13 defect fixes
 └── README.md
 ```
 
-Feature code so far: ranking, sensitivity analysis and the decision record (see docs/PLAN.md). Everything
-else is walking skeleton and stubs. External
+Feature code: the whole UC.1 and UC.8 paths (see Status). The walking-skeleton path (`run_uc1`) and
+F.6 Technical Lead functions remain stubs for the tests (`docs/ch13/stubs-and-unbuilt.md`). External
 assets live in docs/context.md, not as folders (no per-actor directories — matches
 the course's own worked example). Code folders follow the IDEF0 functions instead
 (Lab Manual 4.4): one module per function, named with its verb phrase, mapped in
@@ -382,7 +406,9 @@ gaps listed in docs/traceability.md.
 ## Roadmap
 
 Following the course's SE-to-build progression. Submitted so far: the Business Analysis
-Report and the Stakeholder Needs and Requirements Definition.
+Report, the Stakeholder Needs and Requirements Definition, the system requirements, the
+function and form (physical) architecture reports, and the modeling report. Chapter 13
+(implementation and integration) is being written up.
 
 - [x] Toolset justification
 - [x] Stakeholder needs / personas — personas and empathy maps for both Players,
@@ -391,21 +417,17 @@ Report and the Stakeholder Needs and Requirements Definition.
 - [x] Concept & ConOps — OpsCon and the solution-class trade study in the Business
       Analysis Report (§3, §8, Appendix 1). No separate mockups; the walking-skeleton
       UI stands in for them
-- [ ] Requirements (functional + non-functional) — stakeholder requirements done:
-      19 statements with rationale, measures of effectiveness and validation criteria
-      (SPEC.md; SNRD §3), passing Innoslate Intelligence at 100%. System requirements
-      next
-- [ ] Architecture (Innoslate model → repo skeleton) — behaviour model done for UC.1
-      (use case, action, activity and sequence diagrams) and the repo skeleton matches
-      it. Open: decompose F.1 into sub-functions, and trace requirements to the UC.1.n
-      actions rather than only to functions
-- [ ] Detailed design & first working slice — first slice done: ranking, sensitivity
-      analysis and the decision record are real (UC.1.12–1.16, UC.1.18). The remaining
-      UC.1 steps are stubs
-- [ ] Integration (end-to-end flow) — the UC.1 path runs end to end with C.7 and C.8
-      stubbed; real benchmark ingestion and a real runtime call come next
-- [ ] Verification & Validation (test suite) — one acceptance test per criterion wired
-      into CI, passing for the implemented slice. Validation criteria are defined
-      (SNRD §3.4) but not yet run: they need test data the team hasn't built, including
-      a requirement set with known-weak proxies and a deliberately marginal ranking
-- [ ] Final delivery (deployed app + demo + known-limitations writeup)
+- [x] Requirements (functional + non-functional) — stakeholder requirements (SPEC.md §1;
+      SNRD §3), system requirements SR 1.1.1-2.4.1 (SPEC.md §6) and C.1.1 component
+      requirements (SPEC.md §7)
+- [x] Architecture (Innoslate model → repo skeleton) — F.1 decomposed into F.1.1-F.1.7
+      (IDEF0 A1), physical architecture C.1.1-C.1.7 with asset and I² diagrams (Form report),
+      internal interface contract `contracts/api-v1.yaml`
+- [x] Detailed design & working build — every UC.1 step except UC.1.17 select and UC.1.19
+      export; UC.8 built
+- [x] Integration (end-to-end flow) — Chapter 13: the data source, the local language model,
+      the REST routes and the front end integrated; INT-01 to INT-11 fixed (`docs/ch13/`)
+- [ ] Verification & Validation — Chapter 14 (Report 2), next. Tests for every requirement run
+      in CI; timed walkthroughs are logged in `docs/validation/walkthroughs.csv`
+- [ ] Final delivery (demo + known-limitations writeup). The build runs locally from the
+      repository (README "Getting started"); it is not hosted
