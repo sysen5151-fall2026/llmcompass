@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LLM Compass internal interface contract (F.1 first-level IDEF0)
-  version: 1.5.0
+  version: 1.6.0
   description: >-
     Internal interface contract for F.1 Provide LLM Selection Decision Support,
     written from the model (Architecture Definition Report Fig. 8 p15, Table 4 p8,
@@ -204,6 +204,7 @@ x-assumptions:
   - "A41. changes lists every model that is ranked or excluded in the stored record or in the new result, once each, in this order: the new ranking in order; then the models of the stored ranking that left it, in their previous order; then the models excluded now and not yet listed, in exclusion order; then the models excluded before and no longer in the data. previous_rank and new_rank are 1-based positions in the respective ranking, null when not ranked there. change is moved_up / moved_down / unchanged for a model ranked in both; new (ranked now, in neither stored list); now_eligible (ranked now, excluded before); newly_excluded (excluded now, not excluded before); still_excluded (excluded in both); dropped (in a stored list, in neither new list: no longer in the data). Models are matched by model_id; a stored entry without model_id is matched by its model name."
   - "A42. F.1.7 copies a rationale's rerun section into the record as rerun_of and changes; a record without them is a UC.1 record. The stored record is never changed by a re-evaluation (SR 2.1.4)."
   - "A39. (SR 1.1.1 / CR 1.1.1 second sentence, team decision 2026-11-22; deviation log D-23(a), Innoslate item 16) A confirmed criteria mapping has at least one criterion (ConfirmedCriteriaMapping minItems 1). distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one; the web confirm step shows the review page again with the message, and nothing is ranked or stored."
+  - "A47. (Ch. 13 INT-09, ADR-0012) A model reply has no keys besides those SPEC 3 lists, in the response or in a criterion (ProposedCriteria and ProposedCriterion additionalProperties false; requirement_id on a criterion is added by C.1.1.2, not sent by the runtime). C.1.1.2 is the one validator of a reply; the first-level validate_interpretation applies the same check."
 
 paths:
   /internal/propose-criteria-mapping/split-confirmed-mapping:
@@ -1242,6 +1243,7 @@ components:
     ProposedCriterion:
       type: object
       description: One criterion of the SPEC 3 model contract response, before the Technical Lead designates it.
+      additionalProperties: false
       required: [criterion_id, metric, operator, threshold, unit, proxy_strength, category, rationale]
       properties:
         criterion_id:
@@ -1280,6 +1282,7 @@ components:
         valid (1+ criteria, or no_suitable_proxy with none; never both). What the
         runtime actually returns is checked against this by C.1.1.2.
       required: [requirement_id, no_suitable_proxy, criteria]
+      additionalProperties: false
       properties:
         requirement_id:
           type: string

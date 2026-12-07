@@ -61,10 +61,12 @@ RESPONSE_SCHEMA = {
                 },
                 "required": ["criterion_id", "metric", "operator", "threshold", "unit",
                              "proxy_strength", "category", "rationale"],
+                "additionalProperties": False,  # SPEC 3 "no other keys" (Ch. 13 INT-09, ADR-0012)
             },
         },
     },
     "required": ["requirement_id", "no_suitable_proxy", "criteria"],
+    "additionalProperties": False,  # SPEC 3 "no other keys" (Ch. 13 INT-09, ADR-0012)
 }
 
 

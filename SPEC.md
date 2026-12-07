@@ -316,6 +316,7 @@ Valid only if:
 - each `threshold` fits its `operator`: `in` takes a list; `>=` and `<=` take a
   number or null; `==` takes a number, string, or null
 - `proxy_strength` is strong, moderate, or weak
+- no other keys, in the response or in a criterion (Ch. 13 INT-09, ADR-0012)
 
 (The ID match, "never both", and operator/threshold rules were confirmed by the
 team on 2026-10-25.)
