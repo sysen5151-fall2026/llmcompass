@@ -207,6 +207,7 @@ x-assumptions:
   - "A47. (Ch. 13 INT-09, ADR-0012) A model reply has no keys besides those SPEC 3 lists, in the response or in a criterion (ProposedCriteria and ProposedCriterion additionalProperties false; requirement_id on a criterion is added by C.1.1.2, not sent by the runtime). C.1.1.2 is the one validator of a reply; the first-level validate_interpretation applies the same check."
   - "A43. (Ch. 13 INT-04, ADR-0012) Figure.unit is a unit code: the SPEC 2 Unit column for a candidate field or the benchmark's unit in benchmark_map.json (one table, provide_benchmark_evidence.METRIC_UNITS). Prose about a value goes in the optional Figure.note. F.7 rejects a figure whose unit is not its field's code when it builds a snapshot (refresh: a gap with the reason; seed: ValueError)."
   - "A44. (Ch. 13 INT-03, ADR-0012) A proposed or confirmed criterion with a non-null threshold has unit equal to its metric's unit code (A43). A null threshold's unit is not checked, and neither is a metric with no code (a custom known metric). validateProposedCriteria treats a mismatch as an invalid reply; distributeConfirmedMapping raises ValueError / 422."
+  - "A45. (Ch. 13 INT-05, ADR-0012) Operators by the metric's SPEC 2 value type (provide_benchmark_evidence.METRIC_KINDS): number metrics take >=, <=, == with a number or null; data_residency (list) takes in with a list of strings; deprecation_date (date) takes >=, <=, == with a YYYY-MM-DD string or null. == with null is valid on every metric. distributeConfirmedMapping raises ValueError / 422 otherwise; validateProposedCriteria applies only the operator rule (a YYYY-MM-DD string fits >= and <=), so the Technical Lead can correct a proposed threshold on review. applyHardConstraints compares dates in ISO order; scoreAndRankCandidates scores them by day number."
 
 paths:
   /internal/propose-criteria-mapping/split-confirmed-mapping:
@@ -1159,7 +1160,8 @@ components:
         A confirmed criterion: SPEC 3 model-contract criterion plus the Technical
         Lead's designation and, for weighted criteria, the weight (SR 1.1.1;
         5.1.6.1). threshold must fit operator (SPEC 3): in takes a list, >= and <=
-        a number or null, == a number, string or null.
+        a number, a YYYY-MM-DD date or null, == a number, string or null; and it must
+        suit the metric's value type (A45).
       required: [criterion_id, metric, operator, designation]
       properties:
         criterion_id:

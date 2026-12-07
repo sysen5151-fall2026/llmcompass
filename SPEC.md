@@ -321,7 +321,7 @@ Valid only if:
   the Unit column, or the benchmark's unit). A null threshold's unit is not checked
   (Ch. 13 INT-03, ADR-0012)
 - each `threshold` fits its `operator`: `in` takes a list; `>=` and `<=` take a
-  number or null; `==` takes a number, string, or null
+  number, a `YYYY-MM-DD` date, or null; `==` takes a number, string, or null
 - `proxy_strength` is strong, moderate, or weak
 - no other keys, in the response or in a criterion (Ch. 13 INT-09, ADR-0012)
 
@@ -335,6 +335,17 @@ If the response is bad (not JSON, wrong schema, unknown metric, or timeout - lim
 below), retry once. If it fails again, mark the requirement `interpretation_failed`
 and let the Technical Lead enter criteria by hand. Don't drop the requirement and
 don't make up criteria.
+
+Operators by the metric's value type (Ch. 13 INT-05, ADR-0012). This rule is checked on the
+confirmed mapping (C.1.1.4), so the Technical Lead can correct a proposed threshold on review:
+
+| Value type | Metrics | Operators and threshold |
+|---|---|---|
+| number | prices, `context_window`, `latency_p50`, `data_retention`, every benchmark | `>=`, `<=`, `==` with a number or null |
+| list | `data_residency` | `in` with a list of country codes |
+| date | `deprecation_date` | `>=`, `<=`, `==` with a `YYYY-MM-DD` date or null; compared in date order |
+
+`==` with a null threshold is valid on every metric.
 
 All proposed criteria need Technical Lead confirmation (UC.1.9) before ranking. A weighted
 criterion's weight is a number from 0 to 100 (swing-weight scale; Ch. 13 INT-10, ADR-0012).

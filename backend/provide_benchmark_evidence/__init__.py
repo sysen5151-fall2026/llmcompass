@@ -38,6 +38,9 @@ FIGURE_UNITS = {
     "deprecation_date": "date",
 }
 METRIC_UNITS = {**FIGURE_UNITS, **{bid: b["unit"] for bid, b in BENCHMARK_MAP.items()}}
+# SPEC section 2 value types (Ch. 13 INT-05, ADR-0012, contract A45): every metric holds a number,
+# except data_residency (a list of country codes) and deprecation_date (a YYYY-MM-DD date).
+METRIC_KINDS = {metric: "number" for metric in METRIC_UNITS} | {"data_residency": "list", "deprecation_date": "date"}
 
 
 def unit_problem(metric: str, fig: dict) -> Optional[str]:

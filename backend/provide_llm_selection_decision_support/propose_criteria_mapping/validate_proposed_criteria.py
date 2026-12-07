@@ -2,6 +2,7 @@
 
 import copy
 import logging
+from datetime import date
 from typing import Optional
 
 _log = logging.getLogger(__name__)
@@ -34,12 +35,24 @@ def _is_number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def _is_date(value) -> bool:
+    # YYYY-MM-DD, the SPEC 2 date form (Ch. 13 INT-05)
+    if not (isinstance(value, str) and len(value) == 10):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
 def threshold_fits(operator, threshold) -> bool:
-    """SPEC 3 rule: `in` takes a list; `>=` and `<=` a number or null; `==` a number, string or null."""
+    """SPEC 3 rule: `in` takes a list; `>=` and `<=` a number, a YYYY-MM-DD date or null;
+    `==` a number, string or null."""
     if operator == "in":
         return isinstance(threshold, list)
     if operator in (">=", "<="):
-        return threshold is None or _is_number(threshold)
+        return threshold is None or _is_number(threshold) or _is_date(threshold)
     if operator == "==":
         return threshold is None or _is_number(threshold) or isinstance(threshold, str)
     return False
@@ -56,6 +69,32 @@ def unit_problem(metric, unit, threshold) -> Optional[str]:
     if threshold is None or expected is None or unit == expected:
         return None
     return f"unit {unit!r} is not the unit of {metric} ({expected!r})"
+
+
+def value_type_problem(metric, operator, threshold) -> Optional[str]:
+    """Ch. 13 INT-05 (ADR-0012, contract A45): the operator and threshold suit the value the metric holds.
+
+    number: >=, <=, == with a number or null. list (data_residency): in, with a list of strings.
+    date (deprecation_date): >=, <=, == with a YYYY-MM-DD date or null. == null is valid on every
+    metric (CR 1.3.8). A metric with no SPEC 2 type (a custom known metric) is not checked.
+    """
+    from provide_benchmark_evidence import METRIC_KINDS
+    kind = METRIC_KINDS.get(metric)
+    if kind is None or (operator == "==" and threshold is None):
+        return None
+    if kind == "list":
+        ok = operator == "in" and isinstance(threshold, list) and all(isinstance(v, str) for v in threshold)
+        expected = "a list of codes with in"
+    elif kind == "date":
+        ok = operator in (">=", "<=", "==") and (threshold is None or _is_date(threshold))
+        expected = "a YYYY-MM-DD date (or nothing) with >=, <= or =="
+    else:
+        ok = operator in (">=", "<=", "==") and (threshold is None or _is_number(threshold))
+        expected = "a number (or nothing) with >=, <= or =="
+    if ok:
+        return None
+    return (f"threshold {threshold!r} with {operator} does not match the kind of value {metric} holds "
+            f"({kind}); use {expected}")
 
 
 def _check_requirement_set(requirement_set) -> list:

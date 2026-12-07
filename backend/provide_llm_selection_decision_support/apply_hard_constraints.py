@@ -7,6 +7,7 @@ from .retrieve_model_data import _evidence_item, _metric_figure
 
 
 def _meets(value, operator: str, threshold) -> bool:
+    # Dates are YYYY-MM-DD strings, so >= and <= compare them in date order (Ch. 13 INT-05, contract A45)
     if operator == ">=":
         return value >= threshold
     if operator == "<=":

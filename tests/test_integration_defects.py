@@ -6,6 +6,7 @@ INT-09: a reply with a key SPEC 3 does not list is invalid everywhere; the adapt
 INT-10: a weight outside 0-100 is rejected (contract A20), so two huge weights cannot give inf scores.
 INT-03: a criterion with a threshold must use its metric's unit (W3: 128 "thousand tokens" let all 14 pass).
 INT-04: figures carry unit codes; prose is in `note`; a manual entry with a prose unit becomes a gap.
+INT-05: operators and thresholds suit the metric's value type (number, list, date); dates are compared and scored.
 Seed: the frozen pull in tests/fixtures/ can be stored as the api-mode snapshot without a key (README setup).
 """
 
@@ -157,3 +158,45 @@ def test_INT_04_figures_use_unit_codes_and_a_prose_unit_is_a_gap(tmp_path, monke
              "collection_date": "2026-10-05"}
     assert f7.unit_problem("data_retention", prose)
     assert f7.unit_problem("data_retention", {**prose, "unit": "days", "note": "default retention"}) is None
+
+
+def test_INT_05_operator_and_threshold_suit_the_metric_value_type():
+    # SPEC 3 "Operators by the metric's value type", contract A45 (ADR-0012); wbw.py W9, W10
+    import importlib
+
+    pkg = "provide_llm_selection_decision_support."
+    c114 = importlib.import_module(pkg + "propose_criteria_mapping.distribute_confirmed_mapping")
+    f13 = importlib.import_module(pkg + "apply_hard_constraints")
+    f14 = importlib.import_module(pkg + "score_and_rank_candidates")
+    rs = [{"requirement_id": "REQ-1", "text": "Stay supported; keep data in the US."}]
+
+    def crit(cid, metric, op, threshold, unit, designation="hard", **extra):
+        return {"criterion_id": cid, "requirement_id": "REQ-1", "metric": metric, "operator": op,
+                "threshold": threshold, "unit": unit, "designation": designation, **extra}
+
+    for bad in (crit("w9", "deprecation_date", ">=", 2027, "date"),            # number for a date
+                crit("w10", "data_residency", "==", "US", "ISO 3166-1 alpha-2"),  # one code for a list
+                crit("res", "data_residency", ">=", 1, "ISO 3166-1 alpha-2"),
+                crit("ctx", "context_window", "==", "big", "tokens")):
+        with pytest.raises(ValueError, match="does not match the kind of value"):
+            c114.distribute_confirmed_mapping([bad], rs)
+
+    not_before = crit("dep", "deprecation_date", ">=", "2027-06-01", "date")
+    in_us = crit("res", "data_residency", "in", ["US"], "ISO 3166-1 alpha-2")
+    later = crit("later", "deprecation_date", ">=", None, "date", designation="weighted", weight=1)
+    any_ctx = crit("ctx", "context_window", "==", None, "tokens", designation="weighted", weight=1)  # CR 1.3.8
+    _, hard, weighted, _ = c114.distribute_confirmed_mapping([not_before, in_us, later, any_ctx], rs)
+
+    def fig(value, unit):
+        return {"value": value, "unit": unit, "source_id": "https://example.com", "collection_date": "2026-11-01",
+                "stale": False}
+
+    cands = [{"model_id": m, "deprecation_date": fig(d, "date"), "data_residency": fig(r, "ISO 3166-1 alpha-2"),
+              "context_window": fig(200000, "tokens")}
+             for m, d, r in (("a", "2027-09-01", ["US"]), ("b", "2027-01-01", ["US"]), ("c", "2028-01-01", ["EU"]),
+                             ("d", "2028-03-01", ["US"]))]
+    eligible, excluded = f13.apply_hard_constraints(cands, hard_constraints=hard)
+    assert [c["model_id"] for c in eligible] == ["a", "d"]
+    assert {e["model_id"] for e in excluded} == {"b", "c"}
+    ranking = f14.score_and_rank_candidates(cands, weighted_criteria=weighted)  # dates scored, no TypeError
+    assert [e["model_id"] for e in ranking][:2] == ["d", "c"]
