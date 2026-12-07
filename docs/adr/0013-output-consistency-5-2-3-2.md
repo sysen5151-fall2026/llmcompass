@@ -27,9 +27,11 @@ possible, without making the result weaker.
     would be weaker).
 - **Reported only.** `output_consistency` is not a known metric, so a criterion can't use it
   and the criteria mapper's vocabulary doesn't change.
-- **Shape.** `risk_report` gains a fourth field, `output_consistency`: the percentage, or
+- **Shape.** `risk_report` gains a fourth field, `answer_consistency`: the percentage, or
   `unknown` when no figure is entered. It also gets a plain-language basis, as 5.2.3.1's
-  fields do (SR 2.1.6). The signature is unchanged.
+  fields do (SR 2.1.6). The signature is unchanged. The key is not `output_consistency`,
+  because SPEC 2 field names are restricted terms in business-facing output (SR 2.1.6), the
+  same way `deprecation_risk` is reported from `deprecation_date`.
 
 ## Consequences
 

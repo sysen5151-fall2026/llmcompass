@@ -434,7 +434,7 @@ until its function exists.
 | `validate_criterion(criterion)` (raises ValueError) | provide_llm_selection_decision_support | 5.1.6.1 |
 | `monthly_cost(candidate, requests_per_day, input_tokens, output_tokens) -> float` | provide_llm_selection_decision_support | 5.2.1.1 |
 | `tradeoff_summaries(result) -> {model_id: {other_id: {"gains", "gives_up"}}}` | provide_llm_selection_decision_support | 5.2.2.1 |
-| `risk_report(candidate, *, catalog=None, today=None) -> {"vendor_dependence", "switching_cost", "deprecation_risk", "output_consistency", "basis"}` (`output_consistency` added 2026-12-07, ADR-0013) | provide_llm_selection_decision_support | 5.2.3.1, 5.2.3.2 |
+| `risk_report(candidate, *, catalog=None, today=None) -> {"vendor_dependence", "switching_cost", "deprecation_risk", "answer_consistency", "basis"}` (`answer_consistency` added 2026-12-07, ADR-0013: the 5.2.3.2 value, from the `output_consistency` figure; named apart from it because SPEC 2 field names are restricted terms under SR 2.1.6) | provide_llm_selection_decision_support | 5.2.3.1, 5.2.3.2 |
 | `over_capability(result, candidates, criteria, usage) -> {model_id: premium_usd}` | provide_llm_selection_decision_support | 5.2.4.1 |
 
 Operator-effort criteria (5.1.5.2, 5.3.1.1) are checked from timed walkthroughs

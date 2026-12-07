@@ -92,10 +92,10 @@ def test_SN_PO_04_5_2_3_2_output_consistency_reported(candidates, criteria, toda
     assert result["ranked"]
     for entry in result["ranked"]:
         report = risk_report(by_id[entry["model_id"]], catalog=pool, today=today)
-        assert report.get("output_consistency") is not None, entry["model_id"]
-        assert isinstance(report["basis"]["output_consistency"], str) and report["basis"]["output_consistency"]
-    assert risk_report(by_id["model-c"], catalog=pool, today=today)["output_consistency"] == 92.5
-    assert risk_report(by_id["model-b"], catalog=pool, today=today)["output_consistency"] == "unknown"
+        assert report.get("answer_consistency") is not None, entry["model_id"]
+        assert isinstance(report["basis"]["answer_consistency"], str) and report["basis"]["answer_consistency"]
+    assert risk_report(by_id["model-c"], catalog=pool, today=today)["answer_consistency"] == 92.5
+    assert risk_report(by_id["model-b"], catalog=pool, today=today)["answer_consistency"] == "unknown"
 
 
 def test_SN_PO_04_5_2_3_2_output_consistency_is_a_checked_manual_entry():

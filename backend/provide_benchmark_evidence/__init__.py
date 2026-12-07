@@ -24,7 +24,7 @@ BENCHMARK_MAP = json.loads((SAMPLE_DATA / "benchmark_map.json").read_text())["be
 BENCHMARK_IDS = {bid: (*b["stored"], b["unit"]) for bid, b in BENCHMARK_MAP.items()}
 # SPEC section 2 -- manual-entry fields (data residency, retention, deprecation), one entry per
 # catalog model with its source, or a gap with the reason (sample_data/manual_entries.json).
-MANUAL_FIELDS = ("data_residency", "data_retention", "deprecation_date")
+MANUAL_FIELDS = ("data_residency", "data_retention", "deprecation_date", "output_consistency")
 
 # SPEC section 2 unit vocabulary (Ch. 13 INT-04, ADR-0012, contract A43): a figure's unit is the code
 # of its field (the SPEC 2 unit column) or of its benchmark (benchmark_map.json); prose goes in `note`.
@@ -46,14 +46,21 @@ METRIC_KINDS = {metric: "number" for metric in METRIC_UNITS} | {"data_residency"
 METRIC_RANGES = {"input_price": (0, None), "output_price": (0, None), "context_window": (1, None),
                  "latency_p50": (0, None), "data_retention": (0, None)} | {
     bid: tuple(b["range"]) for bid, b in BENCHMARK_MAP.items() if "range" in b}
+# SN-PO-04 / 5.2.3.2 (ADR-0013, contract A50): a manual-entry figure reported by F.1 risk_report only.
+# Not a known metric, so it stays out of METRIC_UNITS and no criterion uses it.
+REPORT_FIELD_UNITS = {"output_consistency": "percent"}
 RESIDENCY_CODE = re.compile(r"[A-Z]{2}")  # ISO 3166-1 alpha-2 form; EU is the reserved code (SPEC 2)
 
 
 def unit_problem(metric: str, fig: dict) -> Optional[str]:
     """Why a figure's unit is not its metric's code (Ch. 13 INT-04), or None when it is."""
-    expected = METRIC_UNITS.get(metric)
+    expected = METRIC_UNITS.get(metric, REPORT_FIELD_UNITS.get(metric))
     if expected is not None and fig.get("unit") != expected:
         return f"unit {fig.get('unit')!r} is not the SPEC 2 unit {expected!r}"
+    value = fig.get("value")
+    if metric == "output_consistency" and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                           or not 0 <= value <= 100):
+        return f"value {value!r} is not a percent from 0 to 100"  # SPEC section 2 (ADR-0013): a gap
     return None
 
 
