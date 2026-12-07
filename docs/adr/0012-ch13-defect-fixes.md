@@ -34,8 +34,11 @@ Team decisions (2026-12-07):
 - **Criterion unit (INT-03, A44).** When the threshold is not null, `unit` must equal the
   metric's code. A null threshold only says "higher or lower is better", so its unit is not
   checked (CR 1.3.8 test). A metric with no vocabulary entry (a custom known metric, CR 1.1.2)
-  is not checked. Both C.1.1.2 and C.1.1.4 check the unit. On the review page, a hand-added row
-  with a blank unit gets its metric's unit.
+  is not checked. A blank unit means the metric's unit, and C.1.1.2 fills in the code. A live
+  check on 2026-12-07 found that the pinned model leaves `data_residency`'s unit blank, even
+  after a feedback retry. Only a different unit, such as W3's "thousand tokens", is invalid.
+  Both C.1.1.2 and C.1.1.4 check the unit. On the review page, a hand-added row with a blank
+  unit gets its metric's unit the same way.
 - **Operator by value type (INT-05, A45).** Number metrics allow `>=`, `<=` and `==` with a
   number or null. The list metric (`data_residency`) allows `in` with a list of strings. The
   date metric (`deprecation_date`) allows `>=`, `<=` and `==` with a `YYYY-MM-DD` string or

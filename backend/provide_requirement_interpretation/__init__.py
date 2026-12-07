@@ -94,11 +94,17 @@ def _metric_list() -> str:
     return "\n".join(lines)
 
 
-def build_prompt(interpretation_request: dict) -> str:
-    # SPEC section 3 "Adapter" -- the prompt template the product sends
-    return PROMPT_TEMPLATE.read_text().format(metrics=_metric_list(),
-                                              requirement_id=interpretation_request["requirement_id"],
-                                              text=interpretation_request["text"])
+RETRY_FEEDBACK = ("\n\nYour previous reply for this requirement was rejected: {problem}. "
+                  "Reply again with one JSON object that follows every rule above.")
+
+
+def build_prompt(interpretation_request: dict, feedback: Optional[str] = None) -> str:
+    # SPEC section 3 "Adapter" -- the prompt template the product sends; on the one re-send after a
+    # reply rejected for its content, the validator's problem is appended (Ch. 13 INT-08, ADR-0012)
+    prompt = PROMPT_TEMPLATE.read_text().format(metrics=_metric_list(),
+                                                requirement_id=interpretation_request["requirement_id"],
+                                                text=interpretation_request["text"])
+    return prompt + RETRY_FEEDBACK.format(problem=feedback) if feedback else prompt
 
 
 def _check_local(base_url: str) -> None:
@@ -108,10 +114,10 @@ def _check_local(base_url: str) -> None:
         raise ValueError(f"LLM_RUNTIME_URL must point to a local runtime, not {host!r} (SR 2.2.1)")
 
 
-def propose_criteria(*, interpretation_request: dict) -> Optional[dict]:
+def propose_criteria(*, interpretation_request: dict, feedback: Optional[str] = None) -> Optional[dict]:
     """Function: F.8 -- Provide Requirement Interpretation. Signature from Chapter 4; body added in Lab Manual 8.5.
 
-    control: interpretation_request. out: proposed_criteria.
+    control: interpretation_request, feedback (the re-send's problem, Ch. 13 INT-08). out: proposed_criteria.
     Returns the parsed SPEC section 3 response, or None when the runtime times out, can't
     be reached, doesn't return a JSON object, or answers with a model other than the
     pinned one (ADR-0009). F.1.1 validates the schema rules and
@@ -122,7 +128,7 @@ def propose_criteria(*, interpretation_request: dict) -> Optional[dict]:
     _check_local(config["base_url"])
     body = {
         "model": config["model"],
-        "messages": [{"role": "user", "content": build_prompt(interpretation_request)}],
+        "messages": [{"role": "user", "content": build_prompt(interpretation_request, feedback)}],
         "temperature": config["temperature"],
         "seed": config["seed"],
         "max_tokens": config["max_tokens"],

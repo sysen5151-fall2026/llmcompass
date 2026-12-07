@@ -62,11 +62,13 @@ def unit_problem(metric, unit, threshold) -> Optional[str]:
     """Ch. 13 INT-03 (ADR-0012, contract A44): a criterion with a threshold states it in its metric's unit.
 
     A null threshold only says higher or lower is better, so its unit is not checked; nor is a metric
-    with no SPEC 2 unit code (a custom entry on a known metrics list passed in, CR 1.1.2).
+    with no SPEC 2 unit code (a custom entry on a known metrics list passed in, CR 1.1.2). A blank unit
+    means the metric's unit (the pinned model leaves residency's unit blank, live 2026-12-07); C.1.1.2
+    fills in the code. Only a different unit, such as "thousand tokens" (W3), is invalid.
     """
     from provide_benchmark_evidence import METRIC_UNITS
     expected = METRIC_UNITS.get(metric)
-    if threshold is None or expected is None or unit == expected:
+    if threshold is None or expected is None or unit in (expected, ""):
         return None
     return f"unit {unit!r} is not the unit of {metric} ({expected!r})"
 
@@ -207,6 +209,9 @@ def validate_proposed_criteria(proposed_criteria: Optional[dict], requirement_se
         for c in proposed_criteria["criteria"]:
             checked = copy.deepcopy(c)
             checked["requirement_id"] = requirement["requirement_id"]  # SR 1.2.4: the requirement it stands for
+            if checked["unit"] == "":  # Ch. 13 INT-03 (A44): a blank unit is the metric's unit code
+                from provide_benchmark_evidence import METRIC_UNITS
+                checked["unit"] = METRIC_UNITS.get(checked["metric"], "")
             criteria.append(checked)
         return {**result, "status": "proposed", "no_suitable_proxy": proposed_criteria["no_suitable_proxy"],
                 "criteria": criteria}
@@ -221,4 +226,6 @@ def validate_proposed_criteria(proposed_criteria: Optional[dict], requirement_se
         _failures[key] = failures
         status = "retry"
     _log.info("proposed criteria for %s invalid (%s): %s", key[0], problem, status)
-    return {**result, "status": status, "no_suitable_proxy": False, "criteria": []}
+    # Ch. 13 INT-08 (ADR-0012, contract A49): the problem travels with the result, so F.1.1 can name it
+    # in the re-send and the review page can show why a requirement needs manual entry.
+    return {**result, "status": status, "no_suitable_proxy": False, "criteria": [], "problem": problem}

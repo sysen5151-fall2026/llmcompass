@@ -45,12 +45,14 @@ def request_interpretation(stated_requirements: str) -> tuple[list, list]:
     return interpretation_requests, requirement_set
 
 
-def send_interpretation_request(interpretation_request: dict) -> Optional[dict]:
+def send_interpretation_request(interpretation_request: dict, *, feedback: Optional[str] = None) -> Optional[dict]:
     """Send one interpretation request (flow 2) to the language model runtime; return its response (flow 3).
 
     C.1.1.1 is the only component that calls the runtime (SPEC 7), so this is the single call site.
     Returns the parsed SPEC 3 response, or None on timeout / unreachable runtime / non-JSON reply;
     the response is unchecked here -- C.1.1.2 validates it.
+    feedback: on the one re-send, why the previous reply was rejected (Ch. 13 INT-08, ADR-0012); it goes
+    into the adapter's prompt, so the request itself stays exactly {requirement_id, text}.
     raises: ValueError when the request is not in SPEC 3 form or the runtime is not local.
     """
     # CR 2.3.1 Model contract (SR 2.3.1) / CR 1.3.7: send only the SPEC 3 request form.
@@ -70,4 +72,4 @@ def send_interpretation_request(interpretation_request: dict) -> Optional[dict]:
 
     _log.info("sending interpretation request %s", interpretation_request["requirement_id"])  # CR 1.2.3 request log
     # CR 1.1.3 Accept Proposed criteria (SR 1.1.4): the response is handed on as received.
-    return propose_criteria(interpretation_request=dict(interpretation_request))
+    return propose_criteria(interpretation_request=dict(interpretation_request), feedback=feedback)

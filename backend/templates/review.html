@@ -125,7 +125,8 @@
 
         {% if entry.status == "interpretation_failed" %}
           <p class="explain">The local model did not return a valid answer after two attempts
-            (status <code>interpretation_failed</code>). Nothing was filled in. Add the criteria below.</p>
+            (status <code>interpretation_failed</code>). Nothing was filled in. Add the criteria below.
+            {% if entry.problem %}Last problem: {{ entry.problem }}.{% endif %}</p>
         {% elif entry.no_suitable_proxy %}
           <p class="explain">None of the available metrics is a reasonable measure of this requirement,
             so the model proposed nothing. Add a criterion below if you know a suitable measure.</p>

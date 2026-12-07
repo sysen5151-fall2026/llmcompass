@@ -206,10 +206,11 @@ x-assumptions:
   - "A39. (SR 1.1.1 / CR 1.1.1 second sentence, team decision 2026-11-22; deviation log D-23(a), Innoslate item 16) A confirmed criteria mapping has at least one criterion (ConfirmedCriteriaMapping minItems 1). distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one; the web confirm step shows the review page again with the message, and nothing is ranked or stored."
   - "A47. (Ch. 13 INT-09, ADR-0012) A model reply has no keys besides those SPEC 3 lists, in the response or in a criterion (ProposedCriteria and ProposedCriterion additionalProperties false; requirement_id on a criterion is added by C.1.1.2, not sent by the runtime). C.1.1.2 is the one validator of a reply; the first-level validate_interpretation applies the same check."
   - "A43. (Ch. 13 INT-04, ADR-0012) Figure.unit is a unit code: the SPEC 2 Unit column for a candidate field or the benchmark's unit in benchmark_map.json (one table, provide_benchmark_evidence.METRIC_UNITS). Prose about a value goes in the optional Figure.note. F.7 rejects a figure whose unit is not its field's code when it builds a snapshot (refresh: a gap with the reason; seed: ValueError)."
-  - "A44. (Ch. 13 INT-03, ADR-0012) A proposed or confirmed criterion with a non-null threshold has unit equal to its metric's unit code (A43). A null threshold's unit is not checked, and neither is a metric with no code (a custom known metric). validateProposedCriteria treats a mismatch as an invalid reply; distributeConfirmedMapping raises ValueError / 422."
+  - "A44. (Ch. 13 INT-03, ADR-0012) A proposed or confirmed criterion with a non-null threshold has unit equal to its metric's unit code (A43). A blank unit means the metric's unit: validateProposedCriteria fills in the code (the pinned model leaves residency's unit blank, live 2026-12-07). A null threshold's unit is not checked, and neither is a metric with no code (a custom known metric). validateProposedCriteria treats a mismatch as an invalid reply; distributeConfirmedMapping raises ValueError / 422."
   - "A45. (Ch. 13 INT-05, ADR-0012) Operators by the metric's SPEC 2 value type (provide_benchmark_evidence.METRIC_KINDS): number metrics take >=, <=, == with a number or null; data_residency (list) takes in with a list of strings; deprecation_date (date) takes >=, <=, == with a YYYY-MM-DD string or null. == with null is valid on every metric. distributeConfirmedMapping raises ValueError / 422 otherwise; validateProposedCriteria applies only the operator rule (a YYYY-MM-DD string fits >= and <=), so the Technical Lead can correct a proposed threshold on review. applyHardConstraints compares dates in ISO order; scoreAndRankCandidates scores them by day number."
   - "A46. (CR 1.4.2 second sentence, Ch. 13 INT-11, ADR-0012) A non-null threshold lies in its metric's valid range (provide_benchmark_evidence.METRIC_RANGES: SPEC 2 fields, and benchmark_map.json range per benchmark); data_residency codes match [A-Z]{2}. validateProposedCriteria treats an out-of-range threshold as an invalid reply; distributeConfirmedMapping raises ValueError / 422 for an edited one."
   - "A48. (Ch. 13 INT-07, ADR-0012) Web route statuses outside this contract's internal operations are specified in docs/route-table.md 'Error responses': user input 422, no model data 503, configuration 500 with an operator message, any other failure 500 with a generic page. A ValueError from F.7 (provideModelData) is a configuration error, never a mapping error."
+  - "A49. (Ch. 13 INT-08, ADR-0012; SR 1.3.2 with SR 2.1.3) The re-send after a retry status is a feedback retry: when the rejected reply was a JSON object, the F.8 prompt for the one re-send ends with the ValidatedCriteria.problem; when there was no reply (None), the request is re-sent unchanged. The interpretation request stays exactly {requirement_id, text}; the feedback is an adapter prompt addition. The same input gives the same first reply, problem and second prompt, so retries stay repeatable."
 
 paths:
   /internal/propose-criteria-mapping/split-confirmed-mapping:
@@ -1330,6 +1331,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProposedCriterion"
+        problem:
+          type: string
+          description: >-
+            Present when status is retry or interpretation_failed: why the reply was
+            rejected. F.1.1 names it in the one re-send (feedback retry, A49).
 
     PresentedMapping:
       type: object

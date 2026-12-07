@@ -9,6 +9,7 @@ INT-04: figures carry unit codes; prose is in `note`; a manual entry with a pros
 INT-05: operators and thresholds suit the metric's value type (number, list, date); dates are compared and scored.
 INT-11 / CR 1.4.2 second sentence: an out-of-range threshold is invalid (W2: latency_p50 <= -1 s excluded all 14).
 INT-07: route errors by class (docs/route-table.md): configuration 500 with the mapping kept; unexpected 500 generic.
+INT-08: the re-send after a content failure names the problem (feedback retry); no reply is re-sent unchanged.
 Seed: the frozen pull in tests/fixtures/ can be stored as the api-mode snapshot without a key (README setup).
 """
 
@@ -270,3 +271,69 @@ def test_INT_07_unexpected_error_gets_the_generic_500_page(client, runtime, monk
     assert resp.status_code == 500
     assert "Something went wrong" in text_of(result)
     assert "internal detail" not in result
+
+
+def _prompt(body):
+    return "\n".join(str(m.get("content", "")) for m in body["messages"])
+
+
+def test_INT_08_content_failure_is_re_sent_with_the_problem_and_can_recover(runtime):
+    # SPEC 3 feedback retry (ADR-0012, contract A49); wbw.py W4-W7: identical re-sends failed twice
+    from provide_llm_selection_decision_support.propose_criteria_mapping import propose_mapping
+
+    wrong_unit = {**COST, "unit": "USD"}
+    runtime["replies"] = [valid(wrong_unit), valid(COST)]
+    presented, _ = propose_mapping("Keep operating cost low.")
+    entry = presented["requirements"][0]
+    assert entry["status"] == "proposed"
+    first, second = (_prompt(b) for b in runtime["requests"])
+    assert "was rejected" not in first
+    assert second.startswith(first)
+    assert "was rejected: unit 'USD' is not the unit of input_price" in second
+    for body in runtime["requests"]:  # SR 2.1.3: both sends stay repeatable
+        assert body["temperature"] == 0 and body["seed"] == 5151
+
+
+def test_INT_08_second_failure_is_interpretation_failed_with_the_problem_shown(runtime):
+    from provide_llm_selection_decision_support.propose_criteria_mapping import propose_mapping
+
+    runtime["replies"] = [valid({**COST, "extra": 1}), valid({**COST, "extra": 1})]
+    presented, _ = propose_mapping("Keep operating cost low.")
+    entry = presented["requirements"][0]
+    assert entry["status"] == "interpretation_failed"
+    assert "keys" in entry["problem"]
+    assert len(runtime["requests"]) == 2
+
+
+def test_INT_08_no_reply_is_re_sent_unchanged(monkeypatch):
+    import importlib
+
+    c111 = importlib.import_module(
+        "provide_llm_selection_decision_support.propose_criteria_mapping.request_interpretation")
+    from provide_llm_selection_decision_support.propose_criteria_mapping import propose_mapping
+
+    calls = []
+
+    def fake_send(request, *, feedback=None):
+        calls.append(feedback)
+        return None  # timeout / unreachable
+
+    monkeypatch.setattr(c111, "send_interpretation_request", fake_send)
+    presented, _ = propose_mapping("Keep operating cost low.")
+    assert presented["requirements"][0]["status"] == "interpretation_failed"
+    assert calls == [None, None]
+
+
+def test_INT_03_blank_unit_means_the_metric_unit_and_is_filled_in():
+    # A44 (ADR-0012): the pinned model leaves residency's unit blank (live 2026-12-07); not a different unit
+    import importlib
+
+    c112 = importlib.import_module(
+        "provide_llm_selection_decision_support.propose_criteria_mapping.validate_proposed_criteria")
+    rs = [{"requirement_id": "REQ-1", "text": "Process data that may not leave the United States."}]
+    crit = {"criterion_id": "c1", "metric": "data_residency", "operator": "in", "threshold": ["US"], "unit": "",
+            "proxy_strength": "strong", "category": "compliance", "rationale": "Residency."}
+    result = c112.validate_proposed_criteria({"requirement_id": "REQ-1", "no_suitable_proxy": False,
+                                              "criteria": [crit]}, rs)
+    assert result["status"] == "proposed"
+    assert result["criteria"][0]["unit"] == "ISO 3166-1 alpha-2"
