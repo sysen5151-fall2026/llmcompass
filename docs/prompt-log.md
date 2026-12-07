@@ -9,6 +9,8 @@ tool, what was asked, what came out of it.
 
 **Prompt:** Reviewed the course's Student Handout 
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-09-08 — Daniel Distor — Claude Code
@@ -58,6 +60,8 @@ scaffold the missing no-op entry point.
 - Repo is named `lab-project`, not for the team — unclear if that's fixed by
   the instructor's starter repo or something the team should rename.
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-09-09 — Daniel Distor — Claude Code
@@ -67,6 +71,8 @@ scaffold the missing no-op entry point.
 worked example) disagree on the ADR path — `docs/decisions/` vs. `docs/adr/`. Per the
 professor (asked directly), followed the Lab Manual: moved the ADR and rewrote it to
 match the worked example's field structure and content expectations.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 
 ---
@@ -82,6 +88,8 @@ wrong in every file that recorded it.
   IDE row changed from "VS Code (Cursor rejected)" to "VS Code, Cursor — team uses
   both." Team & tool ownership table already listed Cursor for Daniel and Allyanna
   and VS Code for Khai, so no change needed there.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -108,6 +116,8 @@ so one call travels the whole path, per the same section's Build Steps.
   the eight stub functions in the order from `docs/walking-skeleton.md` and prints
   the resulting decision record. Verified with `python3 backend/app.py`.
 - No error handling, retries, or real logic added, per the increment's scope.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 
 ---
@@ -139,6 +149,8 @@ placeholders.
   likely error.
 - Verified with `python3 backend/app.py`.
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-09-19 — Daniel Distor — Claude Code
@@ -167,6 +179,8 @@ the new version.
   direct label position (UC.1.10/1.11 and UC.1.17/1.18); resolved by numeric
   order and by which reading made semantic sense, flagged in
   `docs/walking-skeleton.md` for a quick visual confirmation in Innoslate.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -202,6 +216,8 @@ whether anything in the project is inconsistent.
 mention a Product Owner. Left as-is initially since that text is supposed to
 be copied verbatim from Innoslate, not authored here.
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-09-19 — Daniel Distor — Claude Code
@@ -217,6 +233,8 @@ open item above.
   Owner paragraph built from the verbatim Innoslate description above.
 - `docs/context.md` — Product Owner's (C.5) inbound interface updated from
   TBD to the same description; no longer an open item.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -263,6 +281,8 @@ and doc updates.
 `test_SN_TL_01_5_1_1_1_accepts_text_requirement` and the SPEC 5.1.3.2 record
 test stay red. The section 4 signatures for `receive_requirements` and
 `generate_decision_record` now differ from the skeleton's.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -327,6 +347,8 @@ decision record (UC.1.18) with all six SPEC sections.
   editing criteria and weights (UC.1.6/1.9), model selection (UC.1.17), and the
   record's summary, limitations and next action. Storing, retrieving and
   re-running records (5.1.3.3, 5.1.5.1, 5.1.5.2) aren't built.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -393,6 +415,8 @@ function's verb phrase. Generation prompts: prompts/2026-10-22-icom-signatures.m
   with the CLAUDE.md rule. The team should decide.
 - `confirm_mapping` and `select_model` (STUBs for the Technical Lead) still sit
   in the F.1 module and move to F.6 in Chapter 5.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -488,6 +512,8 @@ open items this resolves. Prompts:
     - moving `confirm_mapping`/`select_model` to F.6, which would change
       `test_walking_skeleton.py`'s imports (forbidden this increment)
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-10-28 — KhaiXin30 — Claude Code (Opus 5.5)
@@ -555,6 +581,8 @@ F.1, 2026-10-26), update the relevant documents, and log the work.
   - F.8 stub (5.1.1.2 reference set)
   - 5.2.x Product Owner functions
   - 5.1.5.1 strict-xfail XPASS
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -642,6 +670,8 @@ open item from the 6.4 audit) needed a fix. After the explanation, asked to fix 
 - `docs/route-table.md`, `docs/PLAN.md`: the finding is marked resolved.
 - Verified: two full pytest runs leave `data/decision_records/` empty. Results are
   unchanged: 93 passed, 15 failed, same failing set.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -793,6 +823,8 @@ in `.env` was used for one pull. The key was never printed or written.
 - The catalog is still 3 models in file mode, so SR 1.2.1 and 1.4.1 stay red until api
   mode is built.
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-10-30 — KhaiXin30 — Claude Code (Opus 5.5)
@@ -819,6 +851,8 @@ of the product build.
   connected" (p7), and the NFRs are to be allocated in it (p8). The manual says not to
   start until they exist.
 - Verified: pytest gives 93 passed, 15 failed, the same failing set.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -956,6 +990,8 @@ open Chapter 8 item: the live pull ("real data flows from the real source", Lab 
 - The tests and CI stay in file mode (3 models), so SR 1.2.1 and 2.1.1 are red there.
 - SCENARIO_01's `aa_omniscience_index` has no live source (SPEC §5 Q12).
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-11-03 — Allyanna Panganiban — Claude Code (Opus 5.5)
@@ -1062,6 +1098,8 @@ to explain (the Technical Lead's responsibilities, hard vs weighted, error handl
   unit), found in rehearsal.
 
 **Still open:** the failure path has not been rehearsed; timed walkthroughs not yet logged.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -1216,6 +1254,8 @@ the measured build.
 - Team call: a shared team server for EC.5 conflicts with the loopback-only SR 2.2.1 guard.
 - The new `test_SR_*` tests sit outside `tests/test_system_requirements.py` (naming rule).
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-11-22 — Khai Xin Kuan — Claude Code (Opus 5.5)
@@ -1260,6 +1300,8 @@ than edit it.
   on the page.
 - Nothing is committed or pushed yet.
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-11-22 — Khai Xin Kuan — Claude Code (Opus 5.5)
@@ -1299,6 +1341,8 @@ proposed Innoslate item 16). Asked for the exact Innoslate text and the build.
 - Enter both sentences in Innoslate and re-export, so SPEC's "to be entered" notes can be
   replaced with verbatim text.
 - Nothing is committed or pushed yet.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -1371,6 +1415,8 @@ are cross-referenced in the register only, not entered in Innoslate.
 - Team: add the ADR-0010 exchanges to IDEF0 A1, or accept the divergence.
 - Report 4.5: Table 21 results, Figure 13 (PR #4), the R6 typo, and the 4.5.1 Innoslate wording.
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
@@ -1417,6 +1463,8 @@ Finally, speed up the run, which takes a long time to load the criteria.
   because it voids the trade study's 150/150 validity measurement.
 - Nothing from this session is committed beyond the merge. The merge is not pushed.
 
+**Reviewed by:** ____ (to be filled by a team member)
+
 ---
 
 ## 2026-11-28 — Khai Xin Kuan — Claude Code (Opus 5.5)
@@ -1448,6 +1496,8 @@ new "one per line" instruction, and asked what "Requested but not compared" mean
 
 **Still open:**
 - Nothing from either 2026-11-28 entry is committed or pushed beyond the merge commit 703028f.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -1481,6 +1531,8 @@ asked to build the two that are fully specified.
 - The UI has no fields yet for requests/day and tokens per request, so the cost figures are not shown
   in the app.
 - These changes are not committed.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
@@ -1561,6 +1613,8 @@ as proposed in defects.md.
 - The team should review ADR-0012's choices beyond the four decisions: a blank unit means the
   metric's unit; a null threshold is not unit-checked; the value-type check is in C.1.1.4 only; the
   residency code is `ISO 3166-1 alpha-2`; a non-local `LLM_RUNTIME_URL` keeps 200.
+
+**Reviewed by:** ____ (to be filled by a team member)
 
 ---
 
