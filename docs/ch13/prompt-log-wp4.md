@@ -14,7 +14,7 @@
 LM Studio was not to be started or installed. No existing file was to be edited, no git state changed,
 and no other process killed.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan
 
 **Output:**
 - `docs/ch13/clean-machine-setup.md`:
@@ -59,6 +59,21 @@ and no other process killed.
   pip resolved on 2026-12-06.
 - The LM Studio steps (download name, identifier check, first-call delay) are taken from ADR-0009,
   `.env.example`, docs/deployment.md and demo-milestone-2.md, not run.
+
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 The grader has no key, so `file` mode is the grader's path: **superseded**. The default stays
+  `api` (ADR-0007), and `python -m provide_benchmark_evidence seed` stores the frozen 14-model pull
+  without a key (INT-02 fix, clean-machine-setup.md:14).
+- 2 `allyanna` UI labels in the demo: **resolved**. `allyanna` is merged into `main` (2f5ddfa).
+- 3 Versions as pip resolved on 2026-12-06: **superseded**. Pins adopted: `backend/requirements.txt`
+  and `requirements-dev.txt`, CI uses them (8f0cbd2).
+- 4 LM Studio steps taken from docs, not run: **superseded** in part.
+  - The live UC.1 run passed (PLAN Ch. 13 progress 2026-12-06).
+  - **Open:** the 4 demo-uc1.md rows still read "not verified (needs LM Studio)".
+- Team decisions listed below, status at review:
+  - Done: pins, seed instead of a grader key, `backend/.venv` untracked, port fix (INT-01),
+    `LookupError` in /confirm (INT-02), UC.8 in the build (Allyanna, 2026-12-06).
+  - **Open:** a teammate repeats the setup on a clean machine.
 
 **Still open:**
 - A teammate repeats the corrected setup on their own machine (Lab Manual: "a machine that has never
