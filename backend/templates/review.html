@@ -84,7 +84,7 @@
   </div>
   <div class="usage">
     <p><strong>Must pass:</strong> a model that does not meet it is excluded from the ranking.</p>
-    <p><strong>Scored:</strong> counts toward the score, in proportion to its weight.</p>
+    <p><strong>Scored:</strong> counts toward the score, in proportion to its weight (0 to 100).</p>
   </div>
 
   {% if error %}
@@ -155,7 +155,7 @@
                   <option value="weighted" {% if d == "weighted" %}selected{% endif %}>Scored</option>
                   <option value="hard" {% if d == "hard" %}selected{% endif %}>Must pass</option>
                 </select></td>
-              <td class="c-weight" data-label="Weight"><input type="number" step="any" min="0" class="num" name="weight_{{ n }}" value="1"
+              <td class="c-weight" data-label="Weight"><input type="number" step="any" min="0" max="100" class="num" name="weight_{{ n }}" value="1"
                          aria-label="Weight for {{ c.metric }}"></td>
             </tr>
             {% set ns.n = ns.n + 1 %}
@@ -185,7 +185,7 @@
                 <option value="weighted">Scored</option><option value="hard">Must pass</option>
               </select></div>
             <div><label for="new_{{ k }}_weight">Weight</label>
-              <input type="number" step="any" min="0" id="new_{{ k }}_weight" name="new_{{ k }}_weight" value="1"></div>
+              <input type="number" step="any" min="0" max="100" id="new_{{ k }}_weight" name="new_{{ k }}_weight" value="1"></div>
           </div>
           <p class="helper">Leave Metric unselected to add nothing. For the "in" operator, separate values with commas.</p>
         </details>

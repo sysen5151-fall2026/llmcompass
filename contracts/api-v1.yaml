@@ -181,7 +181,7 @@ x-assumptions:
   - "A17. Candidate schema requires only model_id; SPEC 2 'required' fields (vendor, model_name, input_price, output_price, context_window) are listed in x-source-required as an obligation on the source, while a missing figure is handled by the SPEC 2 missing-value rules (score 0 / missing_data exclusion), not rejected at F.1.2."
   - "A18. Empty model data (nothing stored at all) is rejected by receiveModelData with LookupError / 404 'no model data available', so nothing is ranked (SPEC 2 'Source unavailable')."
   - "A19. Stated requirements in the decision basis and record are either the plain text as stated or {requirement_id, text} (the SR 1.4.1.7 fixture uses plain text)."
-  - "A20. Weights are non-negative numbers keyed by criterion_id and need not sum to 1 (no renormalisation, SPEC 5 Q5)."
+  - "A20. Weights are numbers from 0 to 100 inclusive (swing-weight scale; Ch. 13 INT-10, ADR-0012), keyed by criterion_id, and need not sum to 1 (no renormalisation, SPEC 5 Q5; CR 2.1.2). A weight outside 0-100 is ValueError / 422 at distributeConfirmedMapping and splitConfirmedMapping. Sensitivity factors (A7) may take a varied weight past 100; that weight is internal to F.1.5."
   - "A21. record_id is an opaque non-empty string assigned by F.1.7; the record is persisted so retrieveDecisionRecord returns it unchanged after a restart (SR 1.4.1.7). retrieveDecisionRecord is included although it carries no internal flow, because SR 1.4.1.7 verifies it."
   - "A22. selected_model null means the Technical Lead made no selection (UC.1 alternate flow 15a); a non-null selection must be one of the ranked model_ids, else ValueError / 422."
   - "A23. The selection rationale's unstable_pairs duplicates sensitivity.unstable_pairs for parity with the presented view; F.1.7 reads the sensitivity section."
@@ -1189,7 +1189,8 @@ components:
         weight:
           type: number
           minimum: 0
-          description: Dimensionless; required when designation is weighted (A20).
+          maximum: 100
+          description: Dimensionless, 0 to 100; required when designation is weighted (A20).
 
     ConfirmedCriteriaMapping:
       type: array
@@ -1674,10 +1675,11 @@ components:
 
     Weights:
       type: object
-      description: criterion_id -> weight of each weighted criterion; dimensionless (A20).
+      description: criterion_id -> weight of each weighted criterion; dimensionless, 0 to 100 (A20).
       additionalProperties:
         type: number
         minimum: 0
+        maximum: 100
 
     DecisionBasis:
       type: object

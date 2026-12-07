@@ -6,6 +6,7 @@ from typing import Optional
 from .validate_proposed_criteria import OPERATORS, resolve_known_metrics, threshold_fits
 
 DESIGNATIONS = frozenset({"hard", "weighted"})
+MAX_WEIGHT = 100  # contract A20 (Ch. 13 INT-10, ADR-0012): weights are 0 to 100
 
 
 def _check_criterion(criterion, known: frozenset) -> None:
@@ -27,6 +28,8 @@ def _check_criterion(criterion, known: frozenset) -> None:
         weight = criterion.get("weight")
         if not isinstance(weight, (int, float)) or isinstance(weight, bool) or weight < 0:
             raise ValueError(f"criterion {cid}: a weighted criterion needs a non-negative numeric weight (A20)")
+        if not weight <= MAX_WEIGHT:  # Ch. 13 INT-10 (ADR-0012): bounded scale, so scores stay finite
+            raise ValueError(f"criterion {cid}: weight {weight} is above {MAX_WEIGHT}; use 0 to {MAX_WEIGHT} (A20)")
 
 
 def distribute_confirmed_mapping(confirmed_criteria_mapping: list, requirement_set: list, *,

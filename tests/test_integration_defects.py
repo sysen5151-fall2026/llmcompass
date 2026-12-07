@@ -3,6 +3,7 @@
 INT-02: SPEC section 2 "Source unavailable" -- no stored model data: say so and do not rank (not HTTP 500).
 INT-06: a threshold the model data cannot compare goes back to the review page (422), not HTTP 500.
 INT-09: a reply with a key SPEC 3 does not list is invalid everywhere; the adapter schema forbids it too.
+INT-10: a weight outside 0-100 is rejected (contract A20), so two huge weights cannot give inf scores.
 Seed: the frozen pull in tests/fixtures/ can be stored as the api-mode snapshot without a key (README setup).
 """
 
@@ -73,3 +74,24 @@ def test_INT_09_extra_keys_rejected_by_one_validator_and_forbidden_in_the_adapte
         c112._failures.clear()
     assert RESPONSE_SCHEMA["additionalProperties"] is False
     assert RESPONSE_SCHEMA["properties"]["criteria"]["items"]["additionalProperties"] is False
+
+
+def test_INT_10_weight_above_100_rejected_at_c114_and_on_the_review_page(client, runtime):
+    # Contract A20 (ADR-0012): weights are 0 to 100; 1e308 used to give inf scores
+    import importlib
+
+    c114 = importlib.import_module(
+        "provide_llm_selection_decision_support.propose_criteria_mapping.distribute_confirmed_mapping")
+    rs = [{"requirement_id": "REQ-1", "text": "Keep cost low."}]
+    crit = {**COST, "requirement_id": "REQ-1", "designation": "weighted"}
+    c114.distribute_confirmed_mapping([{**crit, "weight": 100}], rs)  # the bound itself is valid
+    for weight in (100.5, 1e308):
+        with pytest.raises(ValueError, match="0 to 100"):
+            c114.distribute_confirmed_mapping([{**crit, "weight": weight}], rs)
+
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep cost low.")
+    resp, result = confirm(client, pending_of(page), keep_0="on", designation_0="weighted", weight_0="1e308",
+                           threshold_0="5")
+    assert resp.status_code == 422
+    assert "0 to 100" in text_of(result)

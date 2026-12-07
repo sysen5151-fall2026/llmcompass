@@ -51,6 +51,9 @@ def validate_criterion(criterion: dict) -> None:
     weight = criterion.get("weight")
     if criterion["designation"] == "weighted" and (isinstance(weight, bool) or not isinstance(weight, (int, float))):
         raise ValueError(f"{criterion.get('criterion_id')}: a weighted criterion needs a numeric weight.")
+    # Contract A20 (Ch. 13 INT-10, ADR-0012): a weight is 0 to 100
+    if criterion["designation"] == "weighted" and not 0 <= weight <= 100:
+        raise ValueError(f"{criterion.get('criterion_id')}: weight {weight} is outside 0 to 100.")
 
 
 def request_interpretation(stated_requirements: str) -> dict:

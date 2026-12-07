@@ -329,7 +329,8 @@ below), retry once. If it fails again, mark the requirement `interpretation_fail
 and let the Technical Lead enter criteria by hand. Don't drop the requirement and
 don't make up criteria.
 
-All proposed criteria need Technical Lead confirmation (UC.1.9) before ranking.
+All proposed criteria need Technical Lead confirmation (UC.1.9) before ranking. A weighted
+criterion's weight is a number from 0 to 100 (swing-weight scale; Ch. 13 INT-10, ADR-0012).
 
 ### Adapter (Lab Manual 8.5, 2026-11-03)
 
