@@ -1630,3 +1630,19 @@ then a regression test in tests/test_integration_defects.py.
 - To do by hand: re-seed or refresh the local snapshot (`python -m provide_benchmark_evidence
   refresh`), so stored figures carry unit codes and notes. Enter the CR 1.4.2 second sentence
   in Innoslate.
+
+## SN-PO-04 output consistency: new StR 5.2.3.2 (2026-12-07)
+
+Decisions and rules: ADR-0013 (answers SPEC 5 Q1). Builds on Allyanna's 5.2.3.1 `risk_report`
+(commit 44f8744), unchanged. Contract v1.7.0, A50. One new Innoslate item (no IDEF0 change).
+
+| Step | Change |
+|---|---|
+| 1 | SPEC 1 (5.2.3.2), 2 (`output_consistency`), 4, 5 Q1, 6; contract A50; stubs regenerated |
+| 2 | Tests first, red: 5.2.3.2 in `risk_report`; C.7 loads the figure, a bad unit or value is a gap |
+| 3 | C.7: `output_consistency` manual-entry figure (not a known metric) |
+| 4 | F.1.6 `risk_report`: fourth field with a plain-language basis (SR 2.1.6) |
+| 5 | docs/traceability.md |
+
+Follow-ups (team): measure and enter `output_consistency` per catalog model (source + date),
+`unknown` until then; enter the 5.2.3.2 item in Innoslate.
