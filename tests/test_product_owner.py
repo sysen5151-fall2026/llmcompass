@@ -1,5 +1,6 @@
 """Acceptance tests for the Product Owner needs (SN-PO-01 to SN-PO-07). See SPEC.md section 1."""
 
+import importlib
 import json
 
 import pytest
@@ -74,6 +75,41 @@ def test_SN_PO_04_5_2_3_1_risk_fields_reported(candidates):
         report = risk_report(c)
         for field in ("vendor_dependence", "switching_cost", "deprecation_risk"):
             assert report.get(field) is not None, (c["model_id"], field)
+
+
+def test_SN_PO_04_5_2_3_2_output_consistency_reported(candidates, criteria, today):
+    # 5.2.3.2 (ADR-0013): the hand-entered percentage, or "unknown"; never null; with a basis
+    import copy
+
+    from conftest import figure
+    rank = impl("provide_llm_selection_decision_support", "rank")
+    risk_report = impl("provide_llm_selection_decision_support", "risk_report")
+
+    pool = copy.deepcopy(candidates)
+    by_id = {c["model_id"]: c for c in pool}
+    by_id["model-c"]["output_consistency"] = figure(92.5, "percent")
+    result = rank(pool, criteria, today)
+    assert result["ranked"]
+    for entry in result["ranked"]:
+        report = risk_report(by_id[entry["model_id"]], catalog=pool, today=today)
+        assert report.get("output_consistency") is not None, entry["model_id"]
+        assert isinstance(report["basis"]["output_consistency"], str) and report["basis"]["output_consistency"]
+    assert risk_report(by_id["model-c"], catalog=pool, today=today)["output_consistency"] == 92.5
+    assert risk_report(by_id["model-b"], catalog=pool, today=today)["output_consistency"] == "unknown"
+
+
+def test_SN_PO_04_5_2_3_2_output_consistency_is_a_checked_manual_entry():
+    # SPEC section 2 (ADR-0013, contract A50): a manual-entry figure in percent 0-100, reported
+    # only; another unit or a value outside 0-100 is a gap.
+    evidence = importlib.import_module("provide_benchmark_evidence")
+    known = impl("provide_llm_selection_decision_support", "KNOWN_METRICS")
+    ok = {"value": 92.5, "unit": "percent", "source_id": "https://example.com", "collection_date": "2026-12-01"}
+    assert "output_consistency" in evidence.MANUAL_FIELDS
+    assert evidence.unit_problem("output_consistency", ok) is None
+    assert evidence.unit_problem("output_consistency", {**ok, "unit": "%"})
+    assert evidence.unit_problem("output_consistency", {**ok, "value": 120})
+    assert evidence.unit_problem("output_consistency", {**ok, "value": "high"})
+    assert "output_consistency" not in known
 
 
 # SN-PO-06 -------------------------------------------------------------------
