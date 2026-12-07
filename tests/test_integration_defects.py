@@ -8,6 +8,7 @@ INT-03: a criterion with a threshold must use its metric's unit (W3: 128 "thousa
 INT-04: figures carry unit codes; prose is in `note`; a manual entry with a prose unit becomes a gap.
 INT-05: operators and thresholds suit the metric's value type (number, list, date); dates are compared and scored.
 INT-11 / CR 1.4.2 second sentence: an out-of-range threshold is invalid (W2: latency_p50 <= -1 s excluded all 14).
+INT-07: route errors by class (docs/route-table.md): configuration 500 with the mapping kept; unexpected 500 generic.
 Seed: the frozen pull in tests/fixtures/ can be stored as the api-mode snapshot without a key (README setup).
 """
 
@@ -237,3 +238,35 @@ def test_INT_11_in_range_thresholds_and_the_eu_code_stay_valid():
     for metric, threshold in (("latency_p50", 0), ("context_window", 1), ("aa_omniscience_index", -100),
                               ("intelligence_index", 100), ("data_residency", ["US", "EU", "DE"])):
         assert c112.range_problem(metric, threshold) is None, metric
+
+
+def test_INT_07_bad_benchmark_source_is_a_configuration_error_not_a_mapping_error(client, runtime, monkeypatch):
+    # docs/route-table.md "Error responses" (ADR-0012, contract A48); step4_api.py route_errors
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep cost low.")
+    monkeypatch.setenv("BENCHMARK_SOURCE", "bogus")
+    resp, result = confirm(client, pending_of(page), keep_0="on", designation_0="weighted", weight_0="1",
+                           threshold_0="5")
+    assert resp.status_code == 500
+    assert "Configuration error" in text_of(result)
+    assert 'name="pending"' in result  # the mapping is kept
+    resp = client.post("/rerun", data={"record_id": "anything"})
+    assert resp.status_code in (404, 500)  # an unknown record is found first; never a 422
+
+
+def test_INT_07_unexpected_error_gets_the_generic_500_page(client, runtime, monkeypatch):
+    import app as app_module
+
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep cost low.")
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("internal detail")
+
+    monkeypatch.setattr(app_module, "run_confirmed_mapping", boom)
+    monkeypatch.setitem(app_module.app.config, "PROPAGATE_EXCEPTIONS", False)
+    resp, result = confirm(client, pending_of(page), keep_0="on", designation_0="weighted", weight_0="1",
+                           threshold_0="5")
+    assert resp.status_code == 500
+    assert "Something went wrong" in text_of(result)
+    assert "internal detail" not in result

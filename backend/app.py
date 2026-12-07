@@ -61,6 +61,21 @@ _c114 = importlib.import_module("provide_llm_selection_decision_support.propose_
 app = Flask(__name__, static_folder=None)
 
 
+class ConfigurationError(Exception):
+    """The operator's settings are wrong (e.g. BENCHMARK_SOURCE), not the Technical Lead's input.
+
+    Ch. 13 INT-07 (ADR-0012, docs/route-table.md "Error responses"): 500 with a message for the operator,
+    kept apart from the 422 a mapping error gets."""
+
+
+def _provide_model_data(data_request: dict) -> list:
+    # F.7 UC.1.11 / UC.8.4 -- a ValueError from F.7 here is its configuration, not the mapping (INT-07)
+    try:
+        return provide_model_data(data_request=data_request)
+    except ValueError as e:
+        raise ConfigurationError(str(e)) from e
+
+
 def run_uc1(text: str) -> dict:
     requirements = receive_requirements(text)                                       # 1  UC.1.2
     interpretation = scenario_interpretation(requirements)                          # 2, 3  UC.1.3, UC.1.4
@@ -86,7 +101,7 @@ def run_confirmed_mapping(confirmed_criteria_mapping: list, requirement_set: lis
     required, hard, weighted, basis = _c114.distribute_confirmed_mapping(confirmed_criteria_mapping,
                                                                          requirement_set)
     data_request = retrieve_model_data_request(required)                             # F.1.2  UC.1.10
-    model_data = provide_model_data(data_request=data_request)                       # F.7    UC.1.11
+    model_data = _provide_model_data(data_request)                                   # F.7    UC.1.11
     evidence = receive_model_data(model_data)                                        # F.1.2
     # SR 1.4.1.8 (R4 fallback, ADR-0010) -- named models not in the catalog, before any exclusion
     requested = check_requested_models(requirement_set, evidence,
@@ -229,6 +244,9 @@ def confirm():
     try:
         confirmed = _confirmed_from_form(request.form, presented, requirement_set)
         result = run_confirmed_mapping(confirmed, requirement_set)
+    except ConfigurationError as e:  # Ch. 13 INT-07: the operator's settings; the mapping is kept
+        return _review(presented, requirement_set, status=500,
+                       error=f"Configuration error: {e}. Fix it in .env, restart the app, then confirm again.")
     except ValueError as e:  # C.1.1.4 rejection: unknown metric, missing weight, bad threshold (CR 1.1.1)
         return _review(presented, requirement_set, error=str(e), status=422)
     except TypeError:  # Ch. 13 INT-06: a threshold the model data cannot compare (F.1.3/F.1.4)
@@ -250,9 +268,12 @@ def rerun():
     record_id = request.form.get("record_id", "").strip()
     try:
         data_request = request_rerun_evidence(record_id)                      # F.1.7 -> F.1.2  UC.8.2-UC.8.3
-        model_data = provide_model_data(data_request=data_request)            # F.7             UC.8.4
+        model_data = _provide_model_data(data_request)                        # F.7             UC.8.4
         # F.1.2-F.1.7 UC.8.4-UC.8.7 -- no interpretation request; a new record linked by rerun_of
         result = rerun_decision(record_id, model_data, date.today(), known_models=provide_known_models())
+    except ConfigurationError as e:  # Ch. 13 INT-07
+        return render_template("index.html", text="", record_id=record_id, error_title="Configuration error",
+                               error=f"{e}. Fix it in .env and restart the app."), 500
     except LookupError as e:
         if "no decision record" in str(e):  # UC.8 alt flow 2a (5.1.5.1): nothing ranked or stored
             return render_template("index.html", text="", record_id=record_id,
@@ -261,6 +282,14 @@ def rerun():
         return render_template("index.html", text="", record_id=record_id,  # UC.8 alt flow 4a
                                error_title="No model data available", error=str(e)), 503
     return render_template("rerun.html", **result)
+
+
+@app.errorhandler(500)
+def _unexpected_error(_error):
+    # Ch. 13 INT-07 (docs/route-table.md "Error responses"): any other failure gets a generic page, no trace
+    return render_template("index.html", text="", error_title="Something went wrong",
+                           error="The request could not be completed. Start again from the requirements form; "
+                                 "if it happens again, the operator can check the server log."), 500
 
 
 if __name__ == "__main__":
