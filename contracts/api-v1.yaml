@@ -205,6 +205,8 @@ x-assumptions:
   - "A42. F.1.7 copies a rationale's rerun section into the record as rerun_of and changes; a record without them is a UC.1 record. The stored record is never changed by a re-evaluation (SR 2.1.4)."
   - "A39. (SR 1.1.1 / CR 1.1.1 second sentence, team decision 2026-11-22; deviation log D-23(a), Innoslate item 16) A confirmed criteria mapping has at least one criterion (ConfirmedCriteriaMapping minItems 1). distributeConfirmedMapping, splitConfirmedMapping and compileDecisionBasis raise ValueError / 422 on an empty one; the web confirm step shows the review page again with the message, and nothing is ranked or stored."
   - "A47. (Ch. 13 INT-09, ADR-0012) A model reply has no keys besides those SPEC 3 lists, in the response or in a criterion (ProposedCriteria and ProposedCriterion additionalProperties false; requirement_id on a criterion is added by C.1.1.2, not sent by the runtime). C.1.1.2 is the one validator of a reply; the first-level validate_interpretation applies the same check."
+  - "A43. (Ch. 13 INT-04, ADR-0012) Figure.unit is a unit code: the SPEC 2 Unit column for a candidate field or the benchmark's unit in benchmark_map.json (one table, provide_benchmark_evidence.METRIC_UNITS). Prose about a value goes in the optional Figure.note. F.7 rejects a figure whose unit is not its field's code when it builds a snapshot (refresh: a gap with the reason; seed: ValueError)."
+  - "A44. (Ch. 13 INT-03, ADR-0012) A proposed or confirmed criterion with a non-null threshold has unit equal to its metric's unit code (A43). A null threshold's unit is not checked, and neither is a metric with no code (a custom known metric). validateProposedCriteria treats a mismatch as an invalid reply; distributeConfirmedMapping raises ValueError / 422."
 
 paths:
   /internal/propose-criteria-mapping/split-confirmed-mapping:
@@ -1037,7 +1039,13 @@ components:
                 type: string
         unit:
           type: string
-          description: Unit of value, e.g. "USD per 1M input tokens", "tokens", "seconds", "days".
+          description: >-
+            Unit code of value (A43): the SPEC 2 Unit column for a field ("USD per 1M input tokens",
+            "tokens", "seconds", "ISO 3166-1 alpha-2", "days", "date") or the benchmark's unit in
+            benchmark_map.json. Never prose.
+        note:
+          type: string
+          description: Optional; the source's own wording about the value, kept out of unit (A43).
         source_id:
           type: string
           minLength: 1
@@ -1089,13 +1097,13 @@ components:
           x-unit: seconds
         data_residency:
           allOf: [{$ref: "#/components/schemas/Figure"}]
-          x-unit: country codes (ISO 3166-1 alpha-2), value is a list of strings
+          x-unit: ISO 3166-1 alpha-2 (value is a list of country codes)
         data_retention:
           allOf: [{$ref: "#/components/schemas/Figure"}]
           x-unit: days
         deprecation_date:
           allOf: [{$ref: "#/components/schemas/Figure"}]
-          x-unit: date (YYYY-MM-DD)
+          x-unit: date (value is YYYY-MM-DD)
         benchmarks:
           type: array
           items:

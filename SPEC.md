@@ -217,7 +217,8 @@ Every value is stored as a "figure" so the source stays attached to it (5.1.2.1)
 | Field | Type | Notes |
 |---|---|---|
 | value | number, string, or list of strings | |
-| unit | string | |
+| unit | string | a unit code: the Unit column below, or the benchmark's unit in `benchmark_map.json` (Ch. 13 INT-04) |
+| note | string | optional; the source's own wording, e.g. "default retention of API inputs and outputs" |
 | source_id | string | URL or citation, required |
 | collection_date | date (YYYY-MM-DD) | required |
 | stale | bool | true if older than 90 days (5.1.2.2) |
@@ -233,7 +234,7 @@ Candidate model fields:
 | output_price | figure | USD per 1M output tokens | yes |
 | context_window | figure | tokens | yes |
 | latency_p50 | figure | seconds | no |
-| data_residency | figure | country codes (ISO 3166-1 alpha-2) | no |
+| data_residency | figure | ISO 3166-1 alpha-2 (a list of country codes; `EU` is the exceptionally reserved code for a vendor that publishes only "hosted in the EU", team 2026-10-30) | no |
 | data_retention | figure | days | no |
 | deprecation_date | figure | date | no |
 | benchmarks | list of {benchmark_id, score} | score unit given per benchmark | no |
@@ -267,6 +268,9 @@ Missing values:
 - Missing data for a hard constraint: candidate is excluded with reason
   `missing_data:<field>`. (Need team sign-off on this.)
 - A figure with no source_id or collection_date is rejected at entry.
+- A figure whose unit is not its field's unit code is rejected at entry (refresh or seed) and
+  becomes a gap with that reason. Only codes are stored. Any explanation goes in `note`
+  (Ch. 13 INT-04, ADR-0012).
 
 Source unavailable: rank using the last stored figures, each shown with its date
 and stale flag. No value is shown without a date. If nothing is stored at all,
@@ -313,6 +317,9 @@ Valid only if:
 - either `criteria` has 1+ entries, or `no_suitable_proxy` is true and `criteria`
   is empty, never both
 - every `metric` exists in section 2
+- a criterion with a non-null `threshold` has its metric's unit code as `unit` (section 2:
+  the Unit column, or the benchmark's unit). A null threshold's unit is not checked
+  (Ch. 13 INT-03, ADR-0012)
 - each `threshold` fits its `operator`: `in` takes a list; `>=` and `<=` take a
   number or null; `==` takes a number, string, or null
 - `proxy_strength` is strong, moderate, or weak

@@ -31,6 +31,11 @@ def load_dotenv() -> None:
 def seed_snapshot() -> dict:
     # Same load as tests/conftest.py: one stored pull, figures keep their source and collection_date
     pull = json.loads(SEED_FIXTURE.read_text())
+    # Ch. 13 INT-04 (ADR-0012): the seed is checked against the unit vocabulary like a refresh
+    problems = [f"{c['model_id']}.{field}: {p}" for c in pull["candidates"] for field, fig in f7._figures(c)
+                if (p := f7.unit_problem(field.removeprefix("benchmark:"), fig))]
+    if problems:
+        raise ValueError("seed snapshot has units outside the SPEC 2 vocabulary: " + "; ".join(problems))
     f7._store_pull(pull["status"], pull["detail"], pull["candidates"], pull["pulled_at"])
     return {"status": pull["status"], "pulled_at": pull["pulled_at"], "candidates": len(pull["candidates"]),
             "snapshot_db": str(f7._snapshot_db())}

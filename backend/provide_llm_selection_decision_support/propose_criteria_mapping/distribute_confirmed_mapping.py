@@ -3,7 +3,7 @@
 import copy
 from typing import Optional
 
-from .validate_proposed_criteria import OPERATORS, resolve_known_metrics, threshold_fits
+from .validate_proposed_criteria import OPERATORS, resolve_known_metrics, threshold_fits, unit_problem
 
 DESIGNATIONS = frozenset({"hard", "weighted"})
 MAX_WEIGHT = 100  # contract A20 (Ch. 13 INT-10, ADR-0012): weights are 0 to 100
@@ -22,6 +22,10 @@ def _check_criterion(criterion, known: frozenset) -> None:
         raise ValueError(f"criterion {cid}: operator {criterion.get('operator')!r} is not >=, <=, == or in")
     if not threshold_fits(criterion["operator"], criterion.get("threshold")):
         raise ValueError(f"criterion {cid}: threshold does not fit operator {criterion['operator']} (SPEC 3)")
+    # Ch. 13 INT-03 (ADR-0012, contract A44): a threshold is stated in its metric's unit
+    problem = unit_problem(criterion["metric"], criterion.get("unit"), criterion.get("threshold"))
+    if problem:
+        raise ValueError(f"criterion {cid}: {problem}; a threshold must use its metric's unit")
     if not isinstance(criterion.get("designation"), str) or criterion["designation"] not in DESIGNATIONS:
         raise ValueError(f"criterion {cid}: designation must be hard or weighted")
     if criterion["designation"] == "weighted":

@@ -28,16 +28,9 @@ SEED = 5151
 MAX_CONCURRENT = 8     # SPEC section 3 "Concurrent requests": LLM_CONCURRENT_REQUESTS is 1-8, default 1
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")  # SR 2.2.1, SR 2.4.1 -- no data leaves the machine
 
-# SPEC section 2 figure fields and their units: the metric vocabulary the model may use (SPEC section 3).
-FIGURE_UNITS = {
-    "input_price": "USD per 1M input tokens",
-    "output_price": "USD per 1M output tokens",
-    "context_window": "tokens",
-    "latency_p50": "seconds",
-    "data_residency": "country codes (ISO 3166-1 alpha-2)",
-    "data_retention": "days",
-    "deprecation_date": "date",
-}
+# SPEC section 2 figure fields and their unit codes: the metric vocabulary the model may use (SPEC
+# section 3). One copy, owned by the data side (Ch. 13 INT-04, ADR-0012).
+from provide_benchmark_evidence import FIGURE_UNITS  # noqa: E402
 
 # SPEC section 3 response, as the JSON schema sent to the runtime (structured output).
 RESPONSE_SCHEMA = {
@@ -97,7 +90,7 @@ def _metric_list() -> str:
     # Known benchmark ids come from the benchmark map data file (SPEC 5 Q7), not from F.7's code.
     benchmarks = json.loads((SAMPLE_DATA / "benchmark_map.json").read_text())["benchmarks"]
     lines = [f"- {name} ({unit})" for name, unit in FIGURE_UNITS.items()]
-    lines += [f"- {bid} ({b['unit']}, benchmark)" for bid, b in benchmarks.items()]
+    lines += [f"- {bid} ({b['unit']}) -- benchmark" for bid, b in benchmarks.items()]
     return "\n".join(lines)
 
 

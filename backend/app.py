@@ -50,6 +50,7 @@ from provide_llm_selection_decision_support.propose_criteria_mapping import KNOW
 from provide_benchmark_evidence import provide_model_data  # F.7 (BENCHMARK_SOURCE: file or api)
 from provide_benchmark_evidence import request_model_data
 from provide_benchmark_evidence import provide_known_models  # F.7 known-models list (SR 1.4.1.8)
+from provide_benchmark_evidence import METRIC_UNITS  # SPEC 2 unit codes (Ch. 13 INT-03/04)
 from provide_requirement_interpretation import runtime_config  # F.8 settings, shown on the review page
 
 # C.1.1.4 by module path: the package attribute of the same name is a first-level def (A28)
@@ -172,7 +173,9 @@ def _confirmed_from_form(form, presented: dict, requirement_set: list) -> list:
         operator = form.get(f"new_{k}_operator", ">=")
         item = {"criterion_id": f"manual-{k + 1}", "requirement_id": req["requirement_id"], "metric": metric,
                 "operator": operator, "threshold": _parse_threshold(operator, form.get(f"new_{k}_threshold", "")),
-                "unit": form.get(f"new_{k}_unit", "").strip(),  # no proxy_strength: no model rated it
+                # Ch. 13 INT-03 (ADR-0012): a blank unit is the metric's unit code; C.1.1.4 checks a typed one
+                "unit": form.get(f"new_{k}_unit", "").strip() or METRIC_UNITS.get(metric, ""),
+                # no proxy_strength: no model rated it
                 "designation": form.get(f"new_{k}_designation", "weighted")}
         if item["designation"] == "weighted":
             item["weight"] = _parse_weight(form.get(f"new_{k}_weight", ""))

@@ -9,21 +9,24 @@
         "value": [
           "US"
         ],
-        "unit": "ISO 3166-1 alpha-2 (default data storage location of the first-party API)",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
-        "collection_date": "2026-10-05"
+        "collection_date": "2026-10-05",
+        "note": "default data storage location of the first-party API"
       },
       "data_retention": {
         "value": 30,
-        "unit": "days (default retention of API inputs and outputs); 'up to 30 days'",
+        "unit": "days",
         "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
-        "collection_date": "2026-10-05"
+        "collection_date": "2026-10-05",
+        "note": "default retention of API inputs and outputs; 'up to 30 days'"
       },
       "deprecation_date": {
         "value": "2027-09-01",
-        "unit": "date (retirement not sooner than)",
+        "unit": "date",
         "source_id": "https://platform.claude.com/docs/en/models/overview",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "retirement not sooner than"
       }
     },
     "claude-sonnet-5-5": {
@@ -32,21 +35,24 @@
         "value": [
           "US"
         ],
-        "unit": "ISO 3166-1 alpha-2 (default data storage location of the first-party API)",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
-        "collection_date": "2026-10-05"
+        "collection_date": "2026-10-05",
+        "note": "default data storage location of the first-party API"
       },
       "data_retention": {
         "value": 30,
-        "unit": "days (default retention of API inputs and outputs); 'up to 30 days'",
+        "unit": "days",
         "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
-        "collection_date": "2026-10-05"
+        "collection_date": "2026-10-05",
+        "note": "default retention of API inputs and outputs; 'up to 30 days'"
       },
       "deprecation_date": {
         "value": "2027-09-28",
-        "unit": "date (retirement not sooner than)",
+        "unit": "date",
         "source_id": "https://platform.claude.com/docs/en/models/overview",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "retirement not sooner than"
       }
     },
     "claude-haiku-5-5": {
@@ -55,21 +61,24 @@
         "value": [
           "US"
         ],
-        "unit": "ISO 3166-1 alpha-2 (default data storage location of the first-party API)",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
-        "collection_date": "2026-10-05"
+        "collection_date": "2026-10-05",
+        "note": "default data storage location of the first-party API"
       },
       "data_retention": {
         "value": 30,
-        "unit": "days (default retention of API inputs and outputs); 'up to 30 days'",
+        "unit": "days",
         "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
-        "collection_date": "2026-10-05"
+        "collection_date": "2026-10-05",
+        "note": "default retention of API inputs and outputs; 'up to 30 days'"
       },
       "deprecation_date": {
         "value": "2027-10-07",
-        "unit": "date (retirement not sooner than)",
+        "unit": "date",
         "source_id": "https://platform.claude.com/docs/en/models/overview",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "retirement not sooner than"
       }
     },
     "gpt-6-astra": {
@@ -81,9 +90,10 @@
       },
       "data_retention": {
         "value": 30,
-        "unit": "days (default retention of API inputs and outputs); abuse-monitoring logs 'up to 30 days'",
+        "unit": "days",
         "source_id": "https://developers.openai.com/api/docs/guides/your-data",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "default retention of API inputs and outputs; abuse-monitoring logs 'up to 30 days'"
       },
       "deprecation_date": {
         "gap": "No shutdown date announced.",
@@ -118,9 +128,10 @@
       },
       "data_retention": {
         "value": 55,
-        "unit": "days (default retention of API inputs and outputs); paid-tier abuse monitoring, 55 days",
+        "unit": "days",
         "source_id": "https://ai.google.dev/gemini-api/docs/usage-policies",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "default retention of API inputs and outputs; paid-tier abuse monitoring, 55 days"
       },
       "deprecation_date": {
         "gap": "No shutdown date announced.",
@@ -170,9 +181,10 @@
         "value": [
           "CN"
         ],
-        "unit": "ISO 3166-1 alpha-2 (default data storage location of the first-party API)",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://chat.deepseek.com/downloads/DeepSeek%20Open%20Platform%20Privacy%20Policy.html",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "default data storage location of the first-party API"
       },
       "data_retention": {
         "gap": "No fixed period: retained as long as necessary for the service and legal obligations.",
@@ -191,9 +203,10 @@
         "value": [
           "SG"
         ],
-        "unit": "ISO 3166-1 alpha-2 (default data storage location of the first-party API); 'Your static data always remains in the selected region'",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://www.alibabacloud.com/help/en/model-studio/regions",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "default data storage location of the first-party API; 'Your static data always remains in the selected region'"
       },
       "data_retention": {
         "gap": "No retention period stated for API inputs and outputs.",
@@ -212,9 +225,10 @@
         "value": [
           "SG"
         ],
-        "unit": "ISO 3166-1 alpha-2 (default data storage location of the first-party API)",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://platform.kimi.ai/docs/agreement/userprivacy",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "default data storage location of the first-party API"
       },
       "data_retention": {
         "gap": "No fixed period: input is retained while the account is active.",
@@ -233,15 +247,17 @@
         "value": [
           "EU"
         ],
-        "unit": "ISO 3166-1 alpha-2 exceptionally reserved code EU (default: hosted in the European Union; member states not published)",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "exceptionally reserved code EU (default: hosted in the European Union; member states not published)"
       },
       "data_retention": {
         "value": 30,
-        "unit": "days (default retention of API inputs and outputs); abuse monitoring, 30 rolling days",
+        "unit": "days",
         "source_id": "https://legal.mistral.ai/terms/privacy-policy/",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "default retention of API inputs and outputs; abuse monitoring, 30 rolling days"
       },
       "deprecation_date": {
         "gap": "No retirement date listed; not in the deprecated and retired models table.",
@@ -273,9 +289,10 @@
         "value": [
           "IN"
         ],
-        "unit": "ISO 3166-1 alpha-2 (default data storage location of the first-party API); 'process and store information in India' (may transfer)",
+        "unit": "ISO 3166-1 alpha-2",
         "source_id": "https://www.sarvam.ai/terms-of-service",
-        "collection_date": "2026-10-28"
+        "collection_date": "2026-10-28",
+        "note": "default data storage location of the first-party API; 'process and store information in India' (may transfer)"
       },
       "data_retention": {
         "gap": "Retention is configured per workspace; the default for the LLM API is not stated.",

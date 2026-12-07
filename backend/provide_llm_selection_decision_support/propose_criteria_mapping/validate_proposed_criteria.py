@@ -45,6 +45,19 @@ def threshold_fits(operator, threshold) -> bool:
     return False
 
 
+def unit_problem(metric, unit, threshold) -> Optional[str]:
+    """Ch. 13 INT-03 (ADR-0012, contract A44): a criterion with a threshold states it in its metric's unit.
+
+    A null threshold only says higher or lower is better, so its unit is not checked; nor is a metric
+    with no SPEC 2 unit code (a custom entry on a known metrics list passed in, CR 1.1.2).
+    """
+    from provide_benchmark_evidence import METRIC_UNITS
+    expected = METRIC_UNITS.get(metric)
+    if threshold is None or expected is None or unit == expected:
+        return None
+    return f"unit {unit!r} is not the unit of {metric} ({expected!r})"
+
+
 def _check_requirement_set(requirement_set) -> list:
     if not isinstance(requirement_set, list) or not requirement_set:
         raise ValueError("requirement set must be a non-empty list (flow 1.0.1)")
@@ -74,7 +87,7 @@ def _criterion_problem(criterion, known: frozenset) -> Optional[str]:
         return f"category {criterion['category']!r} is not capability, cost, compliance or other"
     if not isinstance(criterion["unit"], str) or not isinstance(criterion["rationale"], str):
         return "unit and rationale must be strings"
-    return None
+    return unit_problem(criterion["metric"], criterion["unit"], criterion["threshold"])  # INT-03
 
 
 def _response_problem(response, requirement_id: str, known: frozenset) -> Optional[str]:

@@ -26,10 +26,35 @@ BENCHMARK_IDS = {bid: (*b["stored"], b["unit"]) for bid, b in BENCHMARK_MAP.item
 # catalog model with its source, or a gap with the reason (sample_data/manual_entries.json).
 MANUAL_FIELDS = ("data_residency", "data_retention", "deprecation_date")
 
+# SPEC section 2 unit vocabulary (Ch. 13 INT-04, ADR-0012, contract A43): a figure's unit is the code
+# of its field (the SPEC 2 unit column) or of its benchmark (benchmark_map.json); prose goes in `note`.
+FIGURE_UNITS = {
+    "input_price": "USD per 1M input tokens",
+    "output_price": "USD per 1M output tokens",
+    "context_window": "tokens",
+    "latency_p50": "seconds",
+    "data_residency": "ISO 3166-1 alpha-2",
+    "data_retention": "days",
+    "deprecation_date": "date",
+}
+METRIC_UNITS = {**FIGURE_UNITS, **{bid: b["unit"] for bid, b in BENCHMARK_MAP.items()}}
 
-def _figure(value, unit, source_id, collection_date):
-    # SPEC section 2 figure -- every value keeps its source and date (SN-TL-02 / 5.1.2.1)
-    return {"value": value, "unit": unit, "source_id": source_id, "collection_date": collection_date}
+
+def unit_problem(metric: str, fig: dict) -> Optional[str]:
+    """Why a figure's unit is not its metric's code (Ch. 13 INT-04), or None when it is."""
+    expected = METRIC_UNITS.get(metric)
+    if expected is not None and fig.get("unit") != expected:
+        return f"unit {fig.get('unit')!r} is not the SPEC 2 unit {expected!r}"
+    return None
+
+
+def _figure(value, unit, source_id, collection_date, note=None):
+    # SPEC section 2 figure -- every value keeps its source and date (SN-TL-02 / 5.1.2.1);
+    # note: the source's own wording, kept out of the unit code (Ch. 13 INT-04)
+    fig = {"value": value, "unit": unit, "source_id": source_id, "collection_date": collection_date}
+    if note:
+        fig["note"] = note
+    return fig
 
 
 def _to_candidates(models: list, providers: dict, benchmark: dict) -> list:
@@ -51,8 +76,9 @@ def _to_candidates(models: list, providers: dict, benchmark: dict) -> list:
         }
         for field in MANUAL_FIELDS:  # a gap stays absent, never filled in (SPEC section 2)
             entry = manual.get(m["model_id"], {}).get(field) or {}
-            if "value" in entry:
-                cand[field] = _figure(entry["value"], entry["unit"], entry["source_id"], entry["collection_date"])
+            if "value" in entry and unit_problem(field, entry) is None:  # INT-04: a wrong unit is a gap
+                cand[field] = _figure(entry["value"], entry["unit"], entry["source_id"], entry["collection_date"],
+                                      entry.get("note"))
         b = scores.get(m["model_id"])
         if b:
             for bid, (group, key, unit) in BENCHMARK_IDS.items():
@@ -259,7 +285,11 @@ def _build_candidate(entry: dict, pulled: dict, today: str, manual: dict, gaps: 
             # SR 1.1.2 -- a figure missing its source or date is rejected at entry, not stored
             gaps.append({"model_id": model_id, "field": field, "reason": "manual entry has no source_id or collection_date"})
             continue
-        cand[field] = _figure(item["value"], item.get("unit", ""), item["source_id"], item["collection_date"])
+        problem = unit_problem(field, item)
+        if problem:  # Ch. 13 INT-04 (ADR-0012): only unit codes are stored; the figure becomes a gap
+            gaps.append({"model_id": model_id, "field": field, "reason": f"manual entry {problem}"})
+            continue
+        cand[field] = _figure(item["value"], item["unit"], item["source_id"], item["collection_date"], item.get("note"))
     missing = [f for f in REQUIRED_FIELDS if f not in cand]
     if missing:  # SPEC section 2 -- a required field with no sourced figure is never filled in
         gaps.append({"model_id": model_id, "field": ",".join(missing), "reason": "required field missing; left out"})
