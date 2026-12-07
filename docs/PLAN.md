@@ -1586,5 +1586,6 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
 - Live checks done (interface-verification.md "Live checks"; harness/live.py): UC.1 end to end with
   the pinned model passes; INT-08 confirmed; the 4 reference-set tests pass live.
 - A7 done: docs/validation/demo-uc8.md (flow checked through the test client).
-- Open: `rerun` timings (Allyanna, 4 rows); ADRs and the defect
+- B (rerun) done: 4 `rerun` walkthroughs, SCENARIO_01-04, 1 s each (Allyanna, 2026-12-06).
+- Open: ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.

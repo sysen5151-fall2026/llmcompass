@@ -95,7 +95,7 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 | SR 1.1.7 | F.1 `sensitivity_policy` control | 5.1.4.1 | test_SR_1_1_7_sensitivity_policy_value_changes_variation_default_is_10_percent | pass |
 | SR 1.1.8 | F.1 `known_metrics` control | 5.1.1.2 | test_SR_1_1_8_criterion_off_known_metrics_list_rejected_on_list_accepted | pass |
 | SR 2.1.1 | whole system; C.1.1, C.1.2 | 5.3.1.1 | test_SR_2_1_1_full_comparison_walkthroughs_within_30_minutes | pass (walkthroughs logged 2026-12-02; checked 2026-12-06) |
-| SR 2.1.2 | C.1.7, C.1.3-C.1.5 | 5.1.5.2 | test_SR_2_1_2_rerun_walkthroughs_within_10_minutes | fail: no rerun walkthrough logged (UC.8 built 2026-12-02; timing pending) |
+| SR 2.1.2 | C.1.7, C.1.3-C.1.5 | 5.1.5.2 | test_SR_2_1_2_rerun_walkthroughs_within_10_minutes | pass (4 rerun walkthroughs logged 2026-12-06, about 1 s each) |
 | SR 2.1.3 | C.1.3-C.1.5 | 5.1.3.2 | test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking | pass |
 | SR 2.1.4 | C.1.7 (SQLite, ADR-0005) | 5.1.3.3 | test_SR_2_1_4_records_stored_in_sqlite_and_retrievable_after_session_ends | pass (six months not simulated) |
 | SR 2.1.5 | C.1.2, C.1.6, C.1.7 | 5.1.2.1 | test_SR_2_1_5_displayed_and_exported_figures_carry_source_and_date | pass |
@@ -177,7 +177,7 @@ decision-record arrow, which has no output end on the IDEF0.
 | 5.1.3.3 | test_SN_TL_06_5_1_3_3_stored_record_round_trips | SR 1.4.1.7 Generate and Store Decision Record (F.1.7) | pass |
 | 5.1.5.1 | test_SN_TL_06_5_1_5_1_unknown_record_is_not_found | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-9) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-10) |
-| 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | fail: no rerun walkthrough logged (marker removed, T-10) |
+| 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | pass (4 rerun walkthroughs logged 2026-12-06; marker removed, T-10) |
 
 The xfail markers come off when the retrieval/re-run arrow is modeled and the
 next SRD export generates its system requirement. Strict means an unexpected
