@@ -207,3 +207,29 @@ Observations for the team. These are not defects, because the behaviour matches 
 - O-2: UC.1.17 (select a model) is still planned (route-table). Every record in these runs has
   `selected_model: null` (A22). That is known and not new, but the UC.1 demo stops at UC.1.18
   without a selection.
+
+## Live checks with the product's model (2026-12-06, closes the BLOCKED items)
+
+Run: `nice -n 10 .venv/bin/python docs/ch13/harness/live.py` (output `docs/ch13/harness/live.out`).
+LM Studio 127.0.0.1:1234, `qwen2.5-7b-instruct-1m` Q4_K_M (ADR-0009), loaded with context 8192,
+parallel 1, `LLM_CONCURRENT_REQUESTS=1`, at low CPU priority on a laptop under other load.
+The 4 SN-TL-01 / 5.1.1.2 reference-set tests also passed live earlier the same day (4 passed, 245 s).
+
+| Check | Result | Evidence |
+|---|---|---|
+| F.8 ↔ C.8 format, type, units (live) | **PASS** with one unit gap | All 6 replies passed C.1.1.2 (status `proposed`). The reply names the pinned model. `data_residency` came back with unit `""` (INT-03/INT-04). |
+| F.8 ↔ C.8 timing (live) | **PASS** (under the 110 s timeout) | 6 interpretations: mean 30.2 s, max 69.3 s. Slower than the team's measured run (docs/validation/measured-behavior.md: max 18.1 s) because of the low-priority, single-slot setup; record the conditions with the number. |
+| No suitable proxy (live) | **PASS** | "The vendor's logo must be blue." and "Must translate Klingon poetry with feeling." returned no criteria; nothing was invented. |
+| INT-08 re-send (live) | **Confirmed** | Two identical requests gave identical replies (`int08_two_replies_identical: true`). |
+| UC.1 end to end, live model, REST routes, front end | **PASS** | POST / 200, POST /confirm 200 with defaults, 144.7 s, result page shows 3 ranked, 11 excluded, Record ID `REC-dd357c1e3ec74c6cb4a99a8efe2293e7` (scratch store). |
+
+Well-formed but wrong, seen live (not injected):
+- "Stay under two hundred dollars a month at five thousand requests per day." became
+  `input_price <= 0.2` and `output_price <= 0.2` USD per 1M tokens. $200 over 150,000
+  requests/month is about $0.0013 per request; at roughly 1,000 tokens a request that is about
+  $1.33 per 1M tokens, so 0.2 is roughly 6x too strict (the token count is our assumption; the
+  requirement does not state it). The model also added `latency_p50 <= 2.0`, which the
+  requirement does not ask for. The same happened for "Summarize technical documents..."
+  (`time_to_first_answer_token_seconds <= 5` added).
+- Nothing in code catches these. As specified (SPEC §3, risk R1), human review on the mapping page
+  is the control; with defaults left as shown, Confirm ranked with them.

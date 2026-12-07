@@ -6,8 +6,8 @@ actions a grader performs to see the product satisfy your primary use case."
 **Primary use case: UC.1, the Technical Lead selects a model for an application** (call path in
 docs/walking-skeleton.md: UC.1.2 enter requirements → UC.1.3/1.4 local model interprets → UC.1.6
 review → UC.1.9 confirm → UC.1.10/1.11 model data → UC.1.16 sensitivity → UC.1.18 decision record).
-UC.8 (re-evaluate a stored decision) is secondary and still pending a team decision. It appears
-only as an optional last step.
+UC.8 (re-evaluate a stored decision) is in the handed-in build (team decision, 2026-12-06); its
+script is docs/validation/demo-uc8.md.
 
 The labels are from branch `allyanna` (the base of `ch13-integration`). On `main`, the same buttons
 read **Submit**, **Confirm mapping**, and hard / weighted instead of **Propose criteria**,

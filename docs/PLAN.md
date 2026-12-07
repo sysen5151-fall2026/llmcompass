@@ -1583,5 +1583,8 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
   "Getting started" rewritten with LM Studio steps and a shallow clone.
 - Fixed stale records: traceability (SR 1.3.1, 1.4.1, 2.1.1 pass; 5.2.2.1 built), route table
   (UC.1.9 and re-run built), this file (5.2.2.1).
-- Open: live LM Studio checks in interface-verification.md; `rerun` timings; ADRs and the defect
+- Live checks done (interface-verification.md "Live checks"; harness/live.py): UC.1 end to end with
+  the pinned model passes; INT-08 confirmed; the 4 reference-set tests pass live.
+- A7 done: docs/validation/demo-uc8.md (flow checked through the test client).
+- Open: `rerun` timings (Allyanna, 4 rows); ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.
