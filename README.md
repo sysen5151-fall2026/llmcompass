@@ -364,7 +364,8 @@ needed). Type requirements, one per line:
   or weighted and the weights. The result page shows the ranking, contributions, exclusions,
   sensitivity, sourced and dated evidence, and the stored decision record's ID.
 - **Re-evaluate** (UC.8) a past decision: enter its Record ID on the first page, or use the button
-  on the result page.
+  on the result page. Review what changed, keep or change the selected model, and select
+  **Confirm selection and store record** to save the new decision record.
 
 The grader's walk-through is docs/ch13/demo-uc1.md.
 

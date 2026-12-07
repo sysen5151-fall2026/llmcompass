@@ -1587,5 +1587,10 @@ Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry 
   the pinned model passes; INT-08 confirmed; the 4 reference-set tests pass live.
 - A7 done: docs/validation/demo-uc8.md (flow checked through the test client).
 - B (rerun) done: 4 `rerun` walkthroughs, SCENARIO_01-04, 1 s each (Allyanna, 2026-12-06).
+- UC.8 matched to the Innoslate diagram (2026-12-07): steps UC.8.1-UC.8.11. The record is now
+  stored only after the Technical Lead confirms or changes the selection (UC.8.10, POST /rerun/confirm;
+  `record_rerun_decision`). The 2026-12-06 rerun timings predate this step: re-time SCENARIO_01-04
+  with demo-uc8.md steps 5-8. ADR-0011 still describes the old order (record stored at once, no
+  selection): team to update it.
 - Open: ADRs and the defect
   distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.

@@ -4,7 +4,8 @@ and shows what they return.
 
   POST /         UC.1.2-UC.1.6  stated requirements -> C.1.1 (live interpretation) -> review page
   POST /confirm  UC.1.9         confirmed mapping -> C.1.1.4 -> F.1.2-F.1.7 -> result page
-  POST /rerun    UC.8.1-UC.8.7  stored record ID -> F.1.7 -> F.1.2 -> F.7 -> F.1.3-F.1.7 -> re-run page
+  POST /rerun          UC.8.1-UC.8.9   stored record ID -> F.1.7 -> F.1.2 -> F.7 -> F.1.3-F.1.6 -> ranking changes
+  POST /rerun/confirm  UC.8.10-UC.8.11 confirmed or changed selection -> F.1.7 -> updated decision record
 
 run_uc1(text) is the walking-skeleton path for the sample scenarios (tests/test_walking_skeleton.py).
 
@@ -39,6 +40,7 @@ from provide_llm_selection_decision_support import (
     present_sensitivity_finding,
     receive_model_data,
     receive_requirements,
+    record_rerun_decision,
     report_selection_rationale,
     request_rerun_evidence,
     rerun_decision,
@@ -241,23 +243,60 @@ def confirm():
     return render_template("result.html", requirement_set=requirement_set, confirmed=confirmed, **result)
 
 
-@app.route("/rerun", methods=["POST"])
-def rerun():
-    # UC.8.1-UC.8.7 Re-evaluate a past selection -- SR 1.4.1.9, SR 2.1.2 (SN-TL-06 / 5.1.5.1, 5.1.5.2)
-    record_id = request.form.get("record_id", "").strip()
+def _rerun(record_id: str):
+    """UC.8.2-UC.8.9: (result, None), or (None, error page) for alt flows 2a and 4a. Nothing is stored."""
     try:
         data_request = request_rerun_evidence(record_id)                      # F.1.7 -> F.1.2  UC.8.2-UC.8.3
         model_data = provide_model_data(data_request=data_request)            # F.7             UC.8.4
-        # F.1.2-F.1.7 UC.8.4-UC.8.7 -- no interpretation request; a new record linked by rerun_of
-        result = rerun_decision(record_id, model_data, date.today(), known_models=provide_known_models())
+        # F.1.2-F.1.6 UC.8.5-UC.8.9 -- no interpretation request (5.1.5.2)
+        return rerun_decision(record_id, model_data, date.today(), known_models=provide_known_models()), None
     except LookupError as e:
         if "no decision record" in str(e):  # UC.8 alt flow 2a (5.1.5.1): nothing ranked or stored
-            return render_template("index.html", text="", record_id=record_id,
-                                   error_title="No decision record with that ID",
-                                   error="Check the Record ID shown on the result page and try again."), 404
-        return render_template("index.html", text="", record_id=record_id,  # UC.8 alt flow 4a
-                               error_title="No model data available", error=str(e)), 503
-    return render_template("rerun.html", **result)
+            return None, (render_template("index.html", text="", record_id=record_id,
+                                          error_title="No decision record with that ID",
+                                          error="Check the Record ID shown on the result page and try again."), 404)
+        return None, (render_template("index.html", text="", record_id=record_id,  # UC.8 alt flow 4a
+                                      error_title="No model data available", error=str(e)), 503)
+
+
+def _default_selection(result: dict):
+    # UC.8.10 -- the stored selection if it is still ranked, otherwise the new top model
+    ranking = result["presented"]["ranking"]
+    previous = result["previous_record"].get("selected_model")
+    return previous if previous in ranking else (ranking[0] if ranking else None)
+
+
+def _rerun_page(result: dict, record=None, error=None, status=200, selection=None):
+    return render_template("rerun.html", presented=result["presented"], basis=result["decision_basis"],
+                           previous_record=result["previous_record"], record=record, error=error,
+                           selection=selection or _default_selection(result)), status
+
+
+@app.route("/rerun", methods=["POST"])
+def rerun():
+    # UC.8.1-UC.8.9 Re-evaluate a past selection -- SR 1.4.1.9, SR 2.1.2 (SN-TL-06 / 5.1.5.1, 5.1.5.2)
+    result, error_page = _rerun(request.form.get("record_id", "").strip())
+    return error_page or _rerun_page(result)
+
+
+@app.route("/rerun/confirm", methods=["POST"])
+def rerun_confirm():
+    # UC.8.10 Review changes and confirm or change selection; UC.8.11 Generate updated decision record
+    # SR 1.4.1.9, SR 1.1.3 (the selection is kept as made)
+    result, error_page = _rerun(request.form.get("record_id", "").strip())
+    if error_page:
+        return error_page
+    selection = request.form.get("model_selection") or None
+    shown = request.form.get("presented_ranking")
+    if shown is not None and shown.split(",") != (result["presented"]["ranking"] or [""]):
+        # the model data changed after the changes were presented: present them again, store nothing
+        return _rerun_page(result, status=409, error="The model data changed after this page was shown. "
+                                                     "Review the updated ranking and confirm again.")
+    try:
+        record = record_rerun_decision(result, selection)  # F.1.7  UC.8.11
+    except ValueError as e:  # a selection outside the new ranking (SR 1.1.3): nothing stored
+        return _rerun_page(result, status=422, error=str(e))
+    return _rerun_page(result, record=record, selection=selection)
 
 
 if __name__ == "__main__":

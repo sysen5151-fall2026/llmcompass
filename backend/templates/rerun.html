@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set step = 3 %}
-{# UC.8.6-UC.8.7 Re-evaluate a past selection -- SR 1.4.1.9 (SN-TL-06 / 5.1.5.1, 5.1.5.2), SR 2.1.2 #}
+{# UC.8.9 Present ranking changes; UC.8.10 Review changes and confirm or change selection;
+   UC.8.11 Generate updated decision record -- SR 1.4.1.9 (SN-TL-06 / 5.1.5.1, 5.1.5.2), SR 2.1.2 #}
 {% set rr = presented.rerun %}
 {% set changes = rr.changes %}
 {% set moved = changes | rejectattr("change", "in", ["unchanged", "still_excluded"]) | list %}
@@ -9,7 +10,7 @@
 {% set reasons = {} %}
 {% for e in presented.excluded %}{% set _ = reasons.update({e.model_id: e.failed_constraints}) %}{% endfor %}
 {% set crit = {} %}
-{% for c in record.criteria_mapping %}{% set _ = crit.update({c.criterion_id: c}) %}{% endfor %}
+{% for c in basis.criteria_mapping %}{% set _ = crit.update({c.criterion_id: c}) %}{% endfor %}
 {% set labels = {"moved_up": ("Moved up", "ok"), "moved_down": ("Moved down", "warn"), "unchanged": ("Unchanged", ""),
                  "new": ("New model", "mid"), "now_eligible": ("Now eligible", "ok"),
                  "newly_excluded": ("Newly excluded", "err"), "dropped": ("No longer in the data", "err"),
@@ -17,7 +18,8 @@
 {% block pagehead %}
   <h1>Re-evaluation</h1>
   <p class="desc">Your stored decision, ranked again on today's model data with the same requirements,
-    criteria and weights. Models whose position changed are marked.</p>
+    criteria and weights. Models whose position changed are marked.{% if not record %} Review the changes,
+    then confirm or change the selected model. Nothing is stored until you confirm.{% endif %}</p>
 {% endblock %}
 {% block styles %}
     .meta { display: flex; flex-wrap: wrap; margin-bottom: 24px; }
@@ -35,6 +37,9 @@
     .mono-cell { font-family: var(--mono); font-size: .8125rem; letter-spacing: 0; }
     .actions { margin-top: 40px; display: flex; gap: 1px; flex-wrap: wrap; }
     .actions form { display: contents; }
+    .pick { width: 72px; text-align: center; }
+    .pick input { width: 16px; height: 16px; accent-color: var(--text); cursor: pointer; }
+    tr.selected td { font-weight: 600; }
 {% endblock %}
 {% block content %}
   {% macro rank_text(n) %}{{ n if n is not none else "–" }}{% endmacro %}
@@ -42,10 +47,18 @@
 
   <div class="meta">
     <div><p class="k">Re-evaluated record</p><p class="v id">{{ rr.rerun_of }}</p></div>
-    <div><p class="k">Record ID</p><p class="v id">{{ record.record_id }}</p></div>
+    {% if record %}<div><p class="k">Record ID</p><p class="v id">{{ record.record_id }}</p></div>
+    <div><p class="k">Selected model</p><p class="v id">{{ record.selected_model or "None" }}</p></div>{% endif %}
     <div><p class="k">Models ranked</p><p class="v">{{ presented.ranking | length }}</p></div>
     <div><p class="k">Changed</p><p class="v">{{ moved | length }}</p></div>
   </div>
+
+  {% if error %}
+  <div class="note note-error" role="alert">
+    <svg width="20" height="20" aria-hidden="true"><use href="#i-error"/></svg>
+    <div><p class="t">The selection was not stored</p><p>{{ error }}</p></div>
+  </div>
+  {% endif %}
 
   {% if moved %}
   <div class="note note-info">
@@ -54,13 +67,13 @@
       <p>{% if presented.ranking and rr.previous_ranking and presented.ranking[0] != rr.previous_ranking[0] %}The top model is now
         <strong>{{ presented.ranking[0] }}</strong> (was {{ rr.previous_ranking[0] }}).{% elif presented.ranking %}The top model is still
         <strong>{{ presented.ranking[0] }}</strong>.{% else %}No model meets every must-pass criterion now.{% endif %}
-        A new decision record was stored and linked to the one you re-evaluated.</p></div>
+        {% if record %}A new decision record was stored and linked to the one you re-evaluated.{% endif %}</p></div>
   </div>
   {% else %}
   <div class="note note-success">
     <svg width="20" height="20" aria-hidden="true"><use href="#i-success"/></svg>
     <div><p class="t">The ranking is the same as before</p>
-      <p>A new decision record was stored with today's data, so the date of this check is kept.</p></div>
+      <p>{% if record %}A new decision record was stored with today's data, so the date of this check is kept.{% else %}Confirm the selection to store a new decision record, so the date of this check is kept.{% endif %}</p></div>
   </div>
   {% endif %}
 
@@ -68,20 +81,23 @@
     <div class="section-head"><div><h2>Requirements</h2>
       <p class="sub">As stated in the stored decision. They were not re-entered or interpreted again.</p></div></div>
     <div class="layer"><ul class="reqs">
-      {% for r in record.requirements %}<li>{{ r.text if r is mapping else r }}</li>{% endfor %}
+      {% for r in basis.requirements %}<li>{{ r.text if r is mapping else r }}</li>{% endfor %}
     </ul></div>
   </section>
 
   <section class="section" aria-label="Previous and new ranking">
     <div class="section-head"><div><h2>Previous and new ranking</h2>
-      <p class="sub">Every model ranked or excluded in either result, in the new order.</p></div></div>
+      <p class="sub">Every model ranked or excluded in either result, in the new order.{% if not record and presented.ranking %}
+        Select the model you choose in the first column.{% endif %}</p></div></div>
     <div class="layer table-wrap"><table class="zebra">
-      <thead><tr><th>Model</th><th class="pos">Previous rank</th><th class="arrow" aria-hidden="true"></th>
+      <thead><tr>{% if not record %}<th class="pick">Select</th>{% endif %}<th>Model</th><th class="pos">Previous rank</th><th class="arrow" aria-hidden="true"></th>
         <th class="pos">New rank</th><th class="num-col">Score</th><th>Change</th></tr></thead>
       <tbody>
       {% for c in changes %}
       {% set label = labels[c.change] %}
-      <tr class="{{ 'changed' if c.change not in ['unchanged', 'still_excluded'] else '' }}">
+      <tr class="{{ 'changed' if c.change not in ['unchanged', 'still_excluded'] else '' }}{{ ' selected' if record and record.selected_model == c.model_id else '' }}">
+        {% if not record %}<td class="pick">{% if c.new_rank is not none %}<input type="radio" form="select-form"
+          name="model_selection" value="{{ c.model_id }}" aria-label="Select {{ c.model_id }}"{{ " checked" if c.model_id == selection }}>{% endif %}</td>{% endif %}
         <td class="model">{{ c.model_id }}</td>
         <td class="pos">{{ rank_text(c.previous_rank) }}</td>
         <td class="arrow" aria-hidden="true">→</td>
@@ -96,13 +112,22 @@
     </table></div>
   </section>
 
+  {% if presented.unstable_pairs %}{# UC.8.7 Perform sensitivity analysis -- SN-TL-05 / 5.1.4.1 #}
+  <div class="note note-warning">
+    <svg width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg>
+    <div><p class="t">Some positions depend on the weights</p>
+      <p>These pairs swap places when a weight changes within the sensitivity range:</p>
+      <ul>{% for p in presented.unstable_pairs %}<li>{{ p | join(" and ") }}</li>{% endfor %}</ul></div>
+  </div>
+  {% endif %}
+
   <section class="section">
     <div class="section-head"><div><h2>Criteria applied</h2>
       <p class="sub">From the stored decision, unchanged.</p></div></div>
     <div class="layer table-wrap"><table class="zebra">
       <thead><tr><th>Metric</th><th>Condition</th><th>Unit</th><th>Use as</th><th class="num-col">Weight</th></tr></thead>
       <tbody>
-      {% for c in record.criteria_mapping %}
+      {% for c in basis.criteria_mapping %}
       <tr><td class="mono-cell">{{ c.metric }}</td><td class="mono-cell">{{ c.operator }} {{ threshold(c) }}</td>
           <td class="muted">{{ c.unit }}</td><td>{{ "Scored" if c.designation == "weighted" else "Must pass" }}</td>
           <td class="num-col">{{ ("%g" | format(c.weight)) if c.designation == "weighted" and c.weight is number else "" }}</td></tr>
@@ -112,8 +137,17 @@
   </section>
 
   <div class="actions">
+    {% if record %}
     <form method="post" action="/rerun"><input type="hidden" name="record_id" value="{{ record.record_id }}">
       <button type="submit" class="btn btn-secondary">Re-evaluate this record</button></form>
     <a class="btn" href="/">New comparison <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    {% else %}{# UC.8.10 -> flow Model selection -> UC.8.11 #}
+    <form method="post" action="/rerun/confirm" id="select-form">
+      <input type="hidden" name="record_id" value="{{ rr.rerun_of }}">
+      <input type="hidden" name="presented_ranking" value="{{ presented.ranking | join(',') }}">
+      <button type="submit" class="btn">{{ "Confirm selection and store record" if presented.ranking else "Store record with no model selected" }}
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></button></form>
+    <a class="btn btn-secondary" href="/">Cancel</a>
+    {% endif %}
   </div>
 {% endblock %}
