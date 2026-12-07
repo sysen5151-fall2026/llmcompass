@@ -81,10 +81,10 @@ so they need no entry point.
 
 | Item | Model | Disposition (team, 2026-10-28) |
 |---|---|---|
-| UC.1.9 Confirm the mapping (with 1.7, 1.8) | On the sequence diagram | **Planned.** A confirm step in the web interface, needed by SR 1.3.1 ("6 of 6 UC.1 exchanges"). |
+| UC.1.9 Confirm the mapping (with 1.7, 1.8) | On the sequence diagram | **Built** 2026-11-03: POST /confirm. |
 | UC.1.17 Review recommendation and select a model | On the sequence diagram | **Planned.** A select step in the web interface, needed by SR 1.3.1. |
 | UC.1.19 Export decision record | Action diagram only. No input/output on either IDEF0 (report p17). | **Planned.** The model needs an output arrow first. No entry point until it has one. |
-| Decision reuse: retrieve a stored record and re-run it (5.1.5.1, 5.1.5.2) | No use case (risk R6, report p24) | **Planned.** The team adds a reuse use case to the model before any entry point is built. `retrieve_decision_record` exists (F.1.7) but has no route. The 5.1.5.2 tests stay strict xfail. The 5.1.5.1 not-found test XPASSes under strict, which fails CI; its marker is a pending team decision (docs/PLAN.md). |
+| Decision reuse: retrieve a stored record and re-run it (5.1.5.1, 5.1.5.2) | UC.8 Re-evaluate a past selection (added to the model 2026-12-02; Innoslate entry by Turkhan) | **Built** 2026-12-02: POST /rerun (SR 1.4.1.9, ADR-0011). The xfail markers were removed (deviation log T-10); the 5.1.5.2 tests now wait only on the logged `rerun` walkthroughs. |
 
 ## Count reconciliation
 

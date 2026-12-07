@@ -1,0 +1,129 @@
+{
+ "contract_problems_one_run": [],
+ "semantics": {
+  "statuses": [
+   "proposed",
+   "proposed",
+   "proposed",
+   "proposed"
+  ],
+  "criteria_ids": [
+   "REQ-1:c1",
+   "REQ-1:c2",
+   "REQ-2:c1",
+   "REQ-3:c1",
+   "REQ-4:c1"
+  ],
+  "required_metrics": [
+   "context_window",
+   "intelligence_index",
+   "input_price",
+   "latency_p50",
+   "data_residency"
+  ],
+  "hard": [
+   "data_residency"
+  ],
+  "weighted": [
+   "context_window",
+   "intelligence_index",
+   "input_price",
+   "latency_p50"
+  ],
+  "partition_ok": true,
+  "eligible": [
+   "claude-fable-5-1",
+   "claude-sonnet-5-5",
+   "claude-haiku-5-5"
+  ],
+  "exclusions": {
+   "gpt-6-astra": [
+    "missing_data:data_residency"
+   ],
+   "gpt-oss-120b": [
+    "missing_data:data_residency"
+   ],
+   "gemini-4-argon": [
+    "missing_data:data_residency"
+   ],
+   "gemma-4-26b-a4b": [
+    "missing_data:data_residency"
+   ],
+   "muse-spark-open": [
+    "missing_data:data_residency"
+   ],
+   "deepseek-v4-1-flash-1017": [
+    "REQ-4:c1"
+   ],
+   "qwen3-8-max": [
+    "REQ-4:c1"
+   ],
+   "kimi-k3": [
+    "REQ-4:c1"
+   ],
+   "mistral-large-4": [
+    "REQ-4:c1"
+   ],
+   "solar-pro4": [
+    "missing_data:data_residency"
+   ],
+   "sarvam-105b": [
+    "REQ-4:c1"
+   ]
+  },
+  "descending": true,
+  "score_is_sum": true,
+  "top3": [
+   [
+    "claude-sonnet-5-5",
+    2.808
+   ],
+   [
+    "claude-fable-5-1",
+    2.706
+   ],
+   [
+    "claude-haiku-5-5",
+    2.423
+   ]
+  ],
+  "missing_data": {},
+  "stable": true,
+  "unstable_pairs": [],
+  "record_roundtrip_equal": true,
+  "record_keys": [
+   "criteria_mapping",
+   "evidence",
+   "excluded",
+   "ranking",
+   "record_id",
+   "requested_models",
+   "requirements",
+   "score_breakdown",
+   "selected_model",
+   "sensitivity",
+   "weights"
+  ],
+  "catalog_check": "ran"
+ },
+ "volume_25_chains": {
+  "timing": {
+   "n": 25,
+   "mean_ms": 100.754,
+   "min_ms": 94.814,
+   "p95_ms": 101.651,
+   "max_ms": 148.239
+  },
+  "contract_problems": 0,
+  "identical_rankings": true
+ },
+ "boundary_errors": {
+  "F.1.3 hard deprecation_date >= 2027 (number threshold, date-string value)": "TypeError: '>=' not supported between instances of 'str' and 'int'",
+  "F.1.3 hard data_residency >= 1 (list value)": "TypeError: '>=' not supported between instances of 'list' and 'int'",
+  "F.1.3 hard data_residency == 'US' (string vs list value)": "returned []",
+  "F.1.4 weighted deprecation_date >= null": "TypeError: unsupported operand type(s) for -: 'str' and 'str'",
+  "F.1.4 weighted data_residency <= null": "TypeError: unsupported operand type(s) for -: 'list' and 'list'",
+  "C.1.1.4 weight 1e308 x2 accepted?": "returned [inf, inf, inf]",
+  "C.1.1.4 deprecation_date >= 2027 accepted?": "returned [{'criterion_id': 'x', 'metric': 'deprecation_date', 'operator': '>=', 'threshold': 2027, 'designation': 'hard'}]"
+ }
+}

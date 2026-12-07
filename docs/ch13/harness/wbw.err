@@ -1,0 +1,23 @@
+[2026-12-06 20:29:17,130] ERROR in app: Exception on /confirm [POST]
+Traceback (most recent call last):
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/.venv/lib/python3.14/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/backend/app.py", line 221, in confirm
+    result = run_confirmed_mapping(confirmed, requirement_set)
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/backend/app.py", line 86, in run_confirmed_mapping
+    eligible, exclusions = apply_hard_constraints(evidence, hard_constraints=hard)   # F.1.3
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/backend/provide_llm_selection_decision_support/apply_hard_constraints.py", line 39, in apply_hard_constraints
+    if not _meets(fig["value"], c["operator"], c["threshold"]):
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/allyanna/Desktop/Coding/sysen5151/llmcompass/backend/provide_llm_selection_decision_support/apply_hard_constraints.py", line 11, in _meets
+    return value >= threshold
+           ^^^^^^^^^^^^^^^^^^
+TypeError: '>=' not supported between instances of 'str' and 'int'

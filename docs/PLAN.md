@@ -1442,8 +1442,9 @@ Presentation only in the templates; no route, form field or F.1 call changed (SR
     capability threshold, with premium over the cheapest candidate meeting all requirements (5.2.4.1).
     The undefined cases are read conservatively (deviation log D-30).
 - Tests (already written, red until now): test_SN_PO_02_5_2_1_1 (2 cases), test_SN_PO_06_5_2_4_1. All pass.
-- Not built, recorded as known gaps (traceability): 5.2.2.1 `tradeoff_summaries` (restricted term list
-  undefined, SR 2.1.6) and 5.2.3.1 `risk_report` (risk scales undecided, no data).
+- Not built, recorded as known gaps (traceability): 5.2.3.1 `risk_report` (risk scales undecided, no data).
+  5.2.2.1 `tradeoff_summaries` was built afterwards (2026-11-30, `ee99f52`); only SR 2.1.6's test
+  waits on the restricted term list.
 - Not yet shown in the web UI: SPEC §2 has the operator enter requests/day and tokens per request,
   and the current form has no fields for them.
 
@@ -1526,3 +1527,61 @@ main. End state: local 0 failed except `risk_report`; CI also the 4 reference-se
 - Renamed UC.2 -> UC.8 (Turkhan, 2026-12-02: UC.2 is already taken; the second primary use case
   is UC.8, which he has not written in Innoslate yet). The use-case doc is a draft until then;
   his steps win. Held on `allyanna`, not merged to main or shown in the demo yet (team, 2026-12-02).
+
+
+## Chapter 13: implementation and integration (2026-12-06)
+
+Branch `ch13-integration` (off `allyanna`). Report 1 sections owned by Allyanna and partner:
+2.2, 3, 7, 8, 9.1, 10.1, 10.2. Everything below lands in `docs/ch13/` as new files; no existing
+file is edited and nothing is committed until a human has reviewed it.
+
+### Assumptions (team to confirm)
+
+- Primary use case for integration and the demo is UC.1. UC.8 is secondary and stays as built on
+  `allyanna`; whether it is in the handed-in build is a team decision (still held, 2026-12-02).
+- Integration strategy (teammate's Part 2): thread integration along UC.1, proposed order
+  data source (F.1.x data access) -> language model adapter (F.8, LM Studio) -> F.1.1-F.1.7 ->
+  REST API (`backend/app.py`) -> front end. Highest-risk interface: F.8 language model boundary,
+  exercised first. Teammate confirms or changes this before the results are final.
+
+### Work packages
+
+| WP | Report section | Output in `docs/ch13/` | Who |
+|---|---|---|---|
+| WP1 | 3, part of 2.2 | `traceability-consolidated.md`, `provenance-summary.md` | agent drafts, Allyanna reviews |
+| WP2 | 2.2, 9.1 | `divergence-inventory.md` (ADR gaps listed, ADRs not written) | agent inventories, team writes ADRs |
+| WP3 | 7, 8 | `interface-verification.md`, `defects.md` | agent runs and records, Allyanna reviews; fixes after review |
+| WP4 | 10.1, 10.2 | `clean-machine-setup.md`, `demo-uc1.md`, pinned requirements proposal | agent drafts, teammate repeats on own machine |
+
+Each agent also writes `docs/ch13/prompt-log-<wp>.md`, a draft prompt-log entry for its own run
+(reviewer left blank), to be merged into `docs/prompt-log.md` after review.
+
+### Known before starting
+
+- LM Studio was not running on 2026-12-06; WP3's live checks need it (`qwen2.5-7b-instruct-1m`, ADR-0009).
+- `backend/app.py` runs Flask on the default port 5000, which macOS AirPlay (ControlCenter) holds.
+- `backend/requirements.txt` is UTF-16 with CRLF and lists chromadb/onnxruntime the tests do not need.
+
+### Team-only (assistant does not write these)
+
+- ADRs for divergences and their stale model entities (9.1).
+- The comment on the defect distribution and what the team would do differently (8).
+- Prompt-log reviewer names and assumption dispositions.
+- Integration sequence action diagram in Innoslate.
+
+### Progress (2026-12-06)
+
+- Team decision (Allyanna, 2026-12-06): UC.8 is in the handed-in build.
+- WP1-WP4 drafts are in `docs/ch13/` (traceability, provenance summary, divergence inventory,
+  interface verification, defects, clean-machine setup, demo script, harness).
+- Fixed: INT-01 (app on 127.0.0.1:5050, `PORT` in .env), INT-02 (/confirm with no model data shows
+  "No model data available" with 503 and keeps the mapping; `python -m provide_benchmark_evidence seed`
+  stores the frozen 14-model pull, so a clean machine needs no API key), INT-06 (a type-mismatched
+  threshold returns the review page with 422). Tests: `tests/test_integration_defects.py`.
+- Setup: pinned `backend/requirements.txt` (Flask only, UTF-8) and `requirements-dev.txt` (CI uses
+  it); Python 3.12+ checked at start and stated in README; `backend/.venv` untracked; README
+  "Getting started" rewritten with LM Studio steps and a shallow clone.
+- Fixed stale records: traceability (SR 1.3.1, 1.4.1, 2.1.1 pass; 5.2.2.1 built), route table
+  (UC.1.9 and re-run built), this file (5.2.2.1).
+- Open: live LM Studio checks in interface-verification.md; `rerun` timings; ADRs and the defect
+  distribution comment (team); prompt-log reviewers (team); teammate clean-machine repeat.

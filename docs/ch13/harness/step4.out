@@ -1,0 +1,188 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+{
+ "GET /": 200,
+ "POST /": {
+  "status": 200,
+  "requests_to_runtime": 4,
+  "shows_each_requirement": true,
+  "shows_proxy_strength": true,
+  "default_form_fields": [
+   "designation_0",
+   "designation_1",
+   "designation_2",
+   "designation_3",
+   "designation_4",
+   "keep_0",
+   "keep_1",
+   "keep_2",
+   "keep_3",
+   "keep_4",
+   "new_0_designation",
+   "new_0_metric",
+   "new_0_operator",
+   "new_0_threshold",
+   "new_0_unit",
+   "new_0_weight",
+   "new_1_designation",
+   "new_1_metric",
+   "new_1_operator",
+   "new_1_threshold",
+   "new_1_unit",
+   "new_1_weight",
+   "new_2_designation",
+   "new_2_metric",
+   "new_2_operator",
+   "new_2_threshold",
+   "new_2_unit",
+   "new_2_weight",
+   "new_3_designation",
+   "new_3_metric",
+   "new_3_operator",
+   "new_3_threshold",
+   "new_3_unit",
+   "new_3_weight",
+   "threshold_0",
+   "threshold_1",
+   "threshold_2",
+   "threshold_3",
+   "threshold_4",
+   "weight_0",
+   "weight_1",
+   "weight_2",
+   "weight_3",
+   "weight_4"
+  ]
+ },
+ "POST /confirm": {
+  "status": 200,
+  "record_id": "REC-37b4d60d5328441e843003ff6fa3ce15"
+ },
+ "front_end": {
+  "ranked_order_matches_api": true,
+  "rows": [
+   "claude-sonnet-5-5",
+   "claude-fable-5-1",
+   "claude-haiku-5-5"
+  ],
+  "scores_match": true,
+  "excluded_rendered": true,
+  "excluded_count": 11,
+  "record_id_rendered": true,
+  "record_error": null,
+  "sensitivity_rendered": true,
+  "requested_models_box": "ran",
+  "evidence_source_and_date_rendered": true,
+  "units_rendered": true
+ },
+ "route_errors": {
+  "POST / empty": [
+   200,
+   true
+  ],
+  "POST / non-local runtime": [
+   200,
+   true
+  ],
+  "POST / runtime down": {
+   "status": 200,
+   "seconds": 0.011,
+   "interpretation_failed_shown": 4,
+   "manual_entry_forms": 4
+  },
+  "POST /confirm no pending": 400,
+  "POST /confirm tampered pending": 400,
+  "POST /confirm negative weight": [
+   422,
+   true
+  ],
+  "POST /confirm nothing kept": 422,
+  "POST /confirm no stored model data": {
+   "status": 500,
+   "body_start": " 500 Internal Server Error Internal Server Error The server encountered an internal error and was unable to complete you"
+  },
+  "POST /confirm BENCHMARK_SOURCE misconfigured": {
+   "status": 422,
+   "shown_on_review_page": true
+  },
+  "POST /rerun known id": 200,
+  "POST /rerun unknown id": 404,
+  "GET /static/x": 404,
+  "url_map": [
+   "/",
+   "/confirm",
+   "/rerun"
+  ]
+ },
+ "volume_test_client": {
+  "POST /": {
+   "n": 25,
+   "mean_ms": 6.592,
+   "min_ms": 3.768,
+   "p95_ms": 10.965,
+   "max_ms": 20.025
+  },
+  "POST /confirm": {
+   "n": 25,
+   "mean_ms": 24.052,
+   "min_ms": 12.404,
+   "p95_ms": 28.074,
+   "max_ms": 144.593
+  },
+  "statuses": [
+   [
+    200,
+    200
+   ]
+  ],
+  "distinct_rankings": 1
+ },
+ "port_5000_listeners": [
+  "ControlCe",
+  "Python"
+ ],
+ "GET :5000/": "200",
+ "volume_socket_5050": {
+  "POST /": {
+   "n": 25,
+   "mean_ms": 4.792,
+   "min_ms": 3.898,
+   "p95_ms": 4.785,
+   "max_ms": 16.92
+  },
+  "POST /confirm": {
+   "n": 25,
+   "mean_ms": 12.781,
+   "min_ms": 12.06,
+   "p95_ms": 13.392,
+   "max_ms": 16.007
+  },
+  "statuses": [
+   [
+    200,
+    200
+   ]
+  ]
+ },
+ "concurrent_4_clients_5050": {
+  "statuses": [
+   [
+    200,
+    200
+   ],
+   [
+    200,
+    200
+   ],
+   [
+    200,
+    200
+   ],
+   [
+    200,
+    200
+   ]
+  ],
+  "seconds": 0.086
+ }
+}

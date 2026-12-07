@@ -8,10 +8,17 @@ and shows what they return.
 
 run_uc1(text) is the walking-skeleton path for the sample scenarios (tests/test_walking_skeleton.py).
 
-Run: cd backend && ../.venv/bin/python app.py, then open http://127.0.0.1:5000
+Run: cd backend && ../.venv/bin/python app.py, then open http://127.0.0.1:5050
+(PORT in .env; not 5000, which macOS AirPlay Receiver holds -- Ch. 13 defect INT-01)
 """
 
+import sys
+
+if sys.version_info < (3, 12):  # Ch. 13 clean-machine setup: the pinned requirements need 3.12+
+    sys.exit(f"LLM Compass needs Python 3.12 or later; this is {sys.version.split()[0]}. See README 'Getting started'.")
+
 import copy
+import os
 import importlib
 import json
 import math
@@ -221,6 +228,16 @@ def confirm():
         result = run_confirmed_mapping(confirmed, requirement_set)
     except ValueError as e:  # C.1.1.4 rejection: unknown metric, missing weight, bad threshold (CR 1.1.1)
         return _review(presented, requirement_set, error=str(e), status=422)
+    except TypeError:  # Ch. 13 INT-06: a threshold the model data cannot compare (F.1.3/F.1.4)
+        return _review(presented, requirement_set, status=422,
+                       error="A threshold does not match the kind of value its metric holds (for example a "
+                             "year for a date, or one code for a list of countries). Change it and confirm again.")
+    except LookupError as e:  # Ch. 13 INT-02, SPEC section 2 "Source unavailable": do not rank
+        if isinstance(e, KeyError):  # a programming error, not missing data
+            raise
+        return _review(presented, requirement_set, status=503,
+                       error=f"No model data available ({e}). Seed or refresh the snapshot "
+                             "(README 'Getting started'), then confirm again.")
     return render_template("result.html", requirement_set=requirement_set, confirmed=confirmed, **result)
 
 
@@ -250,4 +267,5 @@ if __name__ == "__main__":
     # Debugger off: it traces to no requirement (Lab Manual 6.4 audit, docs/route-table.md)
     # threaded=False: C.1.1.2 keeps its retry count in module memory (deviation log D-09, ADR-0006),
     # so comparisons are served one at a time. This is a single-user local tool (docs/deployment.md).
-    app.run(threaded=False)
+    # PORT: Ch. 13 INT-01, Flask's default 5000 is held by macOS AirPlay Receiver
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT") or 5050), threaded=False)
