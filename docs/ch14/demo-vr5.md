@@ -46,7 +46,7 @@ That the Technical Lead's actions were scripted rather than done by hand is devi
 | Date, build (commit) | 2026-12-07, 23:32:42-23:32:49 EST; commit `9ba80ce` (with the NC-2 fix, ADR-0028) |
 | Settings | 127.0.0.1:5050, `BENCHMARK_SOURCE=file`, LM Studio `qwen2.5-7b-instruct-1m` (Q4_K_M); records to a scratch folder |
 | Technical Lead (team member) | Khai Xin Kuan (actions executed by Claude Code at their direction) |
-| Observer (team member) | Allyanna Panganiban: **confirmation pending** (line below) |
+| Observer (team member) | Allyanna Panganiban: confirmed (line below) |
 | Propose criteria / Confirm and rank / Download | HTTP 200 (6.85 s) / HTTP 200 / HTTP 200, `application/json`, `attachment` |
 | Record ID | `REC-7ef0552ce1774c4186b0c0c18b44b042` |
 | Mapping confirmed | `input_price <=` (Scored, weight 1), `time_to_first_answer_token_seconds <=` (Scored, weight 1) |
@@ -55,7 +55,7 @@ That the Technical Lead's actions were scripted rather than done by hand is devi
 | Six contents in the downloaded file (of 6) | **6**: `requirements` (full text), `criteria_mapping`, `weights`, `evidence`, `ranking`, `sensitivity`, all non-empty |
 | Evidence items with source and date (of n) | **33 of 33** (`source_id` and `collection_date` on every item) |
 | Result against the criterion | **Pass** (all six in both; 100% of evidence items with source and date), subject to the observer's confirmation |
-| Observer's confirmation (Allyanna Panganiban: initials and date) | |
+| Observer's confirmation (Allyanna Panganiban: initials and date) | AP, 2026-12-07: result-page.png, result-page-evidence-expanded.png and the JSON reviewed; six contents on the page and in the file, 33 of 33 evidence items with source and date |
 
 Evidence for the observer, in `docs/ch14/evidence/vr-5/demonstration/`:
 - `result-page.png`: the result page as served.
