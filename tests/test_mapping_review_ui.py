@@ -562,3 +562,23 @@ def test_5_2_5_1_result_page_shows_price_sensitivity_and_record_keeps_it(client,
     assert "Price sensitivity" in text
     for higher, lower in sensitivity["price_unstable_pairs"]:
         assert f"{higher} and {lower}" in text
+
+
+def test_SN_TL_01_5_1_1_4_accept_reject_and_amend_in_one_comparison(client, runtime):
+    # SN-TL-01 / 5.1.1.4 (SPEC 5 Q3; ADR-0025): the record holds exactly the confirmed mapping
+    runtime["replies"] = [valid(COST, CTX, OUT)]
+    _, page = review(client, "Cheap, long context, cheap output.")
+    fields = pending_of(page)
+    resp, result = confirm(client, fields,
+                           keep_0="on",                                                  # accept as proposed
+                           keep_1="on", designation_1="hard", threshold_1="200000", weight_1="",  # amend
+                           keep_2=None)                                                  # reject
+    assert resp.status_code == 200
+    record = stored_record(result)
+    assert record is not None, "no retrievable record_id on the result page"
+    mapping = by_metric(record)
+    assert set(mapping) == {"input_price", "context_window"}  # output_price rejected
+    accepted, amended = mapping["input_price"], mapping["context_window"]
+    assert (accepted["operator"], float(accepted["threshold"]), accepted["designation"]) == ("<=", 5.0, "weighted")
+    assert amended["designation"] == "hard" and float(amended["threshold"]) == 200000
+    assert set(record["weights"]) == {accepted["criterion_id"]}  # only the weighted one is weighted

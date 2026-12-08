@@ -46,6 +46,7 @@ actual requirements rather than general-purpose benchmark scores."
 | 5.1.1.1 | Accept requirements in natural-language text | 100% accepted without reformatting / T | Non-empty text is accepted and gets a requirement ID. Empty/whitespace input is rejected. |
 | 5.1.1.2 | At least one measurable criterion per requirement, or report no suitable proxy | 100% / T | Every result in the reference set has at least 1 criterion or `no_suitable_proxy = true`. None have neither. |
 | 5.1.1.3 | Proxy-strength rating for every criterion | 100% / T | Every criterion has `proxy_strength` of strong, moderate, or weak. |
+| 5.1.1.4 | Let the Technical Lead accept, reject or amend each proposed criterion before ranking (OpsCon; UC.1.6-UC.1.9; team 2026-12-07, ADR-0025) | 100% of confirmed mappings / T | The ranking and the decision record use exactly the confirmed mapping: a rejected criterion is absent, an amended criterion has the threshold, designation and weight the Technical Lead set, and an accepted one is as proposed. |
 
 #### SN-TL-02 (from PN-TL-07; CTQ-03)
 "The Technical Lead needs to know the origin of every piece of evidence used in a
@@ -462,7 +463,8 @@ Trace gaps:
    answered by UC.8 and SR 1.4.1.9, team 2026-12-02: the previous and new rankings side by
    side, each changed model marked.) Export is answered by StR 5.1.3.4 (team 2026-12-07,
    ADR-0022): the stored record downloads as a JSON file from the result page, and UC.1.19
-   uses the existing Decision record output (SR 1.2.2). Accept/reject/amend is still open.
+   uses the existing Decision record output (SR 1.2.2). Accept/reject/amend is answered by StR
+   5.1.1.4 (team 2026-12-07, ADR-0025), already built as the mapping review page (SR 1.1.1, CR 1.1.1).
 
 Ambiguities:
 

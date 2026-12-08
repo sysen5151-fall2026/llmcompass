@@ -178,6 +178,7 @@ decision-record arrow, which has no output end on the IDEF0.
 | StR | Test | Traces to | Status |
 |---|---|---|---|
 | 5.1.3.3 | test_SN_TL_06_5_1_3_3_stored_record_round_trips | SR 1.4.1.7 Generate and Store Decision Record (F.1.7) | pass |
+| 5.1.1.4 | test_SN_TL_01_5_1_1_4_accept_reject_and_amend_in_one_comparison (also test_CR_1_1_1_edited_weight_and_removed_criterion_are_applied, test_CR_1_1_1_manual_row_is_added_to_the_confirmed_mapping) | UC.1.6-UC.1.9 mapping review page, POST /confirm; SR 1.1.1, CR 1.1.1 (ADR-0025) | pass |
 | 5.1.3.4 | test_5_1_3_4_result_page_downloads_the_stored_record_unchanged, test_5_1_3_4_unknown_record_gives_no_file | UC.1.19 Export decision record; GET /records/<record_id>/download (`backend/app.py` `download_record`) via F.1.7 `retrieve_decision_record`; SR 1.2.2, SR 2.1.5 (ADR-0022) | pass |
 | 5.1.4.1, 5.1.3.2 (walking skeleton, SCENARIO_01-03) | test_SN_TL_05_5_1_4_1_skeleton_ranking_matches_expected, test_SN_TL_09_5_1_3_2_skeleton_record_has_all_sections | `sample_data/scenario_criteria.json`, `expected_outputs.json`; SCENARIO_01 on live metrics since 2026-12-07 (SPEC 5 Q12, ADR-0023, deviation log T-13) | pass |
 | 5.2.5.1 | test_SN_PO_05_5_2_5_1_price_pairs_match_re_ranking_by_hand, test_SN_PO_05_5_2_5_1_policy_factors_drive_the_price_check, test_SN_PO_05_5_2_5_1_no_price_criterion_no_pairs, test_5_2_5_1_result_page_shows_price_sensitivity_and_record_keeps_it | SR 1.4.1.5 Analyze Ranking Sensitivity (F.1.5 `_price_flips`; contract A52); result page "Price sensitivity" (ADR-0024) | pass |

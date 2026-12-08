@@ -1720,3 +1720,9 @@ Team decision (SPEC 5 Q2, option A): the 5.1.4.1 method applied to each candidat
 | 4 | `result.html` price note; traceability |
 
 Done 2026-12-07: steps 1-4; suite 407 passed, 1 xfailed; stubs and conformance v1.9.0.
+
+### Accept, reject or amend criteria: StR 5.1.1.4 (SPEC 5 Q3; ADR-0025, 2026-12-07)
+
+Team decision: give the built review step a stakeholder requirement. SPEC row under SN-TL-01, Q3
+closed, Innoslate item 29, one test of all three actions (passed on first run: the behavior was
+already built), traceability. Done 2026-12-07.
