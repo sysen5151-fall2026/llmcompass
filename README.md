@@ -317,13 +317,14 @@ docs/traceability.md. C.7 and C.8 are the only external assets the system calls.
 
 ## Getting started
 
-Tested on a clean clone, 2026-12-06 (docs/ch13/clean-machine-setup.md). Commands are macOS/Linux;
-Windows equivalents are in brackets.
+Tested on a new Windows machine (PowerShell and Command Prompt) and on macOS, 2026-12-07
+(docs/ch13/clean-machine-setup.md). Commands are macOS/Linux; Windows equivalents are in brackets and work in both PowerShell and Command Prompt.
+On Windows, run each bracketed command on its own line (Windows PowerShell 5.1 does not accept `&&`).
 
 ### 1. Python 3.12 or later
 
 The pinned packages need Python 3.12+. macOS's built-in `python3` is 3.9 and **will not work**.
-Check with `python3 --version`. If it is older than 3.12:
+Check with `python3 --version` [`py --list`]. If it is older than 3.12:
 - macOS: `brew install python@3.12`, then use `python3.12` in step 3.
 - Windows: install 3.12 from python.org, then use `py -3.12` in step 3.
 
@@ -355,6 +356,9 @@ frozen 14-model pull the tests use:
 ```
 cd backend && ../.venv/bin/python -m provide_benchmark_evidence seed && cd ..
 ```
+[`cd backend`, then `..\.venv\Scripts\python -m provide_benchmark_evidence seed`, then `cd ..`]
+
+It prints `"status": "ok"` and `"candidates": 14`.
 
 With a key in `.env` (`ARTIFICIAL_ANALYSIS_API_KEY`), pull fresh data instead with `refresh` in
 place of `seed`. To use the 3-model hand-entered catalog, set `BENCHMARK_SOURCE=file` in `.env`.
@@ -367,7 +371,8 @@ place of `seed`. To use the 3-model hand-entered catalog, set `BENCHMARK_SOURCE=
    by ADR-0009; a reply from any other model is rejected.
 3. **Start the server:** Developer tab (`>_` icon), load `qwen2.5-7b-instruct-1m` at the top, and
    switch **Status** to Running. It must listen on port **1234**.
-4. **Check it:** `curl http://127.0.0.1:1234/v1/models` lists `qwen2.5-7b-instruct-1m`.
+4. **Check it:** `curl http://127.0.0.1:1234/v1/models` [`curl.exe http://127.0.0.1:1234/v1/models`]
+   lists `qwen2.5-7b-instruct-1m`.
 
 Command-line alternative: `lms get lmstudio-community/Qwen2.5-7B-Instruct-1M-GGUF@Q4_K_M`,
 `lms load qwen2.5-7b-instruct-1m`, `lms server start`.
@@ -377,16 +382,17 @@ and you enter its criteria by hand on the review page.
 ### 6. Run
 
 ```
-cd backend && ../.venv/bin/python app.py    # [..\.venv\Scripts\python app.py]
+cd backend && ../.venv/bin/python app.py
 ```
+[`cd backend`, then `..\.venv\Scripts\python app.py`]
 
 Open **http://127.0.0.1:5050** (port 5000 is taken by macOS AirPlay; change `PORT` in `.env` if
 needed). Type requirements, one per line:
 - **Propose criteria** sends each requirement to the local model (C.1.1 Criteria Mapper) and shows
   the mapping review page: each proposed criterion with its proxy-strength rating. If the model
   fails twice, the requirement shows `interpretation_failed` and you enter its criteria by hand.
-- **Confirm and rank** (UC.1.9 Confirm mapping) after keeping, editing, removing or adding criteria and setting hard
-  or weighted and the weights. The result page shows the ranking, contributions, exclusions,
+- **Confirm and rank** (UC.1.9) after keeping, editing, removing or adding criteria and setting
+  each one to **Must pass** or **Scored** with its weight. The result page shows the ranking, contributions, exclusions,
   sensitivity, sourced and dated evidence, and the stored decision record's ID.
 - **Re-evaluate** (UC.8) a past decision: enter its Record ID on the first page, or use the button
   on the result page. Review what changed, keep or change the selected model, and select
@@ -396,13 +402,15 @@ The grader's walk-through is docs/ch13/demo-uc1.md.
 
 ### 7. Tests
 
+From the repository root (stop the app first, or use a second terminal):
+
 ```
-.venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest
+.venv/bin/pip install -r requirements-dev.txt     # [.venv\Scripts\pip install -r requirements-dev.txt]
+.venv/bin/python -m pytest                        # [.venv\Scripts\python -m pytest]
 ```
 
-Expected without LM Studio: 4 reference-set tests fail (they need the live model), plus the known
-gaps listed in docs/traceability.md.
+Expected without LM Studio: 4 failed, 1 xfailed, every other test passes. The 4 are the reference-set tests in
+tests/test_technical_lead.py, which call the live model; with LM Studio running they pass.
 
 ## Roadmap
 

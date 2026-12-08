@@ -1,8 +1,10 @@
 # Setup on a Clean Machine (Lab Manual Ch13 Part 4 "Runnable Build"; report section 10.1)
 
-WP4 draft, 2026-12-06. Agent-run; a teammate repeats it on their own machine before it is final.
-Nothing in the repository was edited: this file, `demo-uc1.md`, the two `proposed-requirements*.txt`
-files and `prompt-log-wp4.md` are new. The README edits below are proposals only.
+**Part A** is the clean-machine evidence the report cites: README "Getting started" run exactly
+as written on new Windows machines, and the live-model path on macOS. **Part B** is the 2026-12-07
+macOS pre-check that came before it. **Part C** (sections 1-9) is the first run on 2026-12-06,
+which found the problems that were then fixed; it describes the build before those fixes and is kept
+as the record of why the README changed.
 
 Manual, verbatim: "The deliverable is a build a grader can run from the repository on a clean machine
 with no private knowledge, following your documented setup." "Test the setup instructions on a
@@ -10,14 +12,82 @@ machine that has never seen the project." "Pin dependency versions." "Document h
 the data, and provide a small sample if the real source is unavailable to a grader." "Document how to
 start the model your product uses: if local, which model and quantization."
 
-> **Status 2026-12-07: the problems found below are fixed on `allyanna`** (commit `8f0cbd2`):
-> `python -m provide_benchmark_evidence seed` stores the frozen 14-model pull without a key, so
-> api mode works on a clean machine; Confirm without data returns 503 with a message, not 500
-> (INT-02); the port is 5050 (INT-01); `backend/requirements.txt` is the 7 pinned runtime packages
-> and `requirements-dev.txt` the test set; the README states Python 3.12+ and copies `.env.example`.
-> What is still open: **a teammate repeats README "Getting started" on a machine that has never had
-> the project** (Windows if possible) and records the result here. The paragraph below describes
-> the build before those fixes.
+## A. Clean-machine run, 2026-12-07 (report section 10.1 evidence)
+
+### A1. Windows, new machine (GitHub-hosted runner)
+
+Each GitHub-hosted runner is a new Windows virtual machine that has never had the project on it.
+`.github/workflows/clean-machine-windows.yml` runs the README's bracketed Windows commands as written,
+once in **Windows PowerShell 5.1** (the default shell on Windows 10/11) and once in **Command Prompt**.
+Step 6 is driven over HTTP by `docs/ch13/harness/clean_machine_smoke.py`, which does what a person does
+in the browser: enter one requirement, **Propose criteria**, add `input_price <= 1` Scored weight 1,
+**Confirm and rank**. Run: https://github.com/sysen5151-fall2026/llmcompass/actions/runs/47962872839
+(both jobs passed).
+
+| Item | Value |
+|---|---|
+| Machine | Microsoft Windows Server 2025 Datacenter, x64 (runner image win25-vs2026 20261129.326), new VM per job |
+| Shells | Windows PowerShell 5.1.26100 (job `powershell`); cmd.exe (job `cmd`) |
+| Python | Python 3.12.10 installed from python.org (`python-3.12.10-amd64.exe`, per-user, with the `py` launcher), used through `py -3.12` as README step 1 says. The image already lists Python 3.11-3.15 in `py --list`, so the README's own Python step is exercised but was not strictly needed |
+| Clone | `git clone --depth 1` of branch `clean-machine-windows` at `167f758` (the README under test), 2 s |
+| LM Studio | not on the runner (no 4.7 GB model, no GPU); step 5 is covered by A2 |
+
+| README step | PowerShell 5.1 | Command Prompt |
+|---|---|---|
+| 1. Python 3.12 | `py -3.12` available | same |
+| 2. Clone | OK | OK |
+| 3. Install (`py -3.12 -m venv .venv`, `.venv\Scripts\pip install -r backend/requirements.txt`, `copy .env.example .env`) | OK: the 7 pinned packages installed in about 1 s; `1 file(s) copied` | OK |
+| 4. Seed (`cd backend`, `..\.venv\Scripts\python -m provide_benchmark_evidence seed`, `cd ..`) | `"status": "ok"`, `"candidates": 14` | same |
+| 6. Run (`..\.venv\Scripts\python app.py`), open http://127.0.0.1:5050 | `curl.exe` GET / → 200. Propose criteria → 200 (4.1 s): `interpretation_failed`, "Need manual entry 1" (no model). Confirm and rank → 200: **Models ranked 14, Excluded 0, Criteria applied 1**, rank 1 sarvam-105b 1.000, Sensitivity: stable, **Record ID `REC-57114c5e6249467d9c562b11da4d1c99`** | same; **Record ID `REC-baba3352979e4d32b90bc0f5be8b8219`** |
+| 7. Tests (`.venv\Scripts\pip install -r requirements-dev.txt`, `.venv\Scripts\python -m pytest`) | **4 failed, 396 passed, 1 xfailed** (123 s). The 4 are `test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[0-3]`, which call the live model, as README step 7 says | not run (same commands) |
+
+Result: on a new Windows machine, README "Getting started" reaches a ranking with a stored Record ID
+in both shells with no change to any command and no knowledge outside the README.
+
+### A2. macOS, fresh clone, with the live model (README step 5)
+
+| Item | Value |
+|---|---|
+| Machine | macOS (arm64), Python 3.12.7; fresh `git clone --depth 1` of `main` at `e1520a8` into an empty folder, run with an empty environment (`env -i`, no `.env` until step 3, nothing copied from a working copy) |
+| LM Studio | `lms server start`, `lms load qwen2.5-7b-instruct-1m` (Q4_K_M, 4.36 GiB, loaded in 19.6 s); `curl http://127.0.0.1:1234/v1/models` lists `qwen2.5-7b-instruct-1m` |
+
+| README step | Result |
+|---|---|
+| 3-4 | install exit 0; `seed` → `"status": "ok"`, `"candidates": 14` |
+| 6, live | Propose criteria → 200 in **11.4 s**: "Criteria proposed 1", "Need manual entry 0". Confirm and rank (proposed criterion kept, `input_price <= 1` added) → 200: **Models ranked 14**, Criteria applied 2, rank 1 sarvam-105b 2.000, Sensitivity: stable, **Record ID `REC-737a29d49c88450e913c0ad1341d0517`** |
+| 7, live | **400 passed, 1 xfailed** (89 s): with LM Studio running, the 4 live-model tests pass |
+
+## B. Pre-check, 2026-12-07 (macOS, before the Windows fixes)
+
+Run by Claude Code on the team laptop, in a fresh folder with an empty environment (`env -i`, no
+`.env`, nothing copied from the working copy), to check the README before the clean-machine run.
+
+| Item | Value |
+|---|---|
+| Machine | macOS (arm64), Python 3.12.7 (`python3.12` on PATH) |
+| Clone | `git clone --depth 1 ...` → `main` at `e1520a8`, 1.4 s |
+| LM Studio | not running (port 1234 closed) |
+
+| README step | Result |
+|---|---|
+| 3. Install | `pip install -r backend/requirements.txt` exit 0; `cp .env.example .env` |
+| 4. `seed` | `"status": "ok"`, `"pulled_at": "2026-11-10T20:47:01+00:00"`, `"candidates": 14` |
+| 6. Run | `python app.py` serves http://127.0.0.1:5050 (GET / 200). In a browser: one requirement → **Propose criteria** → review page with manual entry (no LM Studio) → `input_price <= 1`, Scored, weight 1 → **Confirm and rank** → Models ranked 14, Excluded 0, Record ID `REC-02cff60d…`, "Sensitivity: stable", Business risks table |
+| 7. Tests | `pip install -r requirements-dev.txt` exit 0; `python -m pytest`: **4 failed, 396 passed, 1 xfailed** (38 s). The 4 are `test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[0-3]`, which call the live model |
+
+Windows gaps found by reading the README and fixed the same day (then verified in A1): `cd backend && ...` fails in Windows PowerShell 5.1 (no `&&`), so the Windows
+commands are now separate lines; step 4 and step 7 had no Windows commands; `curl` in Windows
+PowerShell 5.1 is `Invoke-WebRequest`, so the check now uses `curl.exe`; the button names now match
+the UI (**Confirm and rank**, **Must pass** / **Scored**).
+
+## C. First agent run, 2026-12-06 (before the fixes)
+
+The problems found below were fixed on 2026-12-07: `python -m provide_benchmark_evidence seed`
+stores the frozen 14-model pull without a key (B1); Confirm without data returns 503 with a message,
+not 500 (INT-02); the port is 5050 (INT-01); `backend/requirements.txt` is the 7 pinned runtime
+packages and `requirements-dev.txt` the test set (B5, B6); the README states Python 3.12+ and copies
+`.env.example` (B2, B3); `--depth 1` avoids the old committed venv (B7). Section 8 was the proposal
+the current README grew from; the README is now the authority.
 
 ## 1. Result in one paragraph
 
