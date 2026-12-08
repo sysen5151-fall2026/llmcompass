@@ -168,9 +168,10 @@ What the failures are (none is caused by the clean machine itself):
 
 The README's "most fail until features are built" is stale: 90-95% pass.
 
-GitHub Actions: the last five CI runs on `main`, `allyanna` and the feature branches all concluded
-`failure` (`gh run list`). That is expected while requirements are unmet (Lab Manual 5.3), and it
-matches the counts above. The four LM Studio tests always fail in CI.
+At the time of these clean-machine runs, the last five GitHub Actions CI runs on `main`, `allyanna`
+and the feature branches concluded `failure` (`gh run list`), matching the counts above. The four
+LM Studio tests failed on runners without the live model. They were later marked as expected
+failures in the main CI test job; the historical run results above are unchanged.
 
 ## 6. Blockers and proposed fixes
 

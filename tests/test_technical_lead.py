@@ -1,6 +1,7 @@
 """Acceptance tests for the Technical Lead needs (SN-TL-01 to SN-TL-09). See SPEC.md section 1."""
 
 import csv
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -53,6 +54,11 @@ def test_SN_TL_01_5_1_1_1_rejects_empty_requirement(text):
         receive(text)
 
 
+@pytest.mark.xfail(
+    os.environ.get("LLM_COMPASS_CI_NO_LIVE_MODEL") == "1",
+    strict=True,
+    reason="CI runner has no LM Studio; the reference set is verified in a separate live-model run",
+)
 @pytest.mark.parametrize("i,text", list(enumerate(REFERENCE_REQUIREMENTS)))
 def test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy(i, text):
     submit = impl("provide_requirement_interpretation", "submit_requirements")

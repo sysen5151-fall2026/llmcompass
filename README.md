@@ -224,8 +224,9 @@ As of 2026-12-07 (Chapter 13, implementation and integration):
   figures, every figure with its source and date (ADR-0007). `seed` loads it without an API key.
 - **Integration defects INT-01 to INT-11 fixed** (`docs/ch13/defects.md`, ADR-0012).
 - **Tests:** one per acceptance criterion and system requirement; every requirement has a module
-  and a test (`docs/ch13/traceability-consolidated.md`). CI passes everything except the 4
-  reference-set tests that need LM Studio running, which CI does not have.
+  and a test (`docs/ch13/traceability-consolidated.md`). The four reference-set cases need LM
+  Studio, so the GitHub CI job marks them as expected failures; they pass in the documented
+  live-model run.
 - **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step).
   UC.1.19 export is built (download the record as JSON, ADR-0022), and the risk report is on the
   result page (ADR-0014), with the top-3 trade-off summaries (ADR-0026). Monthly cost and
@@ -413,7 +414,9 @@ From the repository root (stop the app first, or use a second terminal):
 ```
 
 Expected without LM Studio: 4 failed, 1 xfailed, every other test passes. The 4 are the reference-set tests in
-tests/test_technical_lead.py, which call the live model; with LM Studio running they pass.
+tests/test_technical_lead.py, which call the live model; with LM Studio running they pass. GitHub CI
+sets `LLM_COMPASS_CI_NO_LIVE_MODEL=1` for its test job, so those four report as expected failures
+there and do not make CI red. An unexpected pass in that job fails because the marker is strict.
 
 ## Roadmap
 

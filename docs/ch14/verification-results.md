@@ -116,8 +116,8 @@ Clean pinned venv, commit `6fe5347`: **411 collected, 410 passed, 1 xfailed, 0 f
 WP2's 410 is the NC-1 regression test. `contracts/generate_stubs.py --check`: "stubs match
 contracts/api-v1.yaml v1.9.0"; `contracts/check_conformance.py`: "conforms to
 contracts/api-v1.yaml v1.9.0: 15 operations, signatures, payloads and errors". CI
-(`.github/workflows/tests.yml`) runs the same suite without LM Studio, so the 4 live reference-set
-cases are expected to fail there (WP2 F1-4).
+(`.github/workflows/tests.yml`) runs the same suite without LM Studio. Its four live reference-set
+cases were failing (WP2 F1-4); they are now marked as expected failures only in the CI test job.
 
 ### 7.4 Reproducing the live run
 

@@ -105,9 +105,9 @@ restart it after any change. Stop it with Ctrl+C.
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 ```
-Without LM Studio, the 4 reference-set tests fail because they call the live model (README step 7). The
-Chapter 14 test results will be in WP2's `docs/ch14/verification-tests.md` (planned in `docs/PLAN.md`,
-not yet written).
+Without LM Studio, the 4 reference-set tests fail locally because they call the live model (README
+step 7). GitHub CI marks these four cases as expected failures on its runner, which has no LM Studio.
+The live-model results are recorded in `docs/ch14/verification-tests.md`.
 
 ### 1.3 What has and has not been verified
 
