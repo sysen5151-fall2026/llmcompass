@@ -7,7 +7,7 @@ with the local language model and the 14-model benchmark snapshot, and UC.8 (re-
 stored decision). Chapter 13 implementation and integration is done (status updated 2026-12-07);
 Chapter 14 verification (2026-12-07): six of the eight verification requirements pass (VR-1 after
 non-conformance NC-1 was fixed and re-verified), VR-2 passes its measured part with the simulation
-pending, and VR-5's rehearsal passes with the team demonstration pending
+pending, and VR-5's rehearsal found that the result page does not show the stated requirements (NC-2), with the team demonstration pending
 (`docs/ch14/verification-results.md`). The handover package is `docs/handover.md`.
 
 ## Operational Concept
@@ -442,7 +442,7 @@ function and form (physical) architecture reports, and the modeling report. Chap
 - [ ] Verification & Validation — Chapter 14 (Report 2), product strand done 2026-12-07: results,
       VCRM and non-conformances in `docs/ch14/verification-results.md` and `vcrm.csv`, validation in
       `docs/ch14/validation.md`, handover in `docs/handover.md`. Still open for the team: the VR-2
-      Innoslate simulation, the VR-5 demonstration by team members, DEV-1, and the Innoslate steps in
+      Innoslate simulation, the VR-5 demonstration by team members, NC-2, and the Innoslate steps in
       `docs/ch14/innoslate-steps.md`
 - [ ] Final delivery (demo + known-limitations writeup). The build runs locally from the
       repository (README "Getting started"); it is not hosted

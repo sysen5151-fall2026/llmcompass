@@ -84,7 +84,7 @@ score (`README.md:49-52`, `README.md:161-164`, `README.md:171-172`).
 > Run 1 (2026-12-07, commit `e2c2c82`): n = 160, failures = 20 (all REQ-1, SCENARIO_01's text),
 > upper bound 17.64%, **fail** (NC-1). After the fix (ADR-0027), run 2 (2026-12-07, `6fe5347`):
 > n = 160, failures = 0, one-sided 95% Clopper-Pearson upper bound 1.85%; reference-set tests 4 of 4
-> (clean pinned venv); **pass**, subject to deviation DEV-1 (LM Studio version), against "0 failures and upper bound <= 2%". Source files:
+> (clean pinned venv); **pass** (deviation DEV-1, LM Studio version, accepted), against "0 failures and upper bound <= 2%". Source files:
 > `docs/ch14/verification-run/run-1/analysis.md`, `run-2/analysis.md`; results and dispositions in
 > `docs/ch14/verification-results.md` section 7.
 >
@@ -184,8 +184,8 @@ original laptop session or on anyone's memory.
 > **VR-5 (StR 5.1.3.2), filled by the lead 2026-12-07.** Scripted rehearsal, not yet the
 > demonstration the criterion asks for: 2026-12-07, commit `e2c2c82`, run by Claude Code for Khai Xin
 > Kuan with `tools/vr5_demo_check.py`; Record ID `REC-caa71c9094b243b39cd33e7a0c4795b4`. Six contents
-> on the page: 6 of 6. Six contents in the downloaded JSON: 6 of 6. Evidence items with source and
-> date: 33 of 33. Content checks pass. The demonstration by a Technical Lead proxy and an observer is
+> on the page: 5 of 6 (the stated requirements appear only as IDs; NC-2). Six contents in the downloaded JSON: 6 of 6. Evidence items with source and
+> date: 33 of 33. The demonstration by a Technical Lead proxy and an observer is
 > pending (`docs/ch14/demo-vr5.md` Part B).
 >
 > **Proxy questions, answered by inspecting the downloaded file (not by an observer; repeat with

@@ -105,4 +105,4 @@ list what changed. Items added since the Chapter 13 report:
 
 On TC-VR1, record run 1 as Failed (NC-1, 20 of 160) and run 2 as Passed (0 of 160, bound 1.85%),
 with the disposition "fix and re-verify, ADR-0027". Record DEV-1 (LM Studio 0.4.28+2 used instead of
-1.1.10) on TC-VR1 and TC-VR2 once the team has decided it (`docs/ch14/verification-results.md` 7.2).
+1.1.10; accepted, use as is) on TC-VR1 and TC-VR2, and NC-2 on TC-VR5 (`docs/ch14/verification-results.md` 7.2).

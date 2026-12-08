@@ -18,7 +18,7 @@ review page's defaults kept, POST `/confirm`, then GET `/records/<record_id>/dow
 | Settings | 127.0.0.1:5050, `BENCHMARK_SOURCE=file`, LM Studio `qwen2.5-7b-instruct-1m` (Q4_K_M), `LLM_CONCURRENT_REQUESTS=4`, records to a scratch folder |
 | Propose criteria / Confirm and rank | HTTP 200 in 6.86 s / HTTP 200 in 0.03 s |
 | Record ID | `REC-caa71c9094b243b39cd33e7a0c4795b4` |
-| Six contents on the result page | 6 of 6 (headings and text found; a keyword check, see the limit below) |
+| Six contents on the result page | **5 of 6** (corrected 2026-12-07): the stated requirements appear only as IDs (`REQ-1`) in "Criteria applied"; the requirement text is not on the result page (`backend/templates/result.html` never renders it). The script's check accepted the ID, so it first reported 6 of 6 |
 | Download | HTTP 200, `application/json`, `attachment; filename="decision-record-REC-caa7….json"` |
 | Six contents in the downloaded JSON | 6 of 6 present and non-empty (`requirements`, `criteria_mapping`, `weights`, `evidence`, `ranking`, `sensitivity`) |
 | Evidence items with source and date | 33 of 33 (`source_id` and `collection_date` on every item) |
@@ -28,8 +28,9 @@ review page's defaults kept, POST `/confirm`, then GET `/records/<record_id>/dow
 Evidence: `docs/ch14/evidence/vr-5/decision-record-REC-caa71c9094b243b39cd33e7a0c4795b4.json`
 (the downloaded file) and `docs/ch14/evidence/vr-5/scripted-checks.json` (the check output).
 
-**Rehearsal verdict: the criterion's content checks pass (6/6, 6/6, 33/33).** The page check looks
-for each section's heading or text, not its correctness; correctness field by field is VR-6.
+**Rehearsal verdict: the JSON and evidence checks pass (6/6, 33/33); the page check does not (5/6):
+the stated requirements are not shown on the result page (finding NC-2).** The page check looks for
+each section's heading or text, not its correctness; correctness field by field is VR-6.
 
 ## Part B: the demonstration as the criterion states it (team, pending)
 

@@ -2710,3 +2710,21 @@ disposition chosen was "fix, then re-verify". Later asked to push the confirmed 
 - Handover open items O-1 to O-10, and D-2 and D-5.
 
 ---
+
+## 2026-12-07 — KhaiXin30 — Claude Code
+
+**Prompt:** DEV-1 (LM Studio version) is fine as is. Asked whether the VR-2 simulation can be done by
+the user, and what exactly the VR-5 demonstration needs. The team will do the Innoslate items.
+
+**Output:**
+- `docs/ch14/verification-results.md`, `vcrm.csv`, `validation.md`, `innoslate-steps.md`: DEV-1
+  disposition "use as is" (Khai Xin Kuan), closed.
+- While writing the VR-5 instructions, checked where each of the six contents appears on the result
+  page. `backend/templates/result.html` shows the requirement IDs but never the stated requirement
+  text. The rehearsal's "6 of 6 on the page" was therefore an overclaim: its check accepted `REQ-1`.
+  - Corrected to 5 of 6 in `demo-vr5.md`, `verification-results.md`, `vcrm.csv` and `validation.md`.
+  - Recorded as NC-2 (open), with README and PLAN updated.
+
+**Still open:** NC-2 disposition; VR-2 Monte Carlo and VR-5 demonstration by the team.
+
+---

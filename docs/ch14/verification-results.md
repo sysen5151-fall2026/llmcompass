@@ -16,11 +16,11 @@ Model-side steps for the team: `docs/ch14/innoslate-steps.md`.
 
 | VR | Requirement | Need | Method | Result | Status |
 |---|---|---|---|---|---|
-| VR-1 | StR 5.1.1.2 Identify criteria | SN-TL-01 | Analysis (statistical) | Run 2: 0 failures in 160 live requests, upper bound 1.85%; reference set 4 of 4 | **Passed** after NC-1 (run 1 failed), subject to DEV-1 |
-| VR-2 | SR 1.3.2 Interpretation | SN-TL-01 | M&S; Analysis (statistical) | Max 30.95 s, P(T > 110 s) 1.7e-7, max 382 tokens | **Partly passed**, subject to DEV-1: the simulation comparison waits for the team's Innoslate run |
+| VR-1 | StR 5.1.1.2 Identify criteria | SN-TL-01 | Analysis (statistical) | Run 2: 0 failures in 160 live requests, upper bound 1.85%; reference set 4 of 4 | **Passed** after NC-1 (run 1 failed) (DEV-1 accepted) |
+| VR-2 | SR 1.3.2 Interpretation | SN-TL-01 | M&S; Analysis (statistical) | Max 30.95 s, P(T > 110 s) 1.7e-7, max 382 tokens | **Partly passed** (DEV-1 accepted): the simulation comparison waits for the team's Innoslate run |
 | VR-3 | SR 2.3.1 Model contract | SN-TL-01 | Test | 9 of 9 cases; both contract checks exit 0 | **Passed** |
 | VR-4 | CR 1.4.2 Validate proposed criteria | SN-TL-01 | Test | 25 of 25 cases | **Passed** |
-| VR-5 | StR 5.1.3.2 Generate decision record | SN-TL-09 | Demonstration | Rehearsal: 6/6 page, 6/6 JSON, 33/33 evidence | **Rehearsal passed**; the demonstration by team members is pending |
+| VR-5 | StR 5.1.3.2 Generate decision record | SN-TL-09 | Demonstration | Rehearsal: 5/6 page (stated requirements shown as IDs only), 6/6 JSON, 33/33 evidence | **Rehearsal found NC-2**; the demonstration by team members is pending |
 | VR-6 | SR 1.4.1.7 Generate and store record | SN-TL-09 | Test | 3 of 3 cases | **Passed** |
 | VR-7 | SR 2.1.3 Result consistency | SN-TL-09 | Test | 4 of 4 scenarios; order and scores 20/20 | **Passed** |
 | VR-8 | CR 2.1.2 Mapping consistency | SN-TL-09 | Test | 5 of 5 cases | **Passed** |
@@ -54,7 +54,7 @@ Clopper-Pearson upper bound at most 2%, and 4 of 4 reference-set tests.
 | Upper bound | 17.64% | 1.85% |
 | Replies rejected on any attempt (stricter reading, not the criterion) | 40 of 180 | 0 of 160 |
 | Reference set | 4 of 4 from WP2's run (`670e261`, project `.venv`; no separate run on `e2c2c82`) | 4 of 4 (pinned venv, after run 2) |
-| Verdict | **Fail** (NC-1) | **Pass**, subject to DEV-1 |
+| Verdict | **Fail** (NC-1) | **Pass** (DEV-1 accepted) |
 
 **VR-2 (SR 1.3.2).** Unit: one runtime attempt, every attempt counted including the first after
 the model was loaded (PRE-RUN-DECISIONS item 2). Run 2:
@@ -81,8 +81,9 @@ scores, the criterion's statistic, were compared by `tools/vr7_score_check.py`: 
 identical to the first run of their scenario (pinned venv); 16 of these are non-trivial comparisons,
 since run 1 is compared with itself.
 
-**VR-5 (StR 5.1.3.2).** The scripted rehearsal met the content checks: 6 of 6 contents on the page,
-6 of 6 in the downloaded JSON, 33 of 33 evidence items with source and date. The criterion's method
+**VR-5 (StR 5.1.3.2).** The scripted rehearsal found 6 of 6 contents in the downloaded JSON and 33 of
+33 evidence items with source and date, but only 5 of 6 on the page: the stated requirements appear
+only as IDs (NC-2). The script first reported 6 of 6 because its check accepted the ID. The criterion's method
 is a demonstration by a team member acting as Technical Lead with a second team member observing;
 that run is still to be done (`docs/ch14/demo-vr5.md` Part B).
 
@@ -91,7 +92,8 @@ that run is still to be done (`docs/ch14/demo-vr5.md` Part B).
 | ID | Against | What happened | Disposition | Status |
 |---|---|---|---|---|
 | **NC-1** | VR-1, StR 5.1.1.2 (CR 1.4.2 unit check) | Run 1: 20 of 160 requests failed, all REQ-1, SCENARIO_01's text ("We need to analyze very long technical reports. Factual reliability and reasoning ..."). The model proposed `aa_omniscience_index` with the unit `%`, then `index` on the re-send; C.1.1.2 required `index (-100 to 100)` because the range had been written into the unit code. Root cause: no earlier live run sent a requirement that maps to this metric (the Chapter 13 tests used a fake runtime that copies units exactly). | **Fix and re-verify** (Khai Xin Kuan, 2026-12-07). Red test `test_NC_1_...` (`45a416a`), unit code changed to `index` (`84ef601`, ADR-0027), full suite 410 passed; full VR-1/VR-2 rerun on the fixed build. The criterion was not changed. | **Closed**: run 2 passed |
-| **DEV-1** | VR-1, VR-2 conditions | The criterion names "LM Studio 1.1.10" (the team laptop's Bionic 1.1.10+8, llama.cpp 2.84.0; `docs/ch13/acquisition-supply.md` A3). The runs used LM Studio 0.4.28+2 with llama.cpp 2.83.0 on this machine (`docs/ch14/evidence/runtime/lmstudio-version.txt`, captured after the runs). Model file, quantization and all sampling settings were the same. | Team decides: repeat run 2 on the team laptop (about 25 min, commands in section 7.4) or accept as a use-as-is deviation. | **Open** |
+| **DEV-1** | VR-1, VR-2 conditions | The criterion names "LM Studio 1.1.10" (the team laptop's Bionic 1.1.10+8, llama.cpp 2.84.0; `docs/ch13/acquisition-supply.md` A3). The runs used LM Studio 0.4.28+2 with llama.cpp 2.83.0 on this machine (`docs/ch14/evidence/runtime/lmstudio-version.txt`, captured after the runs). Model file, quantization and all sampling settings were the same. | **Use as is** (Khai Xin Kuan, 2026-12-07): the version difference is accepted; model file, quantization and settings are the same. | **Closed** (accepted) |
+| **NC-2** | VR-5, StR 5.1.3.2 | Rehearsal: the result page shows the requirement IDs but not the stated requirement text, so "stated requirements" is not present on the page. The downloaded record holds the text (`requirements`). | To be decided by the team before the demonstration (fix the result page and rehearse again, or record VR-5 as failed on this content). | **Open** |
 | OBS-1 | VR-1 reference set | The test checks "criterion XOR no_suitable_proxy" only, not that the criteria are valid (WP2 F1-2). Run 2 covers validity for the same 4 lines 20 times each. | None needed for VR-1; see `docs/ch14/validation.md` on relevance. | Noted |
 | OBS-3 | VR-3 | The SR 2.3.1 tests use a fake runtime and check part of the POST body (WP2 F3-2, F3-3). Run 2 adds live evidence: 160 of 160 live replies were accepted against the SPEC section 3 schema. | Team may add a live-runtime contract test. | Noted |
 | OBS-7 | VR-7 | The repo test compares order only (WP2 F7-1). SCENARIO_04 ranks no candidate in file mode (F7-2), so 1 of the 4 scenarios is a comparison of empty rankings. | Scores compared by `tools/vr7_score_check.py` (20/20). Team may add score equality to the test. | Noted |
@@ -131,7 +133,7 @@ drops the token and validation columns.
 1. VR-2: run the Innoslate UC.1 Monte Carlo (100 runs) with UC.1.4 = Normal(30.39 s, 1.54 s), then
    rerun the analyzer with `--sim-uc14-mean-s` (`docs/ch14/innoslate-steps.md` step 2).
 2. VR-5: the demonstration with a Technical Lead proxy and an observer (`docs/ch14/demo-vr5.md` Part B).
-3. DEV-1: decide between a repeat on the team laptop and accepting the deviation.
+3. NC-2: decide how to handle the stated requirements missing from the result page before the VR-5 demonstration.
 4. Innoslate: Test Suite and Test Cases, VCRM document, quality checks, as-built model
    (`docs/ch14/innoslate-steps.md`).
 
@@ -144,6 +146,6 @@ checked the VR-5 record, and checked that `PRE-RUN-DECISIONS.md` was committed (
 run 1 started (22:47:09 EST). All figures matched. Its corrections were applied on 2026-12-07:
 REQ-1 is all of SCENARIO_01's text, not its first sentence; run 1's reference-set result comes
 from WP2's earlier run; the VR-5 rehearsal time; the LM Studio version and the SCENARIO_01 reply
-saved as evidence (`docs/ch14/evidence/runtime/`); "subject to DEV-1" on VR-1 and VR-2; the
+saved as evidence (`docs/ch14/evidence/runtime/`); "subject to DEV-1" on VR-1 and VR-2 (DEV-1 since accepted); the
 post-run-1 analyzer change, the point-estimate choice and the near-circular simulation check
 stated above.
