@@ -1,0 +1,8 @@
+We need to analyze very long technical reports. Factual reliability and reasoning across the whole document are the most important. Cost and response speed are less important.
+We are building a general AI product that needs strong overall capability, but we also need to keep operating cost reasonable. Cost matters, but we do not want to sacrifice too much capability.
+This is a high-volume customer assistant handling relatively straightforward requests. Keeping cost low and responding quickly are more important than having the strongest reasoning model.
+Our application handles EU customer data. Company policy requires customer data to be stored and processed only within the EU. This requirement is non-negotiable.
+Summarize technical documents of around twenty pages accurately.
+Stay under two hundred dollars a month at five thousand requests per day.
+Respond within a few seconds.
+Process data that may not leave the United States.

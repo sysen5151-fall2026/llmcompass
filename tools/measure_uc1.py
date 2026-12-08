@@ -8,10 +8,54 @@ wrapped at run time (module attributes) and the real web path is driven with the
   .venv/bin/python tools/measure_uc1.py --check
   .venv/bin/python tools/measure_uc1.py --runs 30 --warmup 1
   .venv/bin/python tools/measure_uc1.py --fake-runtime 0.2 --runs 3 --out /tmp/x   (no LM Studio)
+
+Chapter 14 verification run (VR-1: StR 5.1.1.2; VR-2: SR 1.3.2; docs/PLAN.md "Chapter 14", WP1):
+  .venv/bin/python tools/measure_uc1.py --runs 19 --warmup 1 \
+      --text-file docs/ch14/verification-run/vr1_requirements.txt --out docs/ch14/verification-run
+  .venv/bin/python tools/analyze_verification.py docs/ch14/verification-run
+  --text-file PATH   POST these stated requirements (one per non-blank line, as the product splits
+                     them) in every run instead of SCENARIO_TEXT; path and SHA-256 go in runs_meta.json.
+Without --text-file, runs.csv and the existing runs_meta.json keys are as before; runs_meta.json gains
+text_file, text_file_sha256, llm_concurrent_requests and runtime_config.
+
+interpretation_log.csv (written by this script after every run; tools/export_submission.py writes the
+same first 7 columns from runs.csv and, if run afterwards, drops the appended ones). One row per UC.1.4
+call (one runtime attempt of one interpretation request):
+  run_id, phase, requirement_id, attempt, seconds, outcome, t_entry_utc
+      as tools/export_submission.py: seconds = the UC.1.4 call (C.1.1.1 send_interpretation_request,
+      prompt build + runtime round trip); outcome by the same call-count rule (kept for old readers).
+  appended (Chapter 14):
+  http_s              runtime round trip only (urlopen to body read), seconds
+  http_status         HTTP status of /chat/completions ("" if no response)
+  runtime_error       exception type if urlopen raised (e.g. TimeoutError at the 110 s adapter timeout)
+  prompt_tokens, completion_tokens, finish_reason
+                      the runtime's usage.prompt_tokens, usage.completion_tokens and
+                      choices[0].finish_reason ("" when the reply has none)
+  validation_status   C.1.1.2's status for this attempt's reply: proposed | retry | interpretation_failed
+  n_criteria          valid criteria in this attempt's validated result (0 unless proposed)
+  no_suitable_proxy   this attempt's validated no_suitable_proxy (1/0)
+  problem             C.1.1.2's reason when the reply was rejected
+  request_outcome     the interpretation request's final result (same value on every attempt row of it):
+                        criterion          final validated result has >= 1 valid criterion
+                        no_suitable_proxy  final validated result has no_suitable_proxy = true
+                        neither            anything else: interpretation_failed after the one re-send
+                                           (SPEC 3), or no validated result recorded
+  vr1_failure         1 when request_outcome == neither (the VR-1 statistic), else 0
+  response_model      the reply's "model" field (the adapter rejects a reply naming another model, ADR-0009)
+"Valid" is C.1.1.2's verdict (status "proposed"): a SPEC 3 response whose criteria pass every check, or
+no_suitable_proxy = true with no criteria. The request is the product's unit (one per stated requirement
+per run); a reply rejected and then accepted on the product's one re-send counts as a success, and shows
+as validation_status = retry on attempt 1.
+How rows are matched with LLM_CONCURRENT_REQUESTS > 1: F.1.1 sends each request, and validates its reply,
+in one worker thread (propose_mapping.interpret), so the wrapped send_interpretation_request opens a
+per-thread record that the wrapped urllib.request.urlopen (runtime /chat/completions calls only) and the
+wrapped validator fill in. The requirement_id parsed from the prompt is checked against it.
 """
 
 import argparse
 import csv
+import hashlib
+import io
 import json
 import os
 import platform
@@ -23,9 +67,10 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import urllib.response
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -39,7 +84,7 @@ load_dotenv()  # values already in the environment win
 import app  # noqa: E402
 import provide_benchmark_evidence as f7  # noqa: E402
 from provide_llm_selection_decision_support import propose_criteria_mapping as pcm  # noqa: E402
-from provide_requirement_interpretation import DEFAULT_RUNTIME_URL, LOCAL_HOSTS  # noqa: E402
+from provide_requirement_interpretation import DEFAULT_RUNTIME_URL, LOCAL_HOSTS, runtime_config  # noqa: E402
 
 # Sample SCENARIO_03 + SCENARIO_04 sentences, verbatim, one per line (PLAN: fixed for all runs)
 SCENARIO_TEXT = "\n".join([
@@ -65,15 +110,18 @@ class Recorder:
     def __init__(self):
         self.rows, self.capture, self.run_id, self.phase = [], {}, 0, ""
         self._counts = {}
+        self._lock = threading.Lock()  # UC.1.4 calls run in worker threads (LLM_CONCURRENT_REQUESTS > 1)
 
     def start_run(self, run_id, phase):
         self.rows, self.capture, self.run_id, self.phase, self._counts = [], {}, run_id, phase, {}
 
-    def time(self, stage, fn, *args, requirement_id="", **kwargs):
-        """Call fn, recording one row; exit is recorded on exception too (ok=0), which is re-raised."""
+    def time(self, stage, fn, *args, requirement_id="", ctx=None, **kwargs):
+        """Call fn, recording one row; exit is recorded on exception too (ok=0), which is re-raised.
+        ctx (UC.1.4 only): the per-request record, kept on the row as "_ctx" (not a runs.csv column)."""
         stage_id, stage_name, boundary = stage
-        index = self._counts.get(stage_id, 0)
-        self._counts[stage_id] = index + 1
+        with self._lock:
+            index = self._counts.get(stage_id, 0)
+            self._counts[stage_id] = index + 1
         wall, t0 = datetime.now(timezone.utc).isoformat(), time.perf_counter_ns()
         error = ""
         try:
@@ -83,14 +131,21 @@ class Recorder:
             raise
         finally:
             t1 = time.perf_counter_ns()
-            self.rows.append({"run_id": self.run_id, "phase": self.phase, "stage_id": stage_id,
-                              "stage_name": stage_name, "boundary": boundary, "call_index": index,
-                              "requirement_id": requirement_id, "t_entry_wall": wall, "t_entry_ns": t0,
-                              "t_exit_ns": t1, "duration_s": f"{(t1 - t0) / 1e9:.6f}",
-                              "ok": 0 if error else 1, "error": error})
+            row = {"run_id": self.run_id, "phase": self.phase, "stage_id": stage_id,
+                   "stage_name": stage_name, "boundary": boundary, "call_index": index,
+                   "requirement_id": requirement_id, "t_entry_wall": wall, "t_entry_ns": t0,
+                   "t_exit_ns": t1, "duration_s": f"{(t1 - t0) / 1e9:.6f}",
+                   "ok": 0 if error else 1, "error": error}
+            if ctx is not None:
+                row["_ctx"] = ctx
+            self.rows.append(row)
 
 
 REC = Recorder()
+
+# Per-thread link between one UC.1.4 call, the runtime call(s) it makes and the validation of its reply
+# (VR-1, VR-2; see the module docstring).
+_REQ = threading.local()
 
 
 def wrap(owner, attr, stage, hook=None):
@@ -98,16 +153,84 @@ def wrap(owner, attr, stage, hook=None):
     original = getattr(owner, attr)
 
     def wrapper(*args, **kwargs):
-        rid = ""
-        if attr == "send_interpretation_request" and args and isinstance(args[0], dict):
-            rid = args[0].get("requirement_id", "")
-        result = REC.time(stage, original, *args, requirement_id=rid, **kwargs)
+        rid, ctx = "", None
+        if attr == "send_interpretation_request":
+            if args and isinstance(args[0], dict):
+                rid = args[0].get("requirement_id", "")
+            ctx = {"requirement_id": rid, "runtime_calls": []}
+            _REQ.current = ctx  # filled by the urlopen wrapper during the call, by the validator after it
+        result = REC.time(stage, original, *args, requirement_id=rid, ctx=ctx, **kwargs)
         if hook:
             hook(args, kwargs, result)
         return result
 
     wrapper.__wrapped__ = original
     setattr(owner, attr, wrapper)
+
+
+def _capture_validation(args, kwargs, result):
+    # C.1.1.2's verdict on the reply the same thread just received (VR-1 per-request outcome)
+    ctx = getattr(_REQ, "current", None)
+    if ctx is None or not isinstance(result, dict):
+        return
+    _REQ.current = None
+    ctx["validation_status"] = result.get("status", "")
+    ctx["n_criteria"] = len(result.get("criteria") or [])
+    ctx["no_suitable_proxy"] = 1 if result.get("no_suitable_proxy") is True else 0
+    ctx["problem"] = result.get("problem") or ""
+    if result.get("requirement_id") not in (None, ctx["requirement_id"]):
+        ctx["problem"] = (ctx["problem"] + f" [harness: validated {result.get('requirement_id')!r}]").strip()
+
+
+def wrap_urlopen():
+    """Wrap urllib.request.urlopen (looked up at call time by the F.8 adapter) so each runtime
+    /chat/completions call records its round trip, status, usage and finish_reason. The body is read
+    here and an equivalent response object is handed back, so product code behaves identically."""
+    original = urllib.request.urlopen
+
+    def wrapper(url, *args, **kwargs):
+        full_url = getattr(url, "full_url", url)
+        ctx = getattr(_REQ, "current", None)
+        if ctx is None or not str(full_url).rstrip("/").endswith("/chat/completions"):
+            return original(url, *args, **kwargs)
+        call = {"http_status": "", "runtime_error": "", "prompt_tokens": "", "completion_tokens": "",
+                "finish_reason": "", "response_model": ""}
+        try:  # cross-check: the prompt names the requirement this thread is sending
+            text = "\n".join(str(m.get("content", "")) for m in json.loads(url.data).get("messages", []))
+            m = re.search(r"requirement_id:\s*(\S+)", text)
+            if m and m.group(1) != ctx["requirement_id"]:
+                call["runtime_error"] = f"harness: prompt names {m.group(1)}"
+        except (AttributeError, TypeError, ValueError):
+            pass
+        ctx["runtime_calls"].append(call)
+        t0 = time.perf_counter_ns()
+        try:
+            with original(url, *args, **kwargs) as response:
+                body = response.read()
+                status, headers, rurl = response.status, response.headers, response.geturl()
+        except urllib.error.HTTPError as e:
+            call["http_status"], call["runtime_error"] = e.code, "HTTPError"
+            raise
+        except BaseException as e:
+            call["runtime_error"] = type(e).__name__
+            raise
+        finally:
+            call["http_s"] = f"{(time.perf_counter_ns() - t0) / 1e9:.6f}"
+        call["http_status"] = status
+        try:
+            reply = json.loads(body.decode("utf-8"))
+            usage = reply.get("usage") or {}
+            call["prompt_tokens"] = usage.get("prompt_tokens", "")
+            call["completion_tokens"] = usage.get("completion_tokens", "")
+            call["finish_reason"] = (reply.get("choices") or [{}])[0].get("finish_reason") or ""
+            call["response_model"] = reply.get("model") or ""
+        except (ValueError, AttributeError, TypeError, IndexError):
+            pass
+        response = urllib.response.addinfourl(io.BytesIO(body), headers, rurl, status)
+        return response
+
+    wrapper.__wrapped__ = original
+    urllib.request.urlopen = wrapper
 
 
 def wrap_render_template():
@@ -133,7 +256,8 @@ def instrument():
     c111, c112, c113 = pcm._c111, pcm._c112, pcm._c113
     wrap(c111, "request_interpretation", ("UC.1.3", "Submit requirements", "C.1"))
     wrap(c111, "send_interpretation_request", ("UC.1.4", "Interpret (per requirement)", "C.1<->C.8"))
-    wrap(c112, "validate_proposed_criteria", ("UC.1.5", "Assign confidence / validate", "C.1"))
+    wrap(c112, "validate_proposed_criteria", ("UC.1.5", "Assign confidence / validate", "C.1"),
+         hook=_capture_validation)
     wrap(c113, "present_criteria_mapping", ("UC.1.6a", "Present mapping (C.1.1.3)", "C.1"))
     wrap_render_template()
     wrap(app._c114, "distribute_confirmed_mapping", ("C.1.1.4", "Distribute confirmed mapping", "C.1"))
@@ -146,6 +270,7 @@ def instrument():
     wrap(app, "report_selection_rationale", ("UC.1.15-16a", "Present ranking and finding (F.1.6)", "C.1"),
          hook=_capture_rationale)
     wrap(app, "generate_and_store_decision_record", ("UC.1.18", "Generate decision record", "C.1->TL"))
+    wrap_urlopen()
 
 
 # --- review page form fields (what a browser submits with every default accepted) ---
@@ -238,12 +363,21 @@ def start_fake_runtime(delay_s):
             text = "\n".join(str(m.get("content", "")) for m in body.get("messages", []))
             m = re.search(r"requirement_id:\s*(\S+)", text)
             time.sleep(delay_s)
-            self._send({"choices": [{"message": {"content": json.dumps(fake_reply(m.group(1) if m else ""))}}]})
+            content = json.dumps(fake_reply(m.group(1) if m else ""))
+            # usage and finish_reason as an OpenAI-compatible runtime sends them (Chapter 14 token
+            # columns); counts are a rough 4 characters per token, not a tokenizer.
+            self._send({"choices": [{"message": {"content": content}, "finish_reason": "stop"}],
+                        "usage": {"prompt_tokens": len(text) // 4, "completion_tokens": len(content) // 4,
+                                  "total_tokens": len(text) // 4 + len(content) // 4}})
 
         def log_message(self, *args):
             pass
 
-    server = HTTPServer(("127.0.0.1", 0), Handler)
+    # Threaded, so LLM_CONCURRENT_REQUESTS > 1 really overlaps requests (the row matching is exercised)
+    class Server(ThreadingHTTPServer):
+        request_queue_size = 16  # up to 8 concurrent connects (MAX_CONCURRENT) without refusals
+
+    server = Server(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f"http://127.0.0.1:{server.server_port}/v1"
 
@@ -287,14 +421,14 @@ def check():
 
 # --- runs ---
 
-def one_run(client, run_id, phase):
+def one_run(client, run_id, phase, text=SCENARIO_TEXT):
     REC.start_run(run_id, phase)
     info = {"run_id": run_id, "phase": phase, "status_post": None, "status_confirm": None,
             "n_requirements": None, "n_uc14_calls": 0, "n_ranked": None, "n_excluded": None,
             "record_stored": False, "error": None}
     try:
         resp = REC.time(("REQ:POST /", "Request POST /", "REQ"), client.post, "/",
-                        data={"requirements": SCENARIO_TEXT})
+                        data={"requirements": text})
         info["status_post"] = resp.status_code
         if resp.status_code != 200:
             raise RuntimeError(f"POST / returned {resp.status_code}")
@@ -312,6 +446,74 @@ def one_run(client, run_id, phase):
     for k in ("n_ranked", "n_excluded", "record_stored"):
         info[k] = REC.capture.get(k, info[k])
     return info
+
+
+ILOG_HEADER = ["run_id", "phase", "requirement_id", "attempt", "seconds", "outcome", "t_entry_utc",
+               # Chapter 14 (VR-1, VR-2), appended so readers of the first 7 columns still work
+               "http_s", "http_status", "runtime_error", "prompt_tokens", "completion_tokens", "finish_reason",
+               "validation_status", "n_criteria", "no_suitable_proxy", "problem", "request_outcome",
+               "vr1_failure", "response_model"]
+
+
+def _req_key(requirement_id):
+    m = re.search(r"(\d+)$", requirement_id or "")
+    return (int(m.group(1)) if m else 0, requirement_id or "")
+
+
+def interpretation_log(uc14_rows):
+    """One row per UC.1.4 call; see the module docstring for the columns and the outcome definitions."""
+    calls = {}
+    for r in uc14_rows:
+        calls.setdefault((r["run_id"], r["requirement_id"]), []).append(r)
+    out = []
+    for (run_id, req), cs in sorted(calls.items(), key=lambda k: ((k[0][0] > 0, abs(k[0][0])), _req_key(k[0][1]))):
+        cs.sort(key=lambda c: c["t_entry_ns"])  # attempt order (re-send follows its first attempt)
+        final = cs[-1].get("_ctx") or {}
+        if final.get("validation_status") == "proposed" and final.get("n_criteria", 0) >= 1:
+            request_outcome = "criterion"
+        elif final.get("validation_status") == "proposed" and final.get("no_suitable_proxy") == 1:
+            request_outcome = "no_suitable_proxy"
+        else:
+            request_outcome = "neither"
+        for i, c in enumerate(cs):
+            # outcome: tools/export_submission.py's call-count rule, unchanged for old readers
+            if c["ok"] != 1:
+                outcome = f"error ({c['error']})"
+            elif len(cs) == 1:
+                outcome = "valid"
+            elif i < len(cs) - 1:
+                outcome = "invalid (re-sent)"
+            else:
+                outcome = "retried: valid or interpretation_failed"
+            ctx = c.get("_ctx") or {}
+            rt = ctx.get("runtime_calls") or [{}]
+            call = rt[-1]
+            if len(rt) > 1:  # not expected: one runtime call per UC.1.4 call
+                call = {**call, "runtime_error": (call.get("runtime_error", "") + f" [{len(rt)} runtime calls]").strip()}
+            out.append({"run_id": run_id, "phase": c["phase"], "requirement_id": req, "attempt": i + 1,
+                        "seconds": c["duration_s"], "outcome": outcome, "t_entry_utc": c["t_entry_wall"],
+                        "http_s": call.get("http_s", ""), "http_status": call.get("http_status", ""),
+                        "runtime_error": call.get("runtime_error", ""),
+                        "prompt_tokens": call.get("prompt_tokens", ""),
+                        "completion_tokens": call.get("completion_tokens", ""),
+                        "finish_reason": call.get("finish_reason", ""),
+                        "validation_status": ctx.get("validation_status", ""),
+                        "n_criteria": ctx.get("n_criteria", ""), "no_suitable_proxy": ctx.get("no_suitable_proxy", ""),
+                        "problem": ctx.get("problem", ""), "request_outcome": request_outcome,
+                        "vr1_failure": 1 if request_outcome == "neither" else 0,
+                        "response_model": call.get("response_model", "")})
+    return out
+
+
+def write_interpretation_log(path, uc14_rows):
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=ILOG_HEADER)
+        w.writeheader()
+        w.writerows(interpretation_log(uc14_rows))
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def git_sha():
@@ -340,7 +542,15 @@ def main(argv=None):
     p.add_argument("--out", type=Path, default=ROOT / "docs" / "validation" / "measured-behavior")
     p.add_argument("--fake-runtime", type=float, metavar="DELAY_S")
     p.add_argument("--check", action="store_true")
+    p.add_argument("--text-file", type=Path, metavar="PATH",
+                   help="stated requirements to POST in every run (one per non-blank line); default SCENARIO_TEXT")
     args = p.parse_args(argv)
+
+    text = SCENARIO_TEXT
+    if args.text_file is not None:
+        text = args.text_file.read_text(encoding="utf-8").strip("\n")
+        if not any(line.strip() for line in text.splitlines()):
+            p.error(f"--text-file {args.text_file} has no non-blank line")
 
     if args.fake_runtime is not None:
         _server, os.environ["LLM_RUNTIME_URL"] = start_fake_runtime(args.fake_runtime)
@@ -354,19 +564,28 @@ def main(argv=None):
             "python": platform.python_version(), "llm_runtime_url": runtime_url(),
             "llm_model": os.environ.get("LLM_MODEL"), "runtime_models": list_models(runtime_url()),
             **data_source(), "decision_record_dir": os.environ["DECISION_RECORD_DIR"],
-            "scenario_text": SCENARIO_TEXT, "runs": args.runs, "warmup": args.warmup,
+            "scenario_text": text, "runs": args.runs, "warmup": args.warmup,
             "fake_runtime": args.fake_runtime is not None, "fake_runtime_delay_s": args.fake_runtime,
+            # Chapter 14 (VR-1, VR-2): the input file and the adapter configuration actually used
+            "text_file": str(args.text_file.resolve()) if args.text_file else None,
+            "text_file_sha256": sha256(args.text_file) if args.text_file else None,
+            "n_stated_requirements": sum(1 for line in text.splitlines() if line.strip()),
+            "llm_concurrent_requests": os.environ.get("LLM_CONCURRENT_REQUESTS"),
+            "runtime_config": runtime_config(),
             "per_run": []}
     meta_path = args.out / "runs_meta.json"
     schedule = [(-(k + 1), "warmup") for k in range(args.warmup)] + [(n, "measured")
                                                                      for n in range(1, args.runs + 1)]
+    uc14_rows = []
     with open(args.out / "runs.csv", "w", newline="") as f, app.app.test_client() as client:
-        writer = csv.DictWriter(f, fieldnames=HEADER)
+        writer = csv.DictWriter(f, fieldnames=HEADER, extrasaction="ignore")  # "_ctx" is not a column
         writer.writeheader()
         for run_id, phase in schedule:
-            info = one_run(client, run_id, phase)
+            info = one_run(client, run_id, phase, text)
             writer.writerows(REC.rows)
             f.flush()  # a crash keeps completed runs
+            uc14_rows += [r for r in REC.rows if r["stage_id"] == "UC.1.4"]
+            write_interpretation_log(args.out / "interpretation_log.csv", uc14_rows)
             meta["per_run"].append(info)
             meta_path.write_text(json.dumps(meta, indent=2))
             post = next((float(r["duration_s"]) for r in REC.rows if r["stage_id"] == "REQ:POST /"), float("nan"))
