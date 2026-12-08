@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LLM Compass internal interface contract (F.1 first-level IDEF0)
-  version: 1.8.0
+  version: 1.9.0
   description: >-
     Internal interface contract for F.1 Provide LLM Selection Decision Support,
     written from the model (Architecture Definition Report Fig. 8 p15, Table 4 p8,
@@ -213,6 +213,7 @@ x-assumptions:
   - "A49. (Ch. 13 INT-08, ADR-0012; SR 1.3.2 with SR 2.1.3) The re-send after a retry status is a feedback retry: when the rejected reply was a JSON object, the F.8 prompt for the one re-send ends with the ValidatedCriteria.problem; when there was no reply (None), the request is re-sent unchanged. The interpretation request stays exactly {requirement_id, text}; the feedback is an adapter prompt addition. The same input gives the same first reply, problem and second prompt, so retries stay repeatable."
   - "A50. (SN-PO-04 / 5.2.3.2; team 2026-12-07, ADR-0013) Candidate gains an optional manual-entry figure, output_consistency (value number 0-100, unit percent). It feeds the F.1 risk_report (SPEC 4) only; it is not a known metric, so no criterion, evidence item or ranking uses it."
   - "A51. (SN-PO-04 / 5.2.3.1, SPEC 5 Q8; review 2026-12-07, ADR-0014) Candidate gains an optional api_host (string): the vendor's first-party hosted API that serves the model, from manual entry; absent when the model has none. It feeds the F.1 risk_report switching cost only (medium when present, unknown when absent); it is not a known metric."
+  - "A52. (SN-PO-05 / 5.2.5.1, SPEC 5 Q2; team 2026-12-07, ADR-0024) SensitivityFinding gains price_method and price_unstable_pairs: the pairs whose order flips when one ranked candidate's input_price or output_price is multiplied by a sensitivity-policy factor, one candidate, one price and one factor at a time, re-normalized across the ranking as F.1.4 does. Computed from the figures the ranking carries (A11, ADR-0003), so no new input. Empty when no weighted criterion uses a price. Hard constraints are not re-applied: only the ranked candidates are compared."
 
 paths:
   /internal/propose-criteria-mapping/split-confirmed-mapping:
@@ -803,7 +804,8 @@ paths:
       description: >-
         Finds the candidate pairs whose order flips when any single weight is
         changed by each sensitivity-policy factor, one weight at a time (report
-        p4; SPEC 5 Q5; 5.1.4.1).
+        p4; SPEC 5 Q5; 5.1.4.1), and the pairs that flip when one candidate's
+        input or output price is changed by each factor (5.2.5.1; A52).
       tags: [F.1.5 Analyze Ranking Sensitivity]
       x-idef0-function: F.1.5 Analyze Ranking Sensitivity
       x-module: analyze_ranking_sensitivity
@@ -1575,6 +1577,14 @@ components:
         unstable_pairs:
           type: array
           description: In ranking order; empty list when the ranking is stable.
+          items:
+            $ref: "#/components/schemas/UnstablePair"
+        price_method:
+          type: string
+          description: "SN-PO-05 / 5.2.5.1 (A52): the price variation applied, in words."
+        price_unstable_pairs:
+          type: array
+          description: "SN-PO-05 / 5.2.5.1 (A52): pairs whose order flips when one candidate's input or output price changes by a policy factor, one at a time; in ranking order; empty when none flips or no weighted criterion uses a price."
           items:
             $ref: "#/components/schemas/UnstablePair"
 

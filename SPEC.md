@@ -162,9 +162,10 @@ usage, or product priorities change."
 | StR | Requirement | MOE / method | Acceptance criterion |
 |---|---|---|---|
 | 5.1.4.1 | see SN-TL-05 | | Covers priority (weight) changes only. |
+| 5.2.5.1 | Find every candidate pair whose order flips when one candidate's input or output price changes by ±10% (team 2026-12-07, ADR-0024) | ±10% on any single candidate's price / A | On a fixture with a known answer, the reported pairs match exactly what you get by changing each candidate's input price and output price by -10% and +10%, one at a time, and re-ranking. With no weighted criterion on a price, no pair is reported. |
 
-Gap: nothing checks whether the ranking holds when usage or prices change (see
-section 5).
+Usage volume cannot change the ranking: criteria score per-token prices, and a change in
+volume scales every candidate's cost by the same factor (team 2026-12-07, ADR-0024).
 
 #### SN-PO-06 (from PN-PO-08; CTQ-14)
 "The Product Owner needs to avoid paying for capability the customer will not
@@ -453,7 +454,9 @@ Trace gaps:
    **Answered 2026-12-07 (team):** StR 5.2.3.2, from a hand-entered `output_consistency`
    figure (section 2; ADR-0013).
 2. SN-PO-05: 5.1.4.1 only varies weights. Nothing checks whether the ranking holds
-   when usage volume or prices change.
+   when usage volume or prices change. **Answered (team, 2026-12-07; ADR-0024):** new
+   StR 5.2.5.1 varies each candidate's input and output price by the sensitivity-policy
+   factors, one at a time. Volume needs no check: it cannot change the ranking.
 3. In the OpsCon but no StR yet: accept/reject/amend the proposed criteria
    (UC.1.6/UC.1.9) and export the decision record. ("Show what changed on a re-run" is
    answered by UC.8 and SR 1.4.1.9, team 2026-12-02: the previous and new rankings side by

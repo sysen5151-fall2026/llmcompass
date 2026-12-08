@@ -1707,3 +1707,14 @@ update its expected output to match.
 | 4 | traceability; demo docs keep their dated results (history) |
 
 Done 2026-12-07: steps 1-4; suite 403 passed, 1 xfailed.
+
+### Price sensitivity for the Product Owner (5.2.5.1, SN-PO-05; ADR-0024, 2026-12-07)
+
+Team decision (SPEC 5 Q2, option A): the 5.1.4.1 method applied to each candidate's prices.
+
+| Step | Change |
+|---|---|
+| 1 | SPEC: StR 5.2.5.1, Q2 answered; contract v1.9.0 A52 (SensitivityFinding `price_method`, `price_unstable_pairs`); stubs regenerated; ADR-0024; Innoslate item 28 |
+| 2 | Tests first, red: known-answer price flips against brute-force re-ranking; none without a price criterion; result page shows the price check |
+| 3 | F.1.5 `analyze_ranking_sensitivity`: price pairs from the ranking's figures, F.1.4 normalization |
+| 4 | `result.html` price note; traceability |

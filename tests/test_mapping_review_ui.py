@@ -547,3 +547,18 @@ def test_5_1_3_4_unknown_record_gives_no_file(client, record_id):
     resp = client.get(f"/records/{record_id}/download")
     assert resp.status_code == 404
     assert "attachment" not in resp.headers.get("Content-Disposition", "")
+
+
+def test_5_2_5_1_result_page_shows_price_sensitivity_and_record_keeps_it(client, runtime):
+    # SN-PO-05 / 5.2.5.1 (ADR-0024): the price check is shown and stored with the sensitivity finding
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep operating cost low.")
+    _, result = confirm(client, pending_of(page))
+    record = stored_record(result)
+    assert record is not None
+    sensitivity = record["sensitivity"]
+    assert "price_unstable_pairs" in sensitivity and "price" in sensitivity["price_method"]
+    text = text_of(result)
+    assert "Price sensitivity" in text
+    for higher, lower in sensitivity["price_unstable_pairs"]:
+        assert f"{higher} and {lower}" in text
