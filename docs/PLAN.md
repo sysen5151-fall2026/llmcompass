@@ -1542,7 +1542,9 @@ file is edited and nothing is committed until a human has reviewed it.
 - Integration strategy (teammate's Part 2): thread integration along UC.1, proposed order
   data source (F.1.x data access) -> language model adapter (F.8, LM Studio) -> F.1.1-F.1.7 ->
   REST API (`backend/app.py`) -> front end. Highest-risk interface: F.8 language model boundary,
-  exercised first. Teammate confirms or changes this before the results are final.
+  exercised second, right after the data it depends on (the interpretation prompt carries the
+  known-metrics list from the data layer). **Confirmed** by the Part 2 owner (Khai Xin Kuan,
+  2026-12-07); WP3 followed this order (docs/ch13/interface-verification.md, steps 1-5).
 
 ### Work packages
 

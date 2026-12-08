@@ -1876,7 +1876,8 @@ existing fake-runtime technique is used instead.
 - Rerun every BLOCKED check with LM Studio loaded (`qwen2.5-7b-instruct-1m`): the UC.1
   end-to-end run, live reply format, live timing, and whether the live model repeats a rejected
   reply on re-send (INT-08).
-- The teammate who owns Part 2 confirms the integration order.
+- The teammate who owns Part 2 confirms the integration order. **Done:** confirmed by the Part 2
+  owner (Khai Xin Kuan, 2026-12-07).
 - The team confirms the classes and writes the comment on the distribution in defects.md.
 - Fixes after review. If the team wants the throwaway harness scripts (session scratchpad)
   rerunnable later, they have to be kept somewhere.

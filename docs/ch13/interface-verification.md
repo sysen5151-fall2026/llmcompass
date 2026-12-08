@@ -60,7 +60,7 @@ None of these 7 is a new integration defect. `contracts/check_conformance.py` re
 ## Integration steps
 
 The steps follow thread integration along UC.1, in the proposed order (docs/PLAN.md "Chapter 13").
-The teammate who owns Part 2 still has to confirm this order. Each step adds one interface to the
+The Part 2 owner confirmed this order (Khai Xin Kuan, 2026-12-07). Each step adds one interface to the
 assets that were already integrated.
 
 | Step | Assets integrated | Interface exercised | UC.1 messages |
