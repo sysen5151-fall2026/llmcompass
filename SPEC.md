@@ -533,7 +533,7 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 | 1.1.4 | T | For each requirement in the reference set, a response is accepted only if it has at least one criterion or reports no suitable proxy, uses known metrics, and rates every criterion's proxy strength. An invalid response is retried once, then marked as an interpretation failure. | % of requirements that end with valid criteria, a no-proxy result, or an explicit interpretation-failure flag | 100% |
 | 1.1.5 | T | Non-empty plain-language text is accepted and given an ID without reformatting. Empty input is rejected. | % of non-empty plain-language requirements accepted without reformatting | 100% |
 | 1.2.1 | T | In a catalog of at least 10 candidates, a data request is issued for every candidate. | Number of candidates whose data is requested in one comparison | ≥ 10 |
-| 1.2.2 | T | Every completed selection produces a record with all six sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. When the confirmed mapping has hard constraints only, the record is still produced and its weights section is present and empty. | Number of record sections completed per selection | 7 of 7, for 100% of selections (weights empty for a hard-only mapping) |
+| 1.2.2 | T | Every completed selection produces a record with all seven sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. When the confirmed mapping has hard constraints only, the record is still produced and its weights section is present and empty. | Number of record sections completed per selection | 7 of 7, for 100% of selections (weights empty for a hard-only mapping) |
 | 1.2.3 | T | Exactly one interpretation request is issued for each stated requirement, carrying its ID and unaltered text. | % of stated requirements sent for interpretation | 100% |
 | 1.2.4 | I | Every presented criterion shows the requirement it stands for and a rating of strong, moderate or weak. | % of presented criteria with a proxy-strength rating | 100% |
 | 1.2.5 | T, A | Each ranked candidate shows one contribution entry per weighted criterion. On a fixture with a known answer, the reported unstable pairs exactly match those found by changing each weight by −10% and +10%, one at a time. | Weight change covered by the sensitivity check; missed or false unstable pairs | ±10% on any single weight; 0 |
@@ -542,11 +542,10 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 | 1.3.3 | T | Every data exchange conforms to the data contract. If the source is unavailable, the ranking uses the last stored figures, each shown with its date and staleness flag. | % of data exchanges that conform to the data contract | 100% |
 | 1.4.1 | D | All leaf-level requirements pass, and a timed walkthrough of UC.1 with at least 10 candidates takes 30 minutes or less. | Operator time for a complete comparison | ≤ 30 min with ≥ 10 candidates |
 
-Note: 1.2.2's criterion says "six sections" but lists seven, and its MOP says 7 of
-7. Its parent StR 5.1.3.2 (section 1) had six sections, without the selection; on 2026-12-07 its
-acceptance criterion was changed to seven, with the model selection as the seventh. Tests
-use the seven listed. The model should be corrected, and the team should decide
-whether the selection becomes a seventh section of 5.1.3.2 (Chapter 5 finding).
+Note: 1.2.2's criterion said "six sections" but listed seven, and its MOP says 7 of 7
+(Chapter 5 finding). On 2026-12-07 the criterion was corrected to seven (ADR-0021), and the
+parent StR 5.1.3.2 (section 1) was changed to seven sections, with the model selection as the
+seventh. Tests check the seven listed.
 
 ### Functional requirements from the F.1 decomposition (IDEF0 A1, 2026-10-26)
 
