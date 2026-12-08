@@ -1,4 +1,4 @@
-# Stubbed and Unbuilt Use-Case Steps (Lab Manual Ch. 13 "Runnable Build"; report section 10.2)
+# Stubbed and Unbuilt Use-Case Steps (Lab Manual Ch. 13 "Runnable Build"; report section 10.3)
 
 Draft, 2026-12-07. The rubric asks that "any stubbed secondary use cases are identified in both the
 report and the model". This list is taken from the code (every `# STUB` marker and every

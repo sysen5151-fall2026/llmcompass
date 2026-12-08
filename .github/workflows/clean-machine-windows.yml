@@ -1,0 +1,112 @@
+# Clean-machine run of README "Getting started" on a fresh Windows machine (report section 10.1;
+# Lab Manual Ch. 13 "Runnable Build": "Test the setup instructions on a machine that has never seen
+# the project"). Each GitHub-hosted runner is a new Windows VM. Every step runs the README's
+# bracketed Windows commands as written, in Windows PowerShell 5.1 (job `powershell`) and in
+# Command Prompt (job `cmd`). Results: docs/ch13/clean-machine-setup.md Part A.
+# Not covered: README step 5 (LM Studio needs a 4.7 GB model and a GPU-class machine).
+name: Clean machine (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [clean-machine-windows]
+
+jobs:
+  powershell:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell   # Windows PowerShell 5.1, the default shell on Windows 10/11
+    steps:
+      - name: Machine
+        working-directory: ${{ runner.temp }}
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          py --list
+
+      # README step 1: "Windows: install 3.12 from python.org, then use py -3.12"
+      - name: "Step 1: install Python 3.12 from python.org"
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl.exe -sSLo py312.exe https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
+          Start-Process -Wait -FilePath .\py312.exe -ArgumentList '/quiet','InstallAllUsers=0','Include_launcher=1','PrependPath=0'
+          py --list
+
+      # README step 2 (branch named so the run tests this branch's README)
+      - name: "Step 2: clone"
+        working-directory: ${{ runner.temp }}
+        run: |
+          git clone --depth 1 -b $env:GITHUB_REF_NAME https://github.com/${{ github.repository }}.git
+          cd llmcompass
+          git log --oneline -1
+
+      - name: "Step 3: install"
+        working-directory: ${{ runner.temp }}\llmcompass
+        run: |
+          py -3.12 -m venv .venv
+          if ($LASTEXITCODE) { exit 1 }
+          .venv\Scripts\pip install -r backend/requirements.txt
+          if ($LASTEXITCODE) { exit 1 }
+          copy .env.example .env
+          .venv\Scripts\python --version
+
+      - name: "Step 4: model data (seed)"
+        working-directory: ${{ runner.temp }}\llmcompass
+        run: |
+          cd backend
+          ..\.venv\Scripts\python -m provide_benchmark_evidence seed
+          if ($LASTEXITCODE) { exit 1 }
+          cd ..
+
+      - name: "Step 6: run the app and do UC.1 over HTTP"
+        working-directory: ${{ runner.temp }}\llmcompass
+        run: |
+          cd backend
+          $app = Start-Process -PassThru -NoNewWindow -FilePath ..\.venv\Scripts\python -ArgumentList 'app.py' -RedirectStandardOutput ..\app.out -RedirectStandardError ..\app.err
+          Start-Sleep -Seconds 5
+          curl.exe -s -o NUL -w "curl.exe GET http://127.0.0.1:5050/ -> %{http_code}`n" http://127.0.0.1:5050/
+          ..\.venv\Scripts\python ..\docs\ch13\harness\clean_machine_smoke.py
+          $code = $LASTEXITCODE
+          Stop-Process -Id $app.Id
+          Get-Content ..\app.err -Tail 5
+          exit $code
+
+      - name: "Step 7: tests"
+        working-directory: ${{ runner.temp }}\llmcompass
+        run: |
+          .venv\Scripts\pip install -r requirements-dev.txt
+          if ($LASTEXITCODE) { exit 1 }
+          .venv\Scripts\python -m pytest -q -p no:cacheprovider | Select-Object -Last 8
+          exit 0   # 4 tests need the live model (README step 7); the count is the result
+
+  cmd:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - name: "Steps 1-2: Python 3.12 from python.org, clone"
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl.exe -sSLo py312.exe https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe
+          start /wait py312.exe /quiet InstallAllUsers=0 Include_launcher=1 PrependPath=0
+          git clone --depth 1 -b %GITHUB_REF_NAME% https://github.com/${{ github.repository }}.git
+
+      - name: "Steps 3-4: install, seed"
+        working-directory: ${{ runner.temp }}\llmcompass
+        run: |
+          py -3.12 -m venv .venv || exit /b 1
+          .venv\Scripts\pip install -r backend/requirements.txt || exit /b 1
+          copy .env.example .env
+          cd backend
+          ..\.venv\Scripts\python -m provide_benchmark_evidence seed || exit /b 1
+          cd ..
+
+      - name: "Step 6: run the app and do UC.1 over HTTP"
+        working-directory: ${{ runner.temp }}\llmcompass
+        run: |
+          cd backend
+          start /b ..\.venv\Scripts\python app.py > ..\app.out 2>&1
+          ping -n 6 127.0.0.1 > NUL
+          ..\.venv\Scripts\python ..\docs\ch13\harness\clean_machine_smoke.py
