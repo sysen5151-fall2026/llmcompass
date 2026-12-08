@@ -64,6 +64,14 @@ def unit_problem(metric: str, fig: dict) -> Optional[str]:
     return None
 
 
+def _add_api_host(cand: dict, entry: dict) -> None:
+    # SPEC section 2 api_host (SN-PO-04 / 5.2.3.1, ADR-0014, contract A51): the vendor's first-party
+    # hosted API from the manual entry's host; absent when the model has none (never filled in)
+    host = entry.get("host")
+    if isinstance(host, str) and host.strip():
+        cand["api_host"] = host.strip()
+
+
 def _figure(value, unit, source_id, collection_date, note=None):
     # SPEC section 2 figure -- every value keeps its source and date (SN-TL-02 / 5.1.2.1);
     # note: the source's own wording, kept out of the unit code (Ch. 13 INT-04)
@@ -95,6 +103,7 @@ def _to_candidates(models: list, providers: dict, benchmark: dict) -> list:
             if "value" in entry and unit_problem(field, entry) is None:  # INT-04: a wrong unit is a gap
                 cand[field] = _figure(entry["value"], entry["unit"], entry["source_id"], entry["collection_date"],
                                       entry.get("note"))
+        _add_api_host(cand, manual.get(m["model_id"], {}))
         b = scores.get(m["model_id"])
         if b:
             for bid, (group, key, unit) in BENCHMARK_IDS.items():
@@ -306,6 +315,7 @@ def _build_candidate(entry: dict, pulled: dict, today: str, manual: dict, gaps: 
             gaps.append({"model_id": model_id, "field": field, "reason": f"manual entry {problem}"})
             continue
         cand[field] = _figure(item["value"], item["unit"], item["source_id"], item["collection_date"], item.get("note"))
+    _add_api_host(cand, manual.get(model_id, {}))
     missing = [f for f in REQUIRED_FIELDS if f not in cand]
     if missing:  # SPEC section 2 -- a required field with no sourced figure is never filled in
         gaps.append({"model_id": model_id, "field": ",".join(missing), "reason": "required field missing; left out"})
