@@ -54,45 +54,45 @@ Component for all D rows: C.1.1 (F.1.1.1-F.1.1.4), `backend/provide_llm_selectio
 
 | ID / source | Component (IDEF0 / C.x) | Spec/model said | Build does (after reconcile) | Covered by | Stale model entities | Innoslate fixed? |
 |---|---|---|---|---|---|---|
-| D-01 dev-log:52 | F.1.1.1 / C.1.1.1 | Splitting rule not fixed (A30) | One non-blank line = one requirement; kept, promoted (dev-log:180) | NO ADR | CR 1.1.4 lacks the rule (item 1) | No (item 1, dev-log:123) |
+| D-01 dev-log:52 | F.1.1.1 / C.1.1.1 | Splitting rule not fixed (A30) | One non-blank line = one requirement; kept, promoted (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 1.1.4 lacks the rule (item 1) | No (item 1, dev-log:123) |
 | D-02 dev-log:53 | F.1.1.1 / C.1.1.1 | SR 1.2.3 "unaltered text" | Fixed code: text sent as typed, trimmed only (dev-log:167) | n/a (code fixed) | CR 1.2.3 (item 4, trimming) | No (item 4) |
-| D-03 dev-log:54 | F.1.1.1 / C.1.1.1 | requirement_id format/scope unspecified | Positional `REQ-n`; kept, promoted (dev-log:180) | NO ADR | CR 1.4.1 (item 2) | No (item 2) |
-| D-04 dev-log:55 | F.1.1.1 / C.1.1.1 | "empty" undefined | Whitespace-only rejected; kept (dev-log:180) | NO ADR | CR 1.1.4 (item 3) | No (item 3) |
+| D-03 dev-log:54 | F.1.1.1 / C.1.1.1 | requirement_id format/scope unspecified | Positional `REQ-n`; kept, promoted (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 1.4.1 (item 2) | No (item 2) |
+| D-04 dev-log:55 | F.1.1.1 / C.1.1.1 | "empty" undefined | Whitespace-only rejected; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 1.1.4 (item 3) | No (item 3) |
 | D-05 dev-log:56 | F.1.1.1 / C.1.1.1; flow 2/3 to C.8 | No contract op sends flow 2 | `send_interpretation_request` kept outside contract (dev-log:173) | ADR-0006 | CR 1.2.3 / CR 1.3.7 (item 5) | No (item 5) |
-| D-06 dev-log:57 | F.1.1.1 / C.1.1.1 | Host check is the adapter's (SPEC 3) | Duplicate loopback check in C.1.1.1; kept (dev-log:180) | NO ADR | CR 2.2.1 (item 6) | No (item 6) |
+| D-06 dev-log:57 | F.1.1.1 / C.1.1.1 | Host check is the adapter's (SPEC 3) | Duplicate loopback check in C.1.1.1; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 2.2.1 (item 6) | No (item 6) |
 | D-07 dev-log:58 | F.1.1.1 | `# STUB` only for stubs | Fixed code (dev-log:168) | n/a | none | n/a |
-| D-08 dev-log:59 | F.1.1.1, F.1.1.2 | "request log" named but undefined | `logging` at INFO; kept (dev-log:180). SPEC fix proposed, not recorded as done | NO ADR | CR 1.2.3 (item 12) | No (item 12) |
+| D-08 dev-log:59 | F.1.1.1, F.1.1.2 | "request log" named but undefined | `logging` at INFO; kept (dev-log:180). SPEC fix proposed, not recorded as done | ADR-0019 (2026-12-07; was NO ADR) | CR 1.2.3 (item 12) | No (item 12) |
 | D-09 dev-log:60 | F.1.1.2 / C.1.1.2 | Retry-then-failed with no history input | Module-global `_failures` (validate_proposed_criteria.py:16); contained by `propose_mapping`; server runs `threaded=False` (app.py:251-253; dev-log:191) | ADR-0006 (containment) | CR 1.4.2 (item 8); contract validateProposedCriteria inputs | No (item 8) |
 | D-10 dev-log:61 | F.1.1.2 | No input says which request a response answers | Contained (own one-element set) (dev-log:174) | ADR-0006 | item 8 | No |
 | D-11 dev-log:62 | F.1.1.2 | SPEC 7 "its request" vs contract "a request in the set" | Contained, contract unchanged (dev-log:174) | ADR-0006 | item 8; contract wording | No |
-| D-12 dev-log:63 | F.1.1.2 | Extra keys not ruled | Strict: extra keys invalid; kept (dev-log:180) | NO ADR | CR 2.3.1 (item 9) | No (item 9) |
-| D-13 dev-log:64 | F.1.1.2, F.1.1.4 | No criterion_id uniqueness rule | Duplicate rejected; kept (dev-log:180) | NO ADR (ADR-0008 builds on it) | CR 1.4.2, CR 1.1.1 (item 10) | No (item 10) |
+| D-12 dev-log:63 | F.1.1.2 | Extra keys not ruled | Strict: extra keys invalid; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 2.3.1 (item 9) | No (item 9) |
+| D-13 dev-log:64 | F.1.1.2, F.1.1.4 | No criterion_id uniqueness rule | Duplicate rejected; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR (ADR-0008 builds on it)) | CR 1.4.2, CR 1.1.1 (item 10) | No (item 10) |
 | D-14 dev-log:65 | F.1.1.2 | Bad response gives retry | Fixed code (dev-log:169) | n/a | none | n/a |
 | D-15 dev-log:66 | F.1.1.4 | 422 gives ValueError | Fixed code (dev-log:170) | n/a | none | n/a |
-| D-16 dev-log:67 | F.1.1.2 | `no_suitable_proxy` on failure unspecified | false; kept (dev-log:180) | NO ADR | CR 1.4.2 (item 11) | No (item 11) |
+| D-16 dev-log:67 | F.1.1.2 | `no_suitable_proxy` on failure unspecified | false; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 1.4.2 (item 11) | No (item 11) |
 | D-17 dev-log:68 | F.1.1.2, F.1.1.3 | No declared error | Contract fixed (A32) then code (dev-log:171) | n/a (contract) | none | n/a |
-| D-18 dev-log:69 | F.1.1.3 / C.1.1.3 | Presenter has no requirement set input (Table 3) | Latest entry per requirement; kept (dev-log:180) | NO ADR | Table 3 F.1.1.3 inputs; CR 1.4.3 (item 13) | No (item 13) |
+| D-18 dev-log:69 | F.1.1.3 / C.1.1.3 | Presenter has no requirement set input (Table 3) | Latest entry per requirement; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | Table 3 F.1.1.3 inputs; CR 1.4.3 (item 13) | No (item 13) |
 | D-19 dev-log:70 | C.1.1.x comments | Comments accurate | Fixed code (dev-log:172) | n/a | none | n/a |
-| D-20 dev-log:71 | C.1.1.2, C.1.1.4 | One public def per module | Extra public helpers; C.1.1.4 imports C.1.1.2; kept (dev-log:175; traceability.md:124) | NO ADR | to identify (component coupling not in Table 3) | n/a |
-| D-21 dev-log:72 | F.1.1.2 known-metrics control | SPEC 2 drops AA-Omniscience; SPEC 5 Q12 open | `aa_omniscience_index` still on list; contract wording fixed (dev-log:176) | NO ADR | CR 1.1.2 (item 15); SPEC 5 Q12 | No (item 15) |
-| D-22 dev-log:73 | F.1.1.4 | 422 lists 3 cases | Also rejects bad operator/threshold/negative weight; kept (dev-log:180) | NO ADR | CR 1.1.1 (item 14) | No (item 14) |
-| D-23 dev-log:74 | F.1.1.4, F.1.7 | Empty/hard-only mapping unspecified; A27 | (a) empty rejected (A39); (b) hard-only record with empty weights (A38) | NO ADR (team decision recorded in SPEC.md:448, PLAN.md:1285-1323) | SR 1.1.1, CR 1.1.1, SR 1.2.2 (items 16, 17) | Item 17: **yes**, SR 1.2.2 statement is in the Innoslate export (dev-log:74; PLAN.md:1287). Item 16: **no**, "to be entered in Innoslate" (dev-log:138; SPEC.md:448) |
-| D-24 dev-log:75 | F.1.1.4 | No rule ties criterion requirement_id to set | Not checked; kept (dev-log:180) | NO ADR | CR 1.1.1 (item 18) | No (item 18) |
+| D-20 dev-log:71 | C.1.1.2, C.1.1.4 | One public def per module | Extra public helpers; C.1.1.4 imports C.1.1.2; kept (dev-log:175; traceability.md:124) | ADR-0019 (2026-12-07; was NO ADR) | to identify (component coupling not in Table 3) | n/a |
+| D-21 dev-log:72 | F.1.1.2 known-metrics control | SPEC 2 drops AA-Omniscience; SPEC 5 Q12 open | `aa_omniscience_index` still on list; contract wording fixed (dev-log:176) | ADR-0019 (2026-12-07; was NO ADR) | CR 1.1.2 (item 15); SPEC 5 Q12 | No (item 15) |
+| D-22 dev-log:73 | F.1.1.4 | 422 lists 3 cases | Also rejects bad operator/threshold/negative weight; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 1.1.1 (item 14) | No (item 14) |
+| D-23 dev-log:74 | F.1.1.4, F.1.7 | Empty/hard-only mapping unspecified; A27 | (a) empty rejected (A39); (b) hard-only record with empty weights (A38) | ADR-0019 (2026-12-07; was NO ADR (team decision recorded in SPEC.md:448, PLAN.md:1285-1323)) | SR 1.1.1, CR 1.1.1, SR 1.2.2 (items 16, 17) | Item 17: **yes**, SR 1.2.2 statement is in the Innoslate export (dev-log:74; PLAN.md:1287). Item 16: **no**, "to be entered in Innoslate" (dev-log:138; SPEC.md:448) |
+| D-24 dev-log:75 | F.1.1.4 | No rule ties criterion requirement_id to set | Not checked; kept (dev-log:180) | ADR-0019 (2026-12-07; was NO ADR) | CR 1.1.1 (item 18) | No (item 18) |
 | D-25 dev-log:76 | F.1.1 / re-send allocation | Re-send not allocated (A31) | In `propose_mapping` (dev-log:173) | ADR-0006 | CR 1.4.1 (item 7); allocation to C.1.1.1 proposed | No (item 7) |
-| D-26 dev-log:77 | F.1.1.4 | 422 list silent on enums | Any proxy_strength/category accepted; kept, promoted | NO ADR | CR 1.1.1 (item 20) | No (item 20) |
-| D-27 dev-log:78 | F.1.1.4 / web UI | "number" not "finite" | Web UI rejects non-finite before C.1.1.4 | NO ADR | CR 1.1.1 (item 21) | No (item 21) |
-| D-28 dev-log:79 | F.1.1.1 | Uniqueness implied | Duplicate requirement ids accepted; kept | NO ADR | CR 1.4.1 (item 22) | No (item 22) |
+| D-26 dev-log:77 | F.1.1.4 | 422 list silent on enums | Any proxy_strength/category accepted; kept, promoted | ADR-0019 (2026-12-07; was NO ADR) | CR 1.1.1 (item 20) | No (item 20) |
+| D-27 dev-log:78 | F.1.1.4 / web UI | "number" not "finite" | Web UI rejects non-finite before C.1.1.4 | ADR-0019 (2026-12-07; was NO ADR) | CR 1.1.1 (item 21) | No (item 21) |
+| D-28 dev-log:79 | F.1.1.1 | Uniqueness implied | Duplicate requirement ids accepted; kept | ADR-0019 (2026-12-07; was NO ADR) | CR 1.4.1 (item 22) | No (item 22) |
 | D-29 dev-log:80 | F.1.1 composition | Uniqueness per response only | Prefixed ids `REQ-3:CRI-1` (contract A33, contract:197) | ADR-0008 | CR 1.4.4 / CR 2.1.2 (item 24) | No (item 24) |
 | D-30 dev-log:81 | F.1 boundary `over_capability` (F.1.6 views) | 5.2.4.1 "exceed" undefined | Conservative reading; "Team to confirm" (dev-log:81). Row has no class or resolution column filled | NO ADR | to identify (StR 5.2.4.1 wording) | n/a |
 | T-1 dev-log:106 | contract | No ProposedCriteria schema | Contract fixed (dev-log:177) | n/a | none | n/a |
 | T-2 dev-log:107 | contract | nullable on typeless oneOf | Contract fixed (dev-log:177) | n/a | none | n/a |
-| T-3 dev-log:108 | CR 1.2.4/1.3.6/1.4.3/2.1.1 verification | No walkthrough label | SPEC 7 note added (dev-log:178) | NO ADR | verification method (item 19) | No (item 19) |
+| T-3 dev-log:108 | CR 1.2.4/1.3.6/1.4.3/2.1.1 verification | No walkthrough label | SPEC 7 note added (dev-log:178) | ADR-0019 (2026-12-07; was NO ADR) | verification method (item 19) | No (item 19) |
 | T-4..T-6 dev-log:109-111 | - | repeats of D-04, D-16, D-23 | see those rows | - | - | - |
 | T-7 dev-log:112 | F.1.1 first vs second level | Return orders differ | Contract A28 fixed (dev-log:179) | n/a | none | n/a |
 | T-8 dev-log:113 | test A27 | Old A27 rule | Test strict-xfailed (user decision) | NO ADR | none (A27 superseded by A38) | n/a |
 | T-9 dev-log:114 | F.1.7 retrieve | `NO_RETRIEVAL_ARROW` xfail | Marker removed on one test (team 2026-11-28) | NO ADR | "no retrieval/re-run input on the IDEF0" (dev-log:114) | No |
 | T-10 dev-log:115 | F.1 re-run | 5.1.5.2 had no SR | Markers removed; SR 1.4.1.9 | ADR-0011 | "re-evaluation request arrow into F.1 and flow 9.1 on IDEF0 A1" (dev-log:115) | No (item 25) |
-| Item 23 dev-log:145 | C.1.1.2 | No unit check (demo rehearsal 2026-11-03) | Units not checked; Technical Lead catches them | NO ADR | CR 1.4.2 / CR 2.3.1 (item 23) | No |
+| Item 23 dev-log:145 | C.1.1.2 | No unit check (demo rehearsal 2026-11-03) | Units not checked; Technical Lead catches them | ADR-0019 (2026-12-07; was NO ADR) | CR 1.4.2 / CR 2.3.1 (item 23) | No |
 
 ### b.2 Model, spec and contract divergences outside the Chapter 9 log
 
@@ -111,7 +111,7 @@ IDs `X-nn` are this inventory's own labels.
 | X-09 PLAN.md:1036-1037; contract A28 | F.1.1 first level vs C.1.1.1-C.1.1.4 | Form Table 3: F.1.1 is realized by four components | "F.1's boundary still uses" the Chapter 4-7 `_first_level.py` defs; "Re-basing them on the four components is open." The UI path uses `propose_mapping` | partly ADR-0006 / ADR-0008 (they cover `propose_mapping` only) | to identify | n/a |
 | X-10 ADR-0002:25-29; PLAN.md:450-451 | F.1 (C.1) state between boundary calls | All data on arrows | F.1.1 keeps stated requirements and `_decision` keeps the rationale as mechanism state between UC.1 calls | ADR-0002 (consequences) | not named as stale | n/a |
 | X-11 SPEC.md:348; PLAN.md:1428-1432; commit `a642c5d` | F.1.1 `propose_mapping` / C.1.1.1 -> C.8 | Trade study measured sequential requests (SPEC.md:348; ADR-0009 EC.2) | `LLM_CONCURRENT_REQUESTS` (1-8, default 1); thread pool in `propose_mapping` (propose_criteria_mapping/__init__.py:14, 77-81) | ADR-0015 (2026-12-07) | to identify (UC.1.4 duration in Innoslate simulation; ADR-0009 EC.2 basis) | not stated |
-| X-12 app.py:251-253; dev-log:191 | Web server runtime (F.6 side) | none | `app.run(threaded=False)`: one comparison at a time, because of D-09's module state | **NO ADR** (the code comment cites ADR-0006, but ADR-0006 does not mention it) | to identify | n/a |
+| X-12 app.py:251-253; dev-log:191 | Web server runtime (F.6 side) | none | `app.run(threaded=False)`: one comparison at a time, because of D-09's module state | ADR-0020 (2026-12-07) | to identify | n/a |
 | X-13 ADR-0009:49-58; PLAN.md:1222 | F.8 / C.8 model | SPEC §3 / deployment.md: Q4_K_S `qwen2.5-7b-instruct` | Pinned `qwen2.5-7b-instruct-1m` Q4_K_M; reply from other model rejected | ADR-0009 | SPEC §3 identifier (now updated, SPEC.md:341) | n/a |
 | X-14 ADR-0009:86-91; traceability.md:112 | F.8 / C.8 availability | StR 5.3.2.1 | Not met (one laptop) | ADR-0009 | "StR 5.3.2.1" (0009:86) | n/a (known gap) |
 | X-15 ADR-0009:16-17 | Innoslate alternatives C.9, UC.1A | Both modeled and simulated | C.9 / UC.1A not selected | ADR-0009 | to identify. The ADR does not say whether UC.1A / C.9 are retired or kept as an alternative | not stated |
@@ -142,6 +142,8 @@ ones, **about 40 have no ADR**. Most are CR-level spec gaps that are disposition
 Innoslate" rather than as architecture decisions.
 Update 2026-12-07: ADR-0015 to ADR-0018 now record X-11, X-02, X-06 and X-08, so about 36 remain
 without an ADR (X-12 is the next candidate).
+Update 2026-12-07 (team option A): ADR-0019 records the 19 Criteria Mapper specification gaps
+(D-01 to D-28, T-3, item 23) and ADR-0020 records X-12.
 
 ---
 
