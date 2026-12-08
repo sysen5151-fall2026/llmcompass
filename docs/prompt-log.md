@@ -2072,3 +2072,42 @@ the result page) and to push.
 - `backup/risk-report-adr0013` is local only.
 
 ---
+
+## 2026-12-07 — DanielDistor — Claude Code
+
+**Prompt:** Pull everything and finish the clean-machine run for report section 10.1: README
+"Getting started" followed exactly on a machine that has never had the project, ideally Windows, with
+the result recorded in `docs/ch13/clean-machine-setup.md`. The team's Chapter 13 report draft (PDF,
+Section 10 empty) was given as context, and paste-ready Section 10 text was asked for.
+
+**Output:**
+- `README.md` "Getting started": Windows commands on separate lines (Windows PowerShell 5.1 has no
+  `&&`); Windows commands added for steps 4 and 7; `curl.exe` for the LM Studio check; button labels
+  match the UI (**Confirm and rank**, **Must pass** / **Scored**); expected test count stated
+  (4 failed, 396 passed, 1 xfailed without LM Studio); "Tested on" line updated.
+- `.github/workflows/clean-machine-windows.yml` (new): runs the README's Windows commands as written
+  on a new GitHub-hosted Windows VM, in Windows PowerShell 5.1 and in Command Prompt, with Python
+  3.12.10 installed from python.org. Triggered on push to `clean-machine-windows` or by hand.
+- `docs/ch13/harness/clean_machine_smoke.py` (new): drives UC.1 over HTTP (Propose criteria → add
+  `input_price <= 1` → Confirm and rank) and exits 0 only when a Record ID is shown. Standard library
+  only.
+- `docs/ch13/clean-machine-setup.md`: restructured. Part A records the 2026-12-07 clean-machine runs
+  (A1 Windows, both shells; A2 macOS fresh clone with the live model), Part B the macOS pre-check,
+  Part C the 2026-12-06 run kept as history.
+- `docs/ch13/stubs-and-unbuilt.md`: header points to report section 10.3, not 10.2.
+- Verified:
+  - Windows run 47962872839, both jobs passed: seed 14 models; UC.1 → Models ranked 14, Record ID
+    shown; pytest 4 failed (live-model tests), 396 passed, 1 xfailed.
+  - macOS fresh clone with LM Studio (`qwen2.5-7b-instruct-1m`): Propose criteria 11.4 s, 1
+    criterion proposed, Record ID shown; pytest 400 passed, 1 xfailed.
+  - macOS fresh clone without LM Studio, in the browser pane: ranking of 14 with a Record ID.
+- Correction during the session: the first workflow push failed because `runner.temp` is not
+  allowed in job-level `defaults`; it was moved to each step.
+
+**Still open:**
+- Innoslate: mark UC.1.17 and UC.1.19 as not built (ADR-0021 X-21, `stubs-and-unbuilt.md` §2) before
+  report section 10.3 says they are marked.
+- `docs/ch13/demo-uc1.md` expects file mode (3 models); README's default is now the seeded
+  14-model snapshot, so a grader must switch `BENCHMARK_SOURCE=file` before following it.
+
+---

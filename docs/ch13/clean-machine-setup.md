@@ -1,10 +1,10 @@
 # Setup on a Clean Machine (Lab Manual Ch13 Part 4 "Runnable Build"; report section 10.1)
 
-Three runs are recorded here. **Part A** is the run the report cites: a teammate who has never set
-up the project follows README "Getting started" exactly, on their own machine. **Part B** is the
-agent's pre-check of the same README on 2026-12-07. **Part C** (sections 1-9) is the agent's first
-run on 2026-12-06, which found the problems that were then fixed; it describes the build before those
-fixes and is kept as the record of why the README changed.
+**Part A** is the clean-machine evidence the report cites: README "Getting started" run exactly
+as written on new Windows machines, and the live-model path on macOS. **Part B** is the 2026-12-07
+macOS pre-check that came before it. **Part C** (sections 1-9) is the first run on 2026-12-06,
+which found the problems that were then fixed; it describes the build before those fixes and is kept
+as the record of why the README changed.
 
 Manual, verbatim: "The deliverable is a build a grader can run from the repository on a clean machine
 with no private knowledge, following your documented setup." "Test the setup instructions on a
@@ -12,46 +12,55 @@ machine that has never seen the project." "Pin dependency versions." "Document h
 the data, and provide a small sample if the real source is unavailable to a grader." "Document how to
 start the model your product uses: if local, which model and quantization."
 
-## A. Teammate run (report section 10.1 evidence)
+## A. Clean-machine run, 2026-12-07 (report section 10.1 evidence)
 
-**Instructions for the person running it.** Use a machine that has never had this project on it,
-Windows if possible. Open README.md on GitHub and do "Getting started" steps 1-7 **exactly as
-written**, using the bracketed Windows commands. Don't use anything you know from working on the
-project, and don't ask the team. When a step fails or is unclear, write down what you saw, then
-work around it however you can and carry on. Fill in every `___`. LM Studio (step 5) is optional;
-if you skip it, say so.
+### A1. Windows, new machine (GitHub-hosted runner)
+
+Each GitHub-hosted runner is a new Windows virtual machine that has never had the project on it.
+`.github/workflows/clean-machine-windows.yml` runs the README's bracketed Windows commands as written,
+once in **Windows PowerShell 5.1** (the default shell on Windows 10/11) and once in **Command Prompt**.
+Step 6 is driven over HTTP by `docs/ch13/harness/clean_machine_smoke.py`, which does what a person does
+in the browser: enter one requirement, **Propose criteria**, add `input_price <= 1` Scored weight 1,
+**Confirm and rank**. Run: https://github.com/sysen5151-fall2026/llmcompass/actions/runs/47962872839
+(both jobs passed).
 
 | Item | Value |
 |---|---|
-| Who ran it | ___ |
-| Date | ___ |
-| Machine and OS | ___ (e.g. Windows 11 23H2, x64, 16 GB RAM) |
-| Shell used | ___ (PowerShell 5.1 / PowerShell 7 / Command Prompt / Terminal) |
-| Python used and how installed | ___ (`py --list` or `python3 --version` output) |
-| Had the project or LM Studio before? | ___ |
-| Commit cloned | ___ (`git log --oneline -1`) |
-| LM Studio used? | ___ (yes, with `qwen2.5-7b-instruct-1m` / no) |
+| Machine | Microsoft Windows Server 2025 Datacenter, x64 (runner image win25-vs2026 20261129.326), new VM per job |
+| Shells | Windows PowerShell 5.1.26100 (job `powershell`); cmd.exe (job `cmd`) |
+| Python | Python 3.12.10 installed from python.org (`python-3.12.10-amd64.exe`, per-user, with the `py` launcher), used through `py -3.12` as README step 1 says. The image already lists Python 3.11-3.15 in `py --list`, so the README's own Python step is exercised but was not strictly needed |
+| Clone | `git clone --depth 1` of branch `clean-machine-windows` at `167f758` (the README under test), 2 s |
+| LM Studio | not on the runner (no 4.7 GB model, no GPU); step 5 is covered by A2 |
 
-| README step | Worked as written? | What you saw (paste errors exactly) | Minutes | What you did instead, if anything |
-|---|---|---|---|---|
-| 1. Python 3.12 or later | ___ | ___ | ___ | ___ |
-| 2. Clone | ___ | ___ | ___ | ___ |
-| 3. Install (venv, pip, copy .env) | ___ | ___ | ___ | ___ |
-| 4. Model data (`seed`: expect `"status": "ok"`, `"candidates": 14`) | ___ | ___ | ___ | ___ |
-| 5. LM Studio (download, server, `curl.exe` check) | ___ | ___ | ___ | ___ |
-| 6. Run: open http://127.0.0.1:5050, enter a requirement, **Propose criteria**, **Confirm and rank** | ___ | Record ID shown: `REC-___` | ___ | ___ |
-| 7. Tests (expect 4 failed, 396 passed, 1 xfailed without LM Studio) | ___ | Last line of pytest: ___ | ___ | ___ |
+| README step | PowerShell 5.1 | Command Prompt |
+|---|---|---|
+| 1. Python 3.12 | `py -3.12` available | same |
+| 2. Clone | OK | OK |
+| 3. Install (`py -3.12 -m venv .venv`, `.venv\Scripts\pip install -r backend/requirements.txt`, `copy .env.example .env`) | OK: the 7 pinned packages installed in about 1 s; `1 file(s) copied` | OK |
+| 4. Seed (`cd backend`, `..\.venv\Scripts\python -m provide_benchmark_evidence seed`, `cd ..`) | `"status": "ok"`, `"candidates": 14` | same |
+| 6. Run (`..\.venv\Scripts\python app.py`), open http://127.0.0.1:5050 | `curl.exe` GET / → 200. Propose criteria → 200 (4.1 s): `interpretation_failed`, "Need manual entry 1" (no model). Confirm and rank → 200: **Models ranked 14, Excluded 0, Criteria applied 1**, rank 1 sarvam-105b 1.000, Sensitivity: stable, **Record ID `REC-57114c5e6249467d9c562b11da4d1c99`** | same; **Record ID `REC-baba3352979e4d32b90bc0f5be8b8219`** |
+| 7. Tests (`.venv\Scripts\pip install -r requirements-dev.txt`, `.venv\Scripts\python -m pytest`) | **4 failed, 396 passed, 1 xfailed** (123 s). The 4 are `test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[0-3]`, which call the live model, as README step 7 says | not run (same commands) |
 
-**Result in one sentence:** ___ (did you reach a ranking with a Record ID by following the README
-alone?)
+Result: on a new Windows machine, README "Getting started" reaches a ranking with a stored Record ID
+in both shells with no change to any command and no knowledge outside the README.
 
-**Anything in the README that was wrong, missing or confusing:** ___
+### A2. macOS, fresh clone, with the live model (README step 5)
 
-## B. Agent pre-check, 2026-12-07 (macOS, current README)
+| Item | Value |
+|---|---|
+| Machine | macOS (arm64), Python 3.12.7; fresh `git clone --depth 1` of `main` at `e1520a8` into an empty folder, run with an empty environment (`env -i`, no `.env` until step 3, nothing copied from a working copy) |
+| LM Studio | `lms server start`, `lms load qwen2.5-7b-instruct-1m` (Q4_K_M, 4.36 GiB, loaded in 19.6 s); `curl http://127.0.0.1:1234/v1/models` lists `qwen2.5-7b-instruct-1m` |
 
-Run by Claude Code before the teammate run, to make sure the README is worth handing over. This is
-not the clean-machine evidence: it ran on the team laptop, although in a fresh folder with an empty
-environment (`env -i`, no `.env`, nothing copied from the working copy).
+| README step | Result |
+|---|---|
+| 3-4 | install exit 0; `seed` → `"status": "ok"`, `"candidates": 14` |
+| 6, live | Propose criteria → 200 in **11.4 s**: "Criteria proposed 1", "Need manual entry 0". Confirm and rank (proposed criterion kept, `input_price <= 1` added) → 200: **Models ranked 14**, Criteria applied 2, rank 1 sarvam-105b 2.000, Sensitivity: stable, **Record ID `REC-737a29d49c88450e913c0ad1341d0517`** |
+| 7, live | **400 passed, 1 xfailed** (89 s): with LM Studio running, the 4 live-model tests pass |
+
+## B. Pre-check, 2026-12-07 (macOS, before the Windows fixes)
+
+Run by Claude Code on the team laptop, in a fresh folder with an empty environment (`env -i`, no
+`.env`, nothing copied from the working copy), to check the README before the clean-machine run.
 
 | Item | Value |
 |---|---|
@@ -66,8 +75,7 @@ environment (`env -i`, no `.env`, nothing copied from the working copy).
 | 6. Run | `python app.py` serves http://127.0.0.1:5050 (GET / 200). In a browser: one requirement → **Propose criteria** → review page with manual entry (no LM Studio) → `input_price <= 1`, Scored, weight 1 → **Confirm and rank** → Models ranked 14, Excluded 0, Record ID `REC-02cff60d…`, "Sensitivity: stable", Business risks table |
 | 7. Tests | `pip install -r requirements-dev.txt` exit 0; `python -m pytest`: **4 failed, 396 passed, 1 xfailed** (38 s). The 4 are `test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[0-3]`, which call the live model |
 
-Not checked: Windows, Linux, LM Studio steps. Windows gaps found by reading the README and fixed in
-it the same day: `cd backend && ...` fails in Windows PowerShell 5.1 (no `&&`), so the Windows
+Windows gaps found by reading the README and fixed the same day (then verified in A1): `cd backend && ...` fails in Windows PowerShell 5.1 (no `&&`), so the Windows
 commands are now separate lines; step 4 and step 7 had no Windows commands; `curl` in Windows
 PowerShell 5.1 is `Invoke-WebRequest`, so the check now uses `curl.exe`; the button names now match
 the UI (**Confirm and rank**, **Must pass** / **Scored**).

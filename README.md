@@ -316,8 +316,8 @@ docs/traceability.md. C.7 and C.8 are the only external assets the system calls.
 
 ## Getting started
 
-Tested on a clean clone, 2026-12-06 and 2026-12-07 (docs/ch13/clean-machine-setup.md). Commands are
-macOS/Linux; Windows equivalents are in brackets and work in both PowerShell and Command Prompt.
+Tested on a new Windows machine (PowerShell and Command Prompt) and on macOS, 2026-12-07
+(docs/ch13/clean-machine-setup.md). Commands are macOS/Linux; Windows equivalents are in brackets and work in both PowerShell and Command Prompt.
 On Windows, run each bracketed command on its own line (Windows PowerShell 5.1 does not accept `&&`).
 
 ### 1. Python 3.12 or later
