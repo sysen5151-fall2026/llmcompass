@@ -2202,7 +2202,30 @@ in CI).
   early refusal to draft ADR text was withdrawn after the user reported that the professor allows
   it.
 
-**Reviewed by:** Khai Xin Kuan (review pending).
+**Reviewed by:** Khai Xin Kuan (2026-12-07). Each cited commit was checked against what it changed.
+- **Confirmed:**
+  - All 12 commits exist and are hers, with the subjects described.
+  - `79dd903`: `tests/test_rerun.py` has 12 tests. `POST /rerun/confirm` returns 409 (the
+    ranking changed) and 422 (a selection that is not ranked). A test checks that presenting
+    the changes stores nothing. A42 is in the contract.
+  - `624bc8c`: 4 rerun walkthrough rows dated 2026-12-07 (0.07 min each, about 4 s, matching
+    `demo-uc8.md`).
+  - `7738634`: ADR-0019 lists 19 gaps (18 deviation items plus item 23).
+  - `2de3490`: row 27a is in `docs/ch13/traceability-consolidated.md`.
+  - `e1520a8`:
+    - Jinja2 and itsdangerous ship BSD licence texts and blinker is MIT, as read from the
+      installed packages.
+    - The footer has the Artificial Analysis attribution and the non-endorsement line.
+    - The LM Studio terms and privacy URLs now in `acquisition-supply.md` resolve (HTTP 200),
+      so the invented URL is gone.
+- **Not checked here:** "on `main` the only CI failures are the 4 reference-set tests". CI
+  isn't visible from this machine. Locally, with LM Studio running, the full suite passes (407
+  passed, 1 xfailed).
+- **Superseded later the same day, not an error in this entry:** in ADR-0021 (`2de3490`), X-21
+  (export not built; mark UC.1.19 "not built") and the SPEC §5 row (Q2 and Q12 keep their
+  assumptions) were replaced by ADR-0022 (export built), ADR-0023 (Q12) and ADR-0024 (Q2).
+  Pointers were added to ADR-0021 (`3c045e6`). If UC.1.19 was marked "not built" in Innoslate,
+  remove the mark.
 
 **Still open:**
 - A1: Artificial Analysis raw data in the public repository (Data Platform Terms 2.4); team
