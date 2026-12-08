@@ -1718,3 +1718,5 @@ Team decision (SPEC 5 Q2, option A): the 5.1.4.1 method applied to each candidat
 | 2 | Tests first, red: known-answer price flips against brute-force re-ranking; none without a price criterion; result page shows the price check |
 | 3 | F.1.5 `analyze_ranking_sensitivity`: price pairs from the ranking's figures, F.1.4 normalization |
 | 4 | `result.html` price note; traceability |
+
+Done 2026-12-07: steps 1-4; suite 407 passed, 1 xfailed; stubs and conformance v1.9.0.

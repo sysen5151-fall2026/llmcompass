@@ -118,6 +118,29 @@
         <p>The order does not change under any single ±10% weight change.</p></div>
     </div>
     {% endif %}
+    {# SN-PO-05 / 5.2.5.1 (ADR-0024): the same check on each model's prices #}
+    {% set price_pairs = presented.sensitivity.price_unstable_pairs if presented.sensitivity else [] %}
+    {% set priced = weighted | selectattr("metric", "in", ["input_price", "output_price"]) | list %}
+    {% if price_pairs %}
+    <div class="note note-warning after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg>
+      <div><p class="t">Price sensitivity: close positions</p>
+        <p>These pairs can swap places if one model's input or output price changes by ±10%:</p>
+        <ul>{% for p in price_pairs %}<li>{{ p | join(" and ") }}</li>{% endfor %}</ul></div>
+    </div>
+    {% elif priced %}
+    <div class="note note-info after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg>
+      <div><p class="t">Price sensitivity: stable</p>
+        <p>The order does not change if any one model's input or output price changes by ±10%.</p></div>
+    </div>
+    {% else %}
+    <div class="note note-info after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg>
+      <div><p class="t">Price sensitivity: not applicable</p>
+        <p>No criterion scores on price, so a price change cannot move the order.</p></div>
+    </div>
+    {% endif %}
   {% endif %}
 
   {% if ranked and risks %}

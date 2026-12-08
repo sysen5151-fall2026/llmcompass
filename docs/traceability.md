@@ -78,7 +78,7 @@ Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verificatio
 | SR 1.4.1.2 | F.1.2 | 5.1.2.1, 5.1.2.2, 5.3.1.1 | test_SR_1_4_1_2_data_request_covers_catalog_figures_flagged_stale_unsourced_rejected | pass |
 | SR 1.4.1.3 | F.1.3 | 5.1.6.2, 5.1.6.3 | test_SR_1_4_1_3_top_scorer_failing_hard_constraint_excluded_with_reason | pass |
 | SR 1.4.1.4 | F.1.4 | 5.1.3.1 | test_SR_1_4_1_4_contributions_sum_to_score_in_known_order | pass |
-| SR 1.4.1.5 | F.1.5 | 5.1.4.1 | test_SR_1_4_1_5_unstable_pairs_match_known_answer_under_policy | pass |
+| SR 1.4.1.5 | F.1.5 | 5.1.4.1, 5.2.5.1 (ADR-0024) | test_SR_1_4_1_5_unstable_pairs_match_known_answer_under_policy | pass |
 | SR 1.4.1.6 | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.x | test_SR_1_4_1_6_report_shows_sourced_dated_flagged_figures_exclusions_and_pairs | pass |
 | SR 1.4.1.6 (Product Owner cost and over-capability, 2026-11-28) | F.1 `monthly_cost`, `over_capability` | 5.2.1.1, 5.2.4.1 | test_SN_PO_02_5_2_1_1_monthly_cost_across_volumes, test_SN_PO_06_5_2_4_1_flags_over_capability_with_premium | pass |
 | SR 1.4.1.6 (Product Owner trade-off summaries, 2026-11-30) | F.1 `tradeoff_summaries` (F.1.6 module) | 5.2.2.1 | test_SN_PO_01_5_2_2_1_summaries_have_no_technical_terms, test_SN_PO_03_5_2_2_1_states_gains_and_losses | pass |
@@ -180,6 +180,7 @@ decision-record arrow, which has no output end on the IDEF0.
 | 5.1.3.3 | test_SN_TL_06_5_1_3_3_stored_record_round_trips | SR 1.4.1.7 Generate and Store Decision Record (F.1.7) | pass |
 | 5.1.3.4 | test_5_1_3_4_result_page_downloads_the_stored_record_unchanged, test_5_1_3_4_unknown_record_gives_no_file | UC.1.19 Export decision record; GET /records/<record_id>/download (`backend/app.py` `download_record`) via F.1.7 `retrieve_decision_record`; SR 1.2.2, SR 2.1.5 (ADR-0022) | pass |
 | 5.1.4.1, 5.1.3.2 (walking skeleton, SCENARIO_01-03) | test_SN_TL_05_5_1_4_1_skeleton_ranking_matches_expected, test_SN_TL_09_5_1_3_2_skeleton_record_has_all_sections | `sample_data/scenario_criteria.json`, `expected_outputs.json`; SCENARIO_01 on live metrics since 2026-12-07 (SPEC 5 Q12, ADR-0023, deviation log T-13) | pass |
+| 5.2.5.1 | test_SN_PO_05_5_2_5_1_price_pairs_match_re_ranking_by_hand, test_SN_PO_05_5_2_5_1_policy_factors_drive_the_price_check, test_SN_PO_05_5_2_5_1_no_price_criterion_no_pairs, test_5_2_5_1_result_page_shows_price_sensitivity_and_record_keeps_it | SR 1.4.1.5 Analyze Ranking Sensitivity (F.1.5 `_price_flips`; contract A52); result page "Price sensitivity" (ADR-0024) | pass |
 | 5.1.5.1 | test_SN_TL_06_5_1_5_1_unknown_record_is_not_found | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-9) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-10) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | pass (4 rerun walkthroughs logged 2026-12-06; marker removed, T-10) |
