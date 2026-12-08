@@ -1,6 +1,7 @@
 # ADR-0002: Decision Basis Becomes an Internal Flow, F.1.1 -> F.1.7
 
-Status: Accepted (team, 2026-10-28). The Innoslate model update is pending.
+Status: Accepted (team, 2026-10-28). Innoslate updated 2026-12-07: flow 5.4 Decision basis
+(F.1.1 to F.1.7) is on the first-level IDEF0.
 
 Context: SR 1.2.2 (SN-TL-09 / 5.1.3.2) needs the decision record to contain the
 requirements, the criteria mapping and the weights. In the first-level IDEF0

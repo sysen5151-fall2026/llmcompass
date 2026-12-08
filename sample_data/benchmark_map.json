@@ -14,7 +14,7 @@
       "range": [-100, 100],
       "stored": ["quality", "aa_omniscience_index"],
       "artificial_analysis_api": null,
-      "note": "Not published by the API (SPEC section 2). Kept for SCENARIO_01 until SPEC 5 Q12 is decided; values come from the Artificial Analysis web pages."
+      "note": "Not published by the API (SPEC section 2). SCENARIO_01 no longer uses it (SPEC 5 Q12, ADR-0023); kept for file mode, values from the Artificial Analysis web pages."
     },
     "aa_lcr_v1_1_percent": {
       "unit": "%",

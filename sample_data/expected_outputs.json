@@ -18,32 +18,32 @@
     "comparison_result": {
       "candidate_assessment": [
         {
-          "model_name": "Claude Fable 5.1",
+          "model_name": "Claude Sonnet 5.5",
           "assessment": "strongest fit",
-          "reason": "Fable has the strongest factual-reliability and long-context reasoning evidence among the evaluated candidates."
+          "reason": "Sonnet has the highest general-capability score of the evaluated candidates and the same 1M-token context window, at a fifth of Fable's input price."
         },
         {
-          "model_name": "Claude Sonnet 5.5",
+          "model_name": "Claude Fable 5.1",
           "assessment": "close alternative",
-          "reason": "Sonnet provides strong long-context reasoning but has lower factual-reliability evidence than Fable."
+          "reason": "Fable has the same 1M-token context window and starts answering fastest, but scores lower than Sonnet on general capability and costs five times as much per input token."
         },
         {
           "model_name": "Claude Haiku 5.5",
           "assessment": "lower fit",
-          "reason": "Haiku is the cheapest and matches Sonnet on long-context reasoning, but is substantially weaker on factual reliability than Sonnet and Fable."
+          "reason": "Haiku is the cheapest and has the same 1M-token context window, but has the lowest general-capability score of the three."
         }
       ],
 
       "ranking": [
-        "Claude Fable 5.1",
         "Claude Sonnet 5.5",
+        "Claude Fable 5.1",
         "Claude Haiku 5.5"
       ],
 
       "tradeoffs": [
-        "Fable provides the strongest evidence for factual reliability and long-context reasoning but is substantially more expensive than Sonnet and Haiku.",
-        "Sonnet offers slightly lower performance on the highest-priority criteria but at a much lower cost than Fable.",
-        "Haiku provides the lowest cost and the fastest output speed but sacrifices substantial factual reliability and overall reasoning capability."
+        "Sonnet gives the strongest general-capability evidence at a moderate price but is the slowest of the three to start answering.",
+        "Fable starts answering fastest but costs five times as much per input token as Sonnet and scores lower on general capability.",
+        "Haiku is by far the cheapest and has the fastest output speed but has the weakest general-capability evidence."
       ]
     },
 
@@ -51,42 +51,43 @@
       "status": "recommendation_available",
 
       "recommended_model": {
-        "model_name": "Claude Fable 5.1",
+        "model_name": "Claude Sonnet 5.5",
         "provider": "Anthropic"
       },
 
-      "decision_confidence": "high",
+      "decision_confidence": "moderate",
 
       "supporting_evidence": [
         {
           "criterion": "factual reliability",
-          "metric": "AA-Omniscience Index",
-          "value": 43,
-          "source_id": "aa_fable_5_1",
+          "metric": "Artificial Analysis Intelligence Index",
+          "value": 54.2,
+          "source_id": "aa_sonnet_5_5",
           "source_name": "Artificial Analysis"
         },
         {
           "criterion": "long-context reasoning",
-          "metric": "AA-LCR v1.1",
-          "value": 85,
-          "unit": "percent",
-          "source_id": "aa_fable_5_1",
-          "source_name": "Artificial Analysis"
+          "metric": "context window",
+          "value": 1000000,
+          "unit": "tokens",
+          "source_id": "anthropic_models",
+          "source_name": "Anthropic"
         }
       ]
     },
 
     "decision_record": {
-      "summary": "Claude Fable 5.1 is recommended because factual reliability and long-context reasoning are the user's highest priorities. Among the evaluated candidates, Fable provides the strongest evidence on both criteria.",
+      "summary": "Claude Sonnet 5.5 is recommended because factual reliability and long-context reasoning are the user's highest priorities. Measured by general capability and context window size, Sonnet provides the strongest evidence among the evaluated candidates.",
 
       "limitations_and_risks": [
-        "Fable is substantially more expensive than the other evaluated candidates.",
-        "Fable has lower measured output speed than Sonnet and Haiku.",
+        "Factual reliability and long-context reasoning are measured by stand-ins: a general capability score and the context window size, not a factual-accuracy or long-document reasoning benchmark (SPEC section 5 Q12, ADR-0023).",
+        "All three candidates have the same 1M-token context window, so long-context reasoning does not separate them.",
+        "Sonnet is the slowest of the three to start answering.",
         "Artificial Analysis benchmarks provide general independent evidence and do not guarantee performance on the organization's specific technical documents.",
         "Application-specific validation should be performed before deployment."
       ],
 
-      "next_action": "Validate Claude Fable 5.1 using representative technical documents from the intended application before making the final deployment decision."
+      "next_action": "Validate Claude Sonnet 5.5 using representative technical documents from the intended application before making the final deployment decision."
     }
   },
 

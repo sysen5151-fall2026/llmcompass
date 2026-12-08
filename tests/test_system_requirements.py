@@ -316,8 +316,8 @@ def test_SR_1_2_1_data_request_issued_for_every_candidate_in_catalog_of_10():
 
 @pytest.mark.parametrize("pick", [0, 1, 2])
 def test_SR_1_2_2_record_has_seven_sections_and_sourced_evidence(pick):
-    # "Every completed selection produces a record with all six sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date."
-    # The criterion says six but lists seven, and the MOP says 7 of 7: the seven listed are checked.
+    # "Every completed selection produces a record with all seven sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date."
+    # Corrected from "six" on 2026-12-07 (ADR-0021); the MOP says 7 of 7.
     criteria = confirmed_criteria()
     result = rank_fixture(known_answer_candidates(), criteria)
     record = record_decision(result["ranking"][pick], confirmed_criteria_mapping=criteria)

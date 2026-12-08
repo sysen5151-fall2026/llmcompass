@@ -1676,3 +1676,63 @@ Reviewed commit 44f8744 against SPEC 5 Q8 and the frozen 14-model pull.
 | 4 | F.1.6 `risk_report` switching cost by `api_host` |
 | 5 | `backend/app.py` + `result.html`: risk report per ranked model (UC.1.16) |
 | 6 | docs/traceability.md |
+
+### Export the decision record (5.1.3.4, UC.1.19; ADR-0022, 2026-12-07)
+
+Team decision: build export rather than drop it, so the OpsCon ("She exports the decision
+record"), `docs/context.md` ("exportable decision record") and SR 2.1.5 ("displays or exports")
+stay true. The IDEF0 already has the Decision record output to the Technical Lead (SR 1.2.2), so
+Innoslate needs only the new StR and that output on UC.1.19. No contract change: the route
+calls `retrieveDecisionRecord` (A21), and the contract covers internal interfaces only.
+
+| Step | Change |
+|---|---|
+| 1 | SPEC: StR 5.1.3.4 under SN-TL-09; §5 Q3 export answered; ADR-0022; Innoslate item 27 |
+| 2 | Tests first, red: the result page links to a download; it returns the stored record unchanged as a JSON attachment; an unknown or malformed ID gives 404 |
+| 3 | `backend/app.py`: GET `/records/<record_id>/download` via `retrieve_decision_record`; `result.html` link |
+| 4 | route-table UC.1.19 built, README status, traceability |
+
+Done 2026-12-07: steps 1-4; suite 403 passed, 1 xfailed. `docs/ch13/stubs-and-unbuilt.md` ST-2 and ST-6 updated (ST-6 was stale after ADR-0014).
+
+### SCENARIO_01 on live metrics (SPEC 5 Q12; ADR-0023, 2026-12-07)
+
+Team decision: swap SCENARIO_01's two criteria with no live source for live metrics, and
+update its expected output to match.
+
+| Step | Change |
+|---|---|
+| 1 | SPEC 5 Q12 answered; ADR-0023; deviation log T-13; Innoslate item 15 note |
+| 2 | Expected output first, red: SCENARIO_01 ranks Sonnet, Fable, Haiku |
+| 3 | `sample_data/scenario_criteria.json`: `factual_reliability` on `intelligence_index`, `long_context_reasoning` on `context_window`; benchmark map notes |
+| 4 | traceability; demo docs keep their dated results (history) |
+
+Done 2026-12-07: steps 1-4; suite 403 passed, 1 xfailed.
+
+### Price sensitivity for the Product Owner (5.2.5.1, SN-PO-05; ADR-0024, 2026-12-07)
+
+Team decision (SPEC 5 Q2, option A): the 5.1.4.1 method applied to each candidate's prices.
+
+| Step | Change |
+|---|---|
+| 1 | SPEC: StR 5.2.5.1, Q2 answered; contract v1.9.0 A52 (SensitivityFinding `price_method`, `price_unstable_pairs`); stubs regenerated; ADR-0024; Innoslate item 28 |
+| 2 | Tests first, red: known-answer price flips against brute-force re-ranking; none without a price criterion; result page shows the price check |
+| 3 | F.1.5 `analyze_ranking_sensitivity`: price pairs from the ranking's figures, F.1.4 normalization |
+| 4 | `result.html` price note; traceability |
+
+Done 2026-12-07: steps 1-4; suite 407 passed, 1 xfailed; stubs and conformance v1.9.0.
+
+### Accept, reject or amend criteria: StR 5.1.1.4 (SPEC 5 Q3; ADR-0025, 2026-12-07)
+
+Team decision: give the built review step a stakeholder requirement. SPEC row under SN-TL-01, Q3
+closed, Innoslate item 29, one test of all three actions (passed on first run: the behavior was
+already built), traceability. Done 2026-12-07.
+
+### Trade-off summaries on the result page (5.2.2.1; ADR-0026, 2026-12-07)
+
+| Step | Change |
+|---|---|
+| 1 | ADR-0026; page test first, red: top 3 shown with gains and give-ups, no restricted terms |
+| 2 | `backend/app.py` UC.1.16: `tradeoff_summaries({"ranked": ranking})`; `result.html` "Trade-offs (top 3)" |
+| 3 | stubs list ST-6, README status, traceability |
+
+Done 2026-12-07: steps 1-3.

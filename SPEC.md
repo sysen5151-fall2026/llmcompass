@@ -46,6 +46,7 @@ actual requirements rather than general-purpose benchmark scores."
 | 5.1.1.1 | Accept requirements in natural-language text | 100% accepted without reformatting / T | Non-empty text is accepted and gets a requirement ID. Empty/whitespace input is rejected. |
 | 5.1.1.2 | At least one measurable criterion per requirement, or report no suitable proxy | 100% / T | Every result in the reference set has at least 1 criterion or `no_suitable_proxy = true`. None have neither. |
 | 5.1.1.3 | Proxy-strength rating for every criterion | 100% / T | Every criterion has `proxy_strength` of strong, moderate, or weak. |
+| 5.1.1.4 | Let the Technical Lead accept, reject or amend each proposed criterion before ranking (OpsCon; UC.1.6-UC.1.9; team 2026-12-07, ADR-0025) | 100% of confirmed mappings / T | The ranking and the decision record use exactly the confirmed mapping: a rejected criterion is absent, an amended criterion has the threshold, designation and weight the Technical Lead set, and an accepted one is as proposed. |
 
 #### SN-TL-02 (from PN-TL-07; CTQ-03)
 "The Technical Lead needs to know the origin of every piece of evidence used in a
@@ -113,8 +114,9 @@ months after it was made."
 
 | StR | Requirement | MOE / method | Acceptance criterion |
 |---|---|---|---|
-| 5.1.3.2 | Decision record with requirements, mapping, weights, evidence + provenance, ranking, sensitivity | 100% of selections have all 6 / T | Every completed selection produces a record with all 6 sections filled in, and every evidence item has a source and date. |
+| 5.1.3.2 | Decision record with requirements, mapping, weights, evidence + provenance, ranking, sensitivity, model selection | 100% of selections have all 7 / T | Every completed selection produces a record with all 7 sections filled in, and every evidence item has a source and date. |
 | 5.1.3.3 | Store each decision record | see SN-TL-06 | |
+| 5.1.3.4 | Export each stored decision record as a file the Technical Lead can attach to design documentation (OpsCon; UC.1.19; team 2026-12-07, ADR-0022) | 100% of stored records / T | From the result page, the Technical Lead downloads a JSON file that is the stored record unchanged: all 7 sections, and every evidence item has a source and date (SR 2.1.5). An unknown record ID gives no file. |
 | 5.1.6.3 | Report exclusions | see SN-TL-07 | |
 
 ### Product Owner
@@ -161,9 +163,10 @@ usage, or product priorities change."
 | StR | Requirement | MOE / method | Acceptance criterion |
 |---|---|---|---|
 | 5.1.4.1 | see SN-TL-05 | | Covers priority (weight) changes only. |
+| 5.2.5.1 | Find every candidate pair whose order flips when one candidate's input or output price changes by ±10% (team 2026-12-07, ADR-0024) | ±10% on any single candidate's price / A | On a fixture with a known answer, the reported pairs match exactly what you get by changing each candidate's input price and output price by -10% and +10%, one at a time, and re-ranking. With no weighted criterion on a price, no pair is reported. |
 
-Gap: nothing checks whether the ranking holds when usage or prices change (see
-section 5).
+Usage volume cannot change the ranking: criteria score per-token prices, and a change in
+volume scales every candidate's cost by the same factor (team 2026-12-07, ADR-0024).
 
 #### SN-PO-06 (from PN-PO-08; CTQ-14)
 "The Product Owner needs to avoid paying for capability the customer will not
@@ -452,11 +455,16 @@ Trace gaps:
    **Answered 2026-12-07 (team):** StR 5.2.3.2, from a hand-entered `output_consistency`
    figure (section 2; ADR-0013).
 2. SN-PO-05: 5.1.4.1 only varies weights. Nothing checks whether the ranking holds
-   when usage volume or prices change.
+   when usage volume or prices change. **Answered (team, 2026-12-07; ADR-0024):** new
+   StR 5.2.5.1 varies each candidate's input and output price by the sensitivity-policy
+   factors, one at a time. Volume needs no check: it cannot change the ranking.
 3. In the OpsCon but no StR yet: accept/reject/amend the proposed criteria
    (UC.1.6/UC.1.9) and export the decision record. ("Show what changed on a re-run" is
    answered by UC.8 and SR 1.4.1.9, team 2026-12-02: the previous and new rankings side by
-   side, each changed model marked.)
+   side, each changed model marked.) Export is answered by StR 5.1.3.4 (team 2026-12-07,
+   ADR-0022): the stored record downloads as a JSON file from the result page, and UC.1.19
+   uses the existing Decision record output (SR 1.2.2). Accept/reject/amend is answered by StR
+   5.1.1.4 (team 2026-12-07, ADR-0025), already built as the mapping review page (SR 1.1.1, CR 1.1.1).
 
 Ambiguities:
 
@@ -483,6 +491,11 @@ Ambiguities:
 12. Section 2: AA-Omniscience is dropped, but SCENARIO_01's `factual_reliability`
     criterion (weight 0.4) and its expected output use it. Pick a replacement
     metric or keep the stored figure for that fixture.
+    **Answered (team, 2026-12-07; ADR-0023):** SCENARIO_01 uses live metrics:
+    `intelligence_index` for factual reliability and `context_window` for long-context
+    reasoning (`aa_lcr_v1_1_percent` also has no live source). Its expected output is
+    updated (Claude Sonnet 5.5 first; deviation log T-13). Both stay in the benchmark map
+    and the known metrics list (Innoslate item 15) for file mode.
 
 ## 6. System requirements (SRD section 3, generated from the IDEF0)
 
@@ -520,7 +533,7 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 | 1.1.4 | T | For each requirement in the reference set, a response is accepted only if it has at least one criterion or reports no suitable proxy, uses known metrics, and rates every criterion's proxy strength. An invalid response is retried once, then marked as an interpretation failure. | % of requirements that end with valid criteria, a no-proxy result, or an explicit interpretation-failure flag | 100% |
 | 1.1.5 | T | Non-empty plain-language text is accepted and given an ID without reformatting. Empty input is rejected. | % of non-empty plain-language requirements accepted without reformatting | 100% |
 | 1.2.1 | T | In a catalog of at least 10 candidates, a data request is issued for every candidate. | Number of candidates whose data is requested in one comparison | ≥ 10 |
-| 1.2.2 | T | Every completed selection produces a record with all six sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. When the confirmed mapping has hard constraints only, the record is still produced and its weights section is present and empty. | Number of record sections completed per selection | 7 of 7, for 100% of selections (weights empty for a hard-only mapping) |
+| 1.2.2 | T | Every completed selection produces a record with all seven sections filled in (requirements, mapping, weights, evidence, ranking, sensitivity, selection), and every evidence item has a source and date. When the confirmed mapping has hard constraints only, the record is still produced and its weights section is present and empty. | Number of record sections completed per selection | 7 of 7, for 100% of selections (weights empty for a hard-only mapping) |
 | 1.2.3 | T | Exactly one interpretation request is issued for each stated requirement, carrying its ID and unaltered text. | % of stated requirements sent for interpretation | 100% |
 | 1.2.4 | I | Every presented criterion shows the requirement it stands for and a rating of strong, moderate or weak. | % of presented criteria with a proxy-strength rating | 100% |
 | 1.2.5 | T, A | Each ranked candidate shows one contribution entry per weighted criterion. On a fixture with a known answer, the reported unstable pairs exactly match those found by changing each weight by −10% and +10%, one at a time. | Weight change covered by the sensitivity check; missed or false unstable pairs | ±10% on any single weight; 0 |
@@ -529,10 +542,10 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 | 1.3.3 | T | Every data exchange conforms to the data contract. If the source is unavailable, the ranking uses the last stored figures, each shown with its date and staleness flag. | % of data exchanges that conform to the data contract | 100% |
 | 1.4.1 | D | All leaf-level requirements pass, and a timed walkthrough of UC.1 with at least 10 candidates takes 30 minutes or less. | Operator time for a complete comparison | ≤ 30 min with ≥ 10 candidates |
 
-Note: 1.2.2's criterion says "six sections" but lists seven, and its MOP says 7 of
-7. Its parent StR 5.1.3.2 (section 1) has six sections, without the selection. Tests
-use the seven listed. The model should be corrected, and the team should decide
-whether the selection becomes a seventh section of 5.1.3.2 (Chapter 5 finding).
+Note: 1.2.2's criterion said "six sections" but listed seven, and its MOP says 7 of 7
+(Chapter 5 finding). On 2026-12-07 the criterion was corrected to seven (ADR-0021), and the
+parent StR 5.1.3.2 (section 1) was changed to seven sections, with the model selection as the
+seventh. Tests check the seven listed.
 
 ### Functional requirements from the F.1 decomposition (IDEF0 A1, 2026-10-26)
 

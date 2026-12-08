@@ -136,3 +136,72 @@ def test_SN_PO_06_5_2_4_1_flags_over_capability_with_premium(candidates, criteri
     assert "model-c" not in flagged  # meets but doesn't exceed
     assert "model-a" not in flagged  # excluded by a hard constraint
     assert "model-d" not in flagged  # fails the capability thresholds
+
+
+# SN-PO-05 / 5.2.5.1 (SPEC 5 Q2, ADR-0024, contract A52) -- price sensitivity ----------------
+
+PRICE_WEIGHTED = [
+    {"criterion_id": "quality", "metric": "long_context_qa", "operator": ">=", "threshold": None,
+     "unit": "%", "category": "capability", "designation": "weighted", "weight": 0.55},
+    {"criterion_id": "in_cost", "metric": "input_price", "operator": "<=", "threshold": None,
+     "unit": "USD per 1M input tokens", "category": "cost", "designation": "weighted", "weight": 0.25},
+    {"criterion_id": "out_cost", "metric": "output_price", "operator": "<=", "threshold": None,
+     "unit": "USD per 1M output tokens", "category": "cost", "designation": "weighted", "weight": 0.2},
+]
+
+
+def _price_candidates():
+    from conftest import candidate
+    return [candidate("model-a", 2.00, 10.0, 200_000, 90.0, ["US"]),
+            candidate("model-b", 1.00, 4.00, 200_000, 78.0, ["US"]),
+            candidate("model-c", 0.90, 3.80, 200_000, 75.0, ["US"]),
+            candidate("model-d", 0.30, 1.00, 200_000, 40.0, ["US"])]
+
+
+def _re_ranked_price_flips(cands, weighted, factors):
+    # The acceptance criterion done by hand: change each candidate's input and output price by
+    # each factor, one at a time, re-rank, and collect every pair whose order flips (strictly).
+    import copy
+    score = impl("provide_llm_selection_decision_support", "score_and_rank_candidates")
+    pos = {e["model_id"]: i for i, e in enumerate(score(cands, weighted_criteria=weighted))}
+    pairs = set()
+    for c in cands:
+        for field in ("input_price", "output_price"):
+            for factor in factors:
+                changed = copy.deepcopy(cands)
+                next(x for x in changed if x["model_id"] == c["model_id"])[field]["value"] *= factor
+                new = {e["model_id"]: e["score"] for e in score(changed, weighted_criteria=weighted)}
+                pairs |= {(a, b) for a in pos for b in pos if pos[a] < pos[b] and new[b] > new[a]}
+    return [list(p) for p in sorted(pairs, key=lambda p: (pos[p[0]], pos[p[1]]))]
+
+
+def _price_finding(cands, weighted, **policy):
+    score = impl("provide_llm_selection_decision_support", "score_and_rank_candidates")
+    analyze = impl("provide_llm_selection_decision_support", "analyze_ranking_sensitivity")
+    return analyze(score(cands, weighted_criteria=weighted), weighted_criteria=weighted, **policy)
+
+
+def test_SN_PO_05_5_2_5_1_price_pairs_match_re_ranking_by_hand():
+    cands = _price_candidates()
+    expected = _re_ranked_price_flips(cands, PRICE_WEIGHTED, (0.9, 1.1))
+    assert expected == [["model-b", "model-c"]]  # the fixture's known answer
+    finding = _price_finding(cands, PRICE_WEIGHTED)
+    assert finding["price_unstable_pairs"] == expected
+    assert "price" in finding["price_method"]
+
+
+def test_SN_PO_05_5_2_5_1_policy_factors_drive_the_price_check():
+    # SR 1.1.7: the sensitivity policy sets the variation; a policy with no change finds no pair
+    cands = _price_candidates()
+    assert _price_finding(cands, PRICE_WEIGHTED, sensitivity_policy=(1.0,))["price_unstable_pairs"] == []
+    wide = (0.5, 1.5)
+    assert _price_finding(cands, PRICE_WEIGHTED, sensitivity_policy=wide)["price_unstable_pairs"] == \
+        _re_ranked_price_flips(cands, PRICE_WEIGHTED, wide)
+
+
+def test_SN_PO_05_5_2_5_1_no_price_criterion_no_pairs():
+    cands = _price_candidates()
+    no_price = [dict(PRICE_WEIGHTED[0], weight=1.0)]
+    finding = _price_finding(cands, no_price)
+    assert finding["price_unstable_pairs"] == []
+    assert _re_ranked_price_flips(cands, no_price, (0.9, 1.1)) == []

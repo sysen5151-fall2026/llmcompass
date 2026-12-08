@@ -41,7 +41,9 @@
     <div><p class="k">Models ranked</p><p class="v">{{ ranked | length }}</p></div>
     <div><p class="k">Excluded</p><p class="v">{{ excluded | length }}</p></div>
     <div><p class="k">Criteria applied</p><p class="v">{{ confirmed | length }}</p></div>
-    {% if record %}<div><p class="k">Record ID</p><p class="v id">{{ record.record_id }}</p></div>{% endif %}
+    {% if record %}<div><p class="k">Record ID</p><p class="v id">{{ record.record_id }}</p>
+      {# UC.1.19 / 5.1.3.4 (ADR-0022) #}
+      <p><a href="{{ url_for('download_record', record_id=record.record_id) }}" download>Download decision record (JSON)</a></p></div>{% endif %}
   </div>
 
   {% if not record and record_error %}
@@ -116,6 +118,54 @@
         <p>The order does not change under any single ±10% weight change.</p></div>
     </div>
     {% endif %}
+    {# SN-PO-05 / 5.2.5.1 (ADR-0024): the same check on each model's prices #}
+    {% set price_pairs = presented.sensitivity.price_unstable_pairs if presented.sensitivity else [] %}
+    {% set priced = weighted | selectattr("metric", "in", ["input_price", "output_price"]) | list %}
+    {% if price_pairs %}
+    <div class="note note-warning after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-warning"/></svg>
+      <div><p class="t">Price sensitivity: close positions</p>
+        <p>These pairs can swap places if one model's input or output price changes by ±10%:</p>
+        <ul>{% for p in price_pairs %}<li>{{ p | join(" and ") }}</li>{% endfor %}</ul></div>
+    </div>
+    {% elif priced %}
+    <div class="note note-info after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg>
+      <div><p class="t">Price sensitivity: stable</p>
+        <p>The order does not change if any one model's input or output price changes by ±10%.</p></div>
+    </div>
+    {% else %}
+    <div class="note note-info after">
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg>
+      <div><p class="t">Price sensitivity: not applicable</p>
+        <p>No criterion scores on price, so a price change cannot move the order.</p></div>
+    </div>
+    {% endif %}
+  {% endif %}
+
+  {% if tradeoffs %}
+  {# SN-PO-01, SN-PO-03 / 5.2.2.1 (ADR-0026): plain language only (SR 2.1.6) #}
+  <section class="section" aria-label="Trade-offs">
+    <div class="section-head"><div><h2>Trade-offs (top 3)</h2>
+      <p class="sub">For the Product Owner: what each of the top models gains and gives up against the others. Shown here, not stored in the record.</p></div></div>
+    <div class="layer">
+    {% for model_id, others in tradeoffs.items() %}
+      <h3 class="model">{{ model_id }}</h3>
+      <div class="table-wrap"><table class="zebra">
+        <thead><tr><th>Compared with</th><th>Gains</th><th>Gives up</th></tr></thead>
+        <tbody>
+        {% for other_id, t in others.items() %}
+        <tr>
+          <td class="model">{{ other_id }}</td>
+          <td><ul>{% for g in t.gains %}<li>{{ g }}</li>{% endfor %}</ul></td>
+          <td><ul>{% for g in t.gives_up %}<li>{{ g }}</li>{% endfor %}</ul></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% endfor %}
+    </div>
+  </section>
   {% endif %}
 
   {% if ranked and risks %}

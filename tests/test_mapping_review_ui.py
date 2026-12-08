@@ -518,3 +518,90 @@ def test_SN_PO_04_result_page_shows_risk_report_for_every_ranked_model(client, r
     for field in ("vendor_dependence", "switching_cost", "deprecation_risk", "answer_consistency",
                   "api_host", "deprecation_date", "output_consistency"):
         assert field not in section, field  # SR 2.1.6: plain language only
+
+
+# SN-TL-09 / 5.1.3.4 (ADR-0022; UC.1.19, SR 1.2.2, SR 2.1.5) -- export the decision record ------
+DOWNLOAD_LINK = re.compile(r'href="([^"]*/records/[^"]+/download)"')
+
+
+def test_5_1_3_4_result_page_downloads_the_stored_record_unchanged(client, runtime):
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep operating cost low.")
+    _, result = confirm(client, pending_of(page))
+    record = stored_record(result)
+    assert record is not None
+    links = DOWNLOAD_LINK.findall(result)
+    assert links, "the result page has no link to download the decision record"
+    resp = client.get(html.unescape(links[0]))
+    assert resp.status_code == 200
+    assert resp.mimetype == "application/json"
+    disposition = resp.headers.get("Content-Disposition", "")
+    assert disposition.startswith("attachment") and record["record_id"] in disposition
+    assert json.loads(resp.get_data(as_text=True)) == record  # the stored record unchanged
+    for item in record["evidence"]:  # SR 2.1.5: every exported figure has a source and date
+        assert item.get("source_id") and item.get("collection_date")
+
+
+@pytest.mark.parametrize("record_id", ["no-such-record", "bad id!"])
+def test_5_1_3_4_unknown_record_gives_no_file(client, record_id):
+    resp = client.get(f"/records/{record_id}/download")
+    assert resp.status_code == 404
+    assert "attachment" not in resp.headers.get("Content-Disposition", "")
+
+
+def test_5_2_5_1_result_page_shows_price_sensitivity_and_record_keeps_it(client, runtime):
+    # SN-PO-05 / 5.2.5.1 (ADR-0024): the price check is shown and stored with the sensitivity finding
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep operating cost low.")
+    _, result = confirm(client, pending_of(page))
+    record = stored_record(result)
+    assert record is not None
+    sensitivity = record["sensitivity"]
+    assert "price_unstable_pairs" in sensitivity and "price" in sensitivity["price_method"]
+    text = text_of(result)
+    assert "Price sensitivity" in text
+    for higher, lower in sensitivity["price_unstable_pairs"]:
+        assert f"{higher} and {lower}" in text
+
+
+def test_SN_TL_01_5_1_1_4_accept_reject_and_amend_in_one_comparison(client, runtime):
+    # SN-TL-01 / 5.1.1.4 (SPEC 5 Q3; ADR-0025): the record holds exactly the confirmed mapping
+    runtime["replies"] = [valid(COST, CTX, OUT)]
+    _, page = review(client, "Cheap, long context, cheap output.")
+    fields = pending_of(page)
+    resp, result = confirm(client, fields,
+                           keep_0="on",                                                  # accept as proposed
+                           keep_1="on", designation_1="hard", threshold_1="200000", weight_1="",  # amend
+                           keep_2=None)                                                  # reject
+    assert resp.status_code == 200
+    record = stored_record(result)
+    assert record is not None, "no retrievable record_id on the result page"
+    mapping = by_metric(record)
+    assert set(mapping) == {"input_price", "context_window"}  # output_price rejected
+    accepted, amended = mapping["input_price"], mapping["context_window"]
+    assert (accepted["operator"], float(accepted["threshold"]), accepted["designation"]) == ("<=", 5.0, "weighted")
+    assert amended["designation"] == "hard" and float(amended["threshold"]) == 200000
+    assert set(record["weights"]) == {accepted["criterion_id"]}  # only the weighted one is weighted
+
+
+def test_SN_PO_01_5_2_2_1_result_page_shows_tradeoffs_for_the_top_3(client, runtime):
+    # SN-PO-01, SN-PO-03 / 5.2.2.1 (ADR-0026): each top-3 model's gains and give-ups against the
+    # other two, in business terms only (SR 2.1.6: no field names or benchmark IDs)
+    from test_system_requirements import RESTRICTED_FIELD_NAMES
+    runtime["replies"] = [valid(COST, CTX)]
+    _, page = review(client, "Cheap with a long context.")
+    resp, result = confirm(client, pending_of(page))
+    assert resp.status_code == 200
+    record = stored_record(result)
+    assert record is not None and len(record["ranking"]) >= 3
+    text = text_of(result)
+    start = text.index("Trade-offs")
+    section = text[start:text.index("Business risks", start)]
+    top3 = record["ranking"][:3]
+    for model_id in top3:
+        assert model_id in section
+    assert section.count("Gains") >= len(top3) and section.count("Gives up") >= len(top3)
+    benchmark_ids = json.loads((Path(__file__).resolve().parent.parent / "sample_data" /
+                                "benchmark_map.json").read_text())["benchmarks"]
+    for term in RESTRICTED_FIELD_NAMES + list(benchmark_ids):
+        assert term not in section, term

@@ -223,9 +223,10 @@ As of 2026-12-07 (Chapter 13, implementation and integration):
 - **Tests:** one per acceptance criterion and system requirement; every requirement has a module
   and a test (`docs/ch13/traceability-consolidated.md`). CI passes everything except the 4
   reference-set tests that need LM Studio running, which CI does not have.
-- **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step) and
-  UC.1.19 export. The Product Owner outputs (trade-off summaries, risk fields, monthly cost) are
-  built and tested but not shown on a page. See `docs/ch13/stubs-and-unbuilt.md`.
+- **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step).
+  UC.1.19 export is built (download the record as JSON, ADR-0022), and the risk report is on the
+  result page (ADR-0014), with the top-3 trade-off summaries (ADR-0026). Monthly cost and
+  over-capability are built and tested but not shown on a page (they need usage figures). See `docs/ch13/stubs-and-unbuilt.md`.
 
 ## Toolset
 
@@ -408,7 +409,7 @@ From the repository root (stop the app first, or use a second terminal):
 .venv/bin/python -m pytest                        # [.venv\Scripts\python -m pytest]
 ```
 
-Expected without LM Studio: 4 failed, 396 passed, 1 xfailed. The 4 are the reference-set tests in
+Expected without LM Studio: 4 failed, 1 xfailed, every other test passes. The 4 are the reference-set tests in
 tests/test_technical_lead.py, which call the live model; with LM Studio running they pass.
 
 ## Roadmap

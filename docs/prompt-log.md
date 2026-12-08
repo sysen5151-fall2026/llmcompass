@@ -2073,6 +2073,168 @@ the result page) and to push.
 
 ---
 
+## 2026-12-07 — KhaiXin30 — Claude Code
+
+**Prompt:** Continued after the morning entry. Decided three open items:
+- **Export:** build it, not drop it. It is planned in the OpsCon and `docs/context.md` but had
+  no StR.
+- **SPEC 5 Q2:** option A, price sensitivity.
+- **SPEC 5 Q12:** swap SCENARIO_01 to live metrics and update its expected output.
+
+Then asked to push, for step-by-step Innoslate instructions for the new items, and to mark them
+entered today.
+
+**Output:**
+- **Export (StR 5.1.3.4, SN-TL-09; ADR-0022):**
+  - `SPEC.md`: new StR 5.1.3.4, and the export part of §5 Q3 answered.
+  - `backend/app.py`: GET `/records/<record_id>/download` returns the stored record unchanged as
+    a JSON attachment via `retrieve_decision_record`; unknown or malformed IDs give 404.
+  - `backend/templates/result.html`: a download link by the Record ID.
+  - No contract change: the contract covers internal interfaces only. No new IDEF0 arrow:
+    UC.1.19 uses the existing Decision record output (SR 1.2.2).
+  - `docs/route-table.md`, `README.md`, `docs/ch13/stubs-and-unbuilt.md` (ST-2) updated.
+- **SCENARIO_01 on live metrics (SPEC 5 Q12; ADR-0023):**
+  - `sample_data/scenario_criteria.json`: `factual_reliability` now uses `intelligence_index`,
+    and `long_context_reasoning` uses `context_window`.
+  - `sample_data/expected_outputs.json`: SCENARIO_01 rewritten first, so the tests were red
+    before the swap. The order is now Sonnet, Fable, Haiku, with confidence "moderate" and the
+    stand-in metrics named in its limitations (deviation log T-13).
+  - `sample_data/benchmark_map.json`: notes updated. The two dropped metrics stay on the known
+    list for file mode.
+- **Price sensitivity (StR 5.2.5.1, SN-PO-05; SPEC 5 Q2; ADR-0024):**
+  - `SPEC.md`: new StR 5.2.5.1, and a note that usage volume cannot change the ranking.
+  - `contracts/api-v1.yaml` v1.9.0 A52: the finding gains `price_method` and
+    `price_unstable_pairs`. Stubs regenerated.
+  - `analyze_ranking_sensitivity.py`: multiplies each ranked model's input or output price by
+    the policy factors, one at a time. It re-normalizes with F.1.4's normalization and reports
+    the pairs that flip.
+  - `result.html`: a "Price sensitivity" note (close positions, stable, or not applicable). The
+    stored record keeps the result in its sensitivity section.
+  - On the local 14-model data with a cost-only criterion: no weight flips, 3 price flips.
+- **Tests, written first and seen red:**
+  - `tests/test_mapping_review_ui.py`: download returns the stored record unchanged, 404 cases,
+    price note shown and stored.
+  - `tests/test_product_owner.py`: price pairs match re-ranking by hand on a fixture with one
+    known pair, follow the policy factors, and are empty with no price criterion.
+  - Two slips in my own uncommitted tests were fixed before commit: a wrong key name
+    (`collected_at`, which should be `collection_date`) and a self-comparing assertion.
+- **Push collision:**
+  - The teammate had pushed ADR-0015 to ADR-0021, so mine were renumbered 0022 to 0024 before
+    pushing. My commits were replayed on top as patches, and only my own lines were renumbered
+    (checked).
+  - Conflicts in `docs/deviation-log.md` and `docs/ch13/stubs-and-unbuilt.md` were resolved by
+    keeping her "Entered in Innoslate" marks and her ST-6 row.
+- **Teammate's ADR-0021 and `docs/ch13/divergence-inventory.md`:** "superseded by ADR-0022 to
+  ADR-0024" pointers added on X-21 (export) and the SPEC §5 row. The rows were not rewritten.
+- `docs/deviation-log.md`:
+  - Innoslate items 27 (StR 5.1.3.4; UC.1.19 to the existing Decision record) and 28
+    (StR 5.2.5.1) added;
+  - both marked "Entered in Innoslate 2026-12-07" at the user's word;
+  - T-13 added;
+  - item 15 notes Q12 decided.
+- `docs/PLAN.md`, `docs/traceability.md`: a plan section and rows for each.
+- Verified:
+  - `.venv/bin/python -m pytest -q`: 407 passed, 1 xfailed, after the merge with the teammate's
+    commits.
+  - `contracts/generate_stubs.py --check` and `check_conformance.py` conform (v1.9.0).
+- Housekeeping: local branches `backup/risk-report-adr0013` and `backup/before-renumber`
+  deleted.
+
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
+
+**Still open:**
+- Tell the teammate:
+  - ADR-0021's X-21 and Q2/Q12 rows are superseded;
+  - if UC.1.19 was marked "not built" in Innoslate, remove the mark.
+- The price check does not re-apply hard constraints (ADR-0024).
+- SCENARIO_01's stand-in metrics are weak (ADR-0023).
+- Not shown on a page yet: trade-off summaries, monthly cost and over-capability (ST-6).
+- Not built: UC.1.17 select a model (ST-1).
+- Accept/reject/amend still has no StR (SPEC 5 Q3).
+
+---
+
+## 2026-12-07 — Allyanna Panganiban — Claude Code (Opus 5.5)
+
+**Prompt:** Finish the Chapter 13 build before the Implementation and Integration report (Lab
+Manual 13; the Innoslate UC.8 activity diagram, UC.8.1-UC.8.11; the Ch. 13 rubric; Report 1
+section list). Asked to: match UC.8 to the Innoslate diagram; build the two requirements with no
+module or test (SR 2.1.6, StR 5.2.3.1); write the acquisition, stubbed-use-case and I² documents;
+write ADRs from the team's stated choices; give every divergence a decision record; mark the
+Innoslate items the team's modeler entered; assign prompt-log reviewers as the team listed them;
+and check supplier licences and terms. Keep the laptop light (small test files only, full suite
+in CI).
+
+**Output:**
+- `79dd903` UC.8 follows UC.8.1-UC.8.11: `POST /rerun` presents the changes and stores nothing; the
+  Technical Lead confirms or changes the selection, then `POST /rerun/confirm` stores a linked
+  record (409 if the ranking changed, 422 for a selection that is not ranked). `rerun.html`,
+  `docs/use-cases/UC8-re-evaluate-past-selection.md`, route table, SPEC and contract A42 updated.
+  `tests/test_rerun.py` (12 tests).
+- `44f8744` SR 2.1.6 test (restricted term list: every benchmark ID and the SPEC 2 field names,
+  team decision) and `risk_report` for StR 5.2.3.1 (low/medium/high rules, team decision; SPEC 5
+  Q7, Q8). A teammate later refined it (ADR-0013, ADR-0014).
+- `86c31e1` `docs/ch13/acquisition-supply.md` (S1-S8, open issues A1-A3),
+  `docs/ch13/stubs-and-unbuilt.md`, the contract and I² trace in `interface-verification.md`.
+- `624bc8c` four UC.8 walkthroughs with the confirm step (`docs/validation/walkthroughs.csv`);
+  `docs/validation/demo-uc8.md` retimed.
+- `811db20` README and `docs/environment.md` status, toolset and versions (LM Studio / Bionic
+  1.1.10+8).
+- `45e02d8`, `66f3477`, `be58029` ADR-0015 to ADR-0018 from the team's choices (parallel requests,
+  one laptop, known metrics to F.8, evaluation date), renumbered after a teammate's ADR-0014; ADR
+  0006-0008 rewritten shorter and accepted; section signs removed; divergence inventory cites them.
+- `f8e50b9` ADR-0011 updated for the UC.8 confirm step and flow 9.1 below the I² diagonal.
+- `7738634` ADR-0019 (19 Criteria Mapper specification gaps) and ADR-0020 (one comparison at a
+  time, X-12), the team's option A.
+- `2de3490` ADR-0021 (remaining model updates, known gaps, kept assumptions); X-25 and X-26 marked
+  resolved; deviation log items 1-18 and 20-26 marked entered in Innoslate (reported by the team's
+  modeler); traceability row 27a for StR 5.2.3.2.
+- `e1520a8` prompt-log reviewers as the team assigned them (reviewer is never the author; Khai's
+  earlier reviews of entries 1-9 kept); licences read from the installed packages (Jinja2,
+  itsdangerous BSD-3-Clause; blinker MIT); LM Studio App Terms and privacy policy and the
+  Artificial Analysis Data Platform Terms v1.1 quoted; page footer gives the required attribution
+  and a non-endorsement line.
+- Verified: the named small test files only, with `nice` (for example `tests/test_rerun.py`,
+  `tests/test_risk_report.py`, the UI tests: all passed). The full suite runs in CI: on `main` the
+  only failures are the 4 reference-set tests that need LM Studio.
+- Corrections made in the session: an invented LM Studio terms URL was removed; wrong INT
+  references in the I² trace fixed; a test-file abbreviation in the traceability table fixed; an
+  early refusal to draft ADR text was withdrawn after the user reported that the professor allows
+  it.
+
+**Reviewed by:** Khai Xin Kuan (2026-12-07). Each cited commit was checked against what it changed.
+- **Confirmed:**
+  - All 12 commits exist and are hers, with the subjects described.
+  - `79dd903`: `tests/test_rerun.py` has 12 tests. `POST /rerun/confirm` returns 409 (the
+    ranking changed) and 422 (a selection that is not ranked). A test checks that presenting
+    the changes stores nothing. A42 is in the contract.
+  - `624bc8c`: 4 rerun walkthrough rows dated 2026-12-07 (0.07 min each, about 4 s, matching
+    `demo-uc8.md`).
+  - `7738634`: ADR-0019 lists 19 gaps (18 deviation items plus item 23).
+  - `2de3490`: row 27a is in `docs/ch13/traceability-consolidated.md`.
+  - `e1520a8`:
+    - Jinja2 and itsdangerous ship BSD licence texts and blinker is MIT, as read from the
+      installed packages.
+    - The footer has the Artificial Analysis attribution and the non-endorsement line.
+    - The LM Studio terms and privacy URLs now in `acquisition-supply.md` resolve (HTTP 200),
+      so the invented URL is gone.
+- **Not checked here:** "on `main` the only CI failures are the 4 reference-set tests". CI
+  isn't visible from this machine. Locally, with LM Studio running, the full suite passes (407
+  passed, 1 xfailed).
+- **Superseded later the same day, not an error in this entry:** in ADR-0021 (`2de3490`), X-21
+  (export not built; mark UC.1.19 "not built") and the SPEC §5 row (Q2 and Q12 keep their
+  assumptions) were replaced by ADR-0022 (export built), ADR-0023 (Q12) and ADR-0024 (Q2).
+  Pointers were added to ADR-0021 (`3c045e6`). If UC.1.19 was marked "not built" in Innoslate,
+  remove the mark.
+
+**Still open:**
+- A1: Artificial Analysis raw data in the public repository (Data Platform Terms 2.4); team
+  decision.
+- Innoslate item 19 and the ADR-0021 model corrections.
+- Licence pages for the Qwen model (S1) and the OpenAPI validators (S8).
+
+---
+
 ## 2026-12-07 — DanielDistor — Claude Code
 
 **Prompt:** Pull everything and finish the clean-machine run for report section 10.1: README

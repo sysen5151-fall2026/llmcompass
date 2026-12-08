@@ -78,12 +78,13 @@ Innoslate by the team on 2026-11-22 for risk R4 (docs/risks.md); its verificatio
 | SR 1.4.1.2 | F.1.2 | 5.1.2.1, 5.1.2.2, 5.3.1.1 | test_SR_1_4_1_2_data_request_covers_catalog_figures_flagged_stale_unsourced_rejected | pass |
 | SR 1.4.1.3 | F.1.3 | 5.1.6.2, 5.1.6.3 | test_SR_1_4_1_3_top_scorer_failing_hard_constraint_excluded_with_reason | pass |
 | SR 1.4.1.4 | F.1.4 | 5.1.3.1 | test_SR_1_4_1_4_contributions_sum_to_score_in_known_order | pass |
-| SR 1.4.1.5 | F.1.5 | 5.1.4.1 | test_SR_1_4_1_5_unstable_pairs_match_known_answer_under_policy | pass |
+| SR 1.4.1.5 | F.1.5 | 5.1.4.1, 5.2.5.1 (ADR-0024) | test_SR_1_4_1_5_unstable_pairs_match_known_answer_under_policy | pass |
 | SR 1.4.1.6 | F.1.6 | 5.1.2.1, 5.1.3.1, 5.1.4.1, 5.1.6.3, 5.2.x | test_SR_1_4_1_6_report_shows_sourced_dated_flagged_figures_exclusions_and_pairs | pass |
 | SR 1.4.1.6 (Product Owner cost and over-capability, 2026-11-28) | F.1 `monthly_cost`, `over_capability` | 5.2.1.1, 5.2.4.1 | test_SN_PO_02_5_2_1_1_monthly_cost_across_volumes, test_SN_PO_06_5_2_4_1_flags_over_capability_with_premium | pass |
 | SR 1.4.1.6 (Product Owner trade-off summaries, 2026-11-30) | F.1 `tradeoff_summaries` (F.1.6 module) | 5.2.2.1 | test_SN_PO_01_5_2_2_1_summaries_have_no_technical_terms, test_SN_PO_03_5_2_2_1_states_gains_and_losses | pass |
 | SR 1.4.1.6 (Product Owner output consistency, 2026-12-07; ADR-0013) | F.1.6 `risk_report` (`answer_consistency`); C.7 manual-entry `output_consistency` | 5.2.3.2 | test_SN_PO_04_5_2_3_2_output_consistency_reported, test_SN_PO_04_5_2_3_2_output_consistency_is_a_checked_manual_entry | pass |
 | SR 1.4.1.6 (Product Owner risk report on the result page, 2026-12-07; ADR-0014) | UC.1.16 route `run_confirmed_mapping` + `result.html` "Business risks"; C.7 `api_host` | 5.2.3.1, 5.2.3.2 | test_SN_PO_04_result_page_shows_risk_report_for_every_ranked_model, test_5_2_3_1_switching_cost_follows_the_hosted_api_rule, test_5_2_3_1_frozen_snapshot_switching_cost_matches_each_models_host, test_api_host_comes_from_the_manual_entry_host | pass |
+| SR 1.4.1.6 (Product Owner trade-offs on the result page, 2026-12-07; ADR-0026) | UC.1.16 route `run_confirmed_mapping` (`tradeoff_summaries`) + `result.html` "Trade-offs (top 3)" | 5.2.2.1 | test_SN_PO_01_5_2_2_1_result_page_shows_tradeoffs_for_the_top_3 | pass |
 | SR 1.4.1.7 | F.1.7 | 5.1.3.2, 5.1.3.3 | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | SR 1.4.1.8 | F.1.2 (check), F.1.6 (page), F.1.7 (record), F.7 (known-models list); R4.M1, ADR-0010 | 5.1.6.3 | test_SR_1_4_1_8_named_non_catalog_models_reported_in_presented_ranking_and_record; tests/test_risk_r4_fallback.py (T1-T8) | pass |
 | SR 1.4.1.9 (UC.8, 2026-12-02; UC.8.1-UC.8.11 2026-12-07) | F.1 `request_rerun_evidence`, `rerun_decision`, `record_rerun_decision`: F.1.7 (retrieve, flow 9.1), F.1.2-F.1.5, F.1.6 (changes), F.1.7 (`rerun_of`, selection); POST /rerun, POST /rerun/confirm; ADR-0011 | 5.1.5.1, 5.1.5.2 | tests/test_rerun.py (test_SR_1_4_1_9_*, 12 tests) | pass |
@@ -178,6 +179,10 @@ decision-record arrow, which has no output end on the IDEF0.
 | StR | Test | Traces to | Status |
 |---|---|---|---|
 | 5.1.3.3 | test_SN_TL_06_5_1_3_3_stored_record_round_trips | SR 1.4.1.7 Generate and Store Decision Record (F.1.7) | pass |
+| 5.1.1.4 | test_SN_TL_01_5_1_1_4_accept_reject_and_amend_in_one_comparison (also test_CR_1_1_1_edited_weight_and_removed_criterion_are_applied, test_CR_1_1_1_manual_row_is_added_to_the_confirmed_mapping) | UC.1.6-UC.1.9 mapping review page, POST /confirm; SR 1.1.1, CR 1.1.1 (ADR-0025) | pass |
+| 5.1.3.4 | test_5_1_3_4_result_page_downloads_the_stored_record_unchanged, test_5_1_3_4_unknown_record_gives_no_file | UC.1.19 Export decision record; GET /records/<record_id>/download (`backend/app.py` `download_record`) via F.1.7 `retrieve_decision_record`; SR 1.2.2, SR 2.1.5 (ADR-0022) | pass |
+| 5.1.4.1, 5.1.3.2 (walking skeleton, SCENARIO_01-03) | test_SN_TL_05_5_1_4_1_skeleton_ranking_matches_expected, test_SN_TL_09_5_1_3_2_skeleton_record_has_all_sections | `sample_data/scenario_criteria.json`, `expected_outputs.json`; SCENARIO_01 on live metrics since 2026-12-07 (SPEC 5 Q12, ADR-0023, deviation log T-13) | pass |
+| 5.2.5.1 | test_SN_PO_05_5_2_5_1_price_pairs_match_re_ranking_by_hand, test_SN_PO_05_5_2_5_1_policy_factors_drive_the_price_check, test_SN_PO_05_5_2_5_1_no_price_criterion_no_pairs, test_5_2_5_1_result_page_shows_price_sensitivity_and_record_keeps_it | SR 1.4.1.5 Analyze Ranking Sensitivity (F.1.5 `_price_flips`; contract A52); result page "Price sensitivity" (ADR-0024) | pass |
 | 5.1.5.1 | test_SN_TL_06_5_1_5_1_unknown_record_is_not_found | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-9) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-10) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | pass (4 rerun walkthroughs logged 2026-12-06; marker removed, T-10) |
@@ -197,4 +202,4 @@ Tooling outside `backend/`; it changes no product module. Write-up: docs/validat
 | tools/compare_measured_simulated.py (comparison table, 3 plots) | SR 1.3.2, SR 2.1.1, CR 2.1.1; Modeling report Table X | comparison.md, *.png | done |
 | tools/export_submission.py (per-run CSV, interpretation log, context) | SR 1.3.2 | per_run.csv, interpretation_log.csv, CONTEXT.md | done |
 | propose_mapping `_qualify_criterion_ids` (D-29, ADR-0008, contract A33) | CR 1.4.4, CR 2.1.2 (via D-13) | test_propose_mapping_criterion_ids_unique_across_requirements | pass |
-| SR 1.3.2 target | SR 1.3.2 | measured per request: mean 7.0 s, p95 16.0 s, max 18.1 s | team to set the target |
+| SR 1.3.2 target | SR 1.3.2 | measured per request: mean 7.0 s, p95 16.0 s, max 18.1 s | meets the SPEC §6 target of at most 110 s per request and 512 tokens (Innoslate statement); the earlier "team to set the target" was stale (2026-12-07) |
