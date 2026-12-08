@@ -1,0 +1,9 @@
+vr-1-reference-set exit 0
+vr-3 exit 0
+vr-4 exit 0
+vr-6 exit 0
+vr-7 exit 0
+vr-8 exit 0
+full-suite exit 0
+generate_stubs --check exit 0
+check_conformance exit 0

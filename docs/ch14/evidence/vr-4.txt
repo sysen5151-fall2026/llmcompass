@@ -1,0 +1,62 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /Users/kuankhaixin/sysen5151/llmcompass/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/kuankhaixin/sysen5151/llmcompass
+configfile: pytest.ini
+collecting ... collected 25 items
+
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[bad_operator] PASSED [  4%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[bad_proxy_strength] PASSED [  8%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[both_criteria_and_no_proxy] PASSED [ 12%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[criteria_not_a_list] PASSED [ 16%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[criterion_not_an_object] PASSED [ 20%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[empty_object] PASSED [ 24%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[eq_with_list] PASSED [ 28%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[ge_with_list] PASSED [ 32%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[in_without_list] PASSED [ 36%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[le_with_string] PASSED [ 40%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[missing_proxy_strength] PASSED [ 44%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[missing_requirement_id] PASSED [ 48%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[neither_criteria_nor_no_proxy] PASSED [ 52%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[no_response] PASSED [ 56%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[unknown_among_valid] PASSED [ 60%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[unknown_metric] PASSED [ 64%]
+tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[wrong_requirement_id] PASSED [ 68%]
+tests/test_functional_requirements.py::test_CR_1_4_2_valid_response_after_one_retry_accepted PASSED [ 72%]
+tests/test_functional_requirements.py::test_CR_1_4_2_retry_is_counted_per_requirement PASSED [ 76%]
+tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[latency_p50-<=--1-seconds] PASSED [ 80%]
+tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[input_price-<=--0.5-USD per 1M input tokens] PASSED [ 84%]
+tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[context_window->=-0-tokens] PASSED [ 88%]
+tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[intelligence_index->=-140-index] PASSED [ 92%]
+tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[aa_lcr_v1_1_percent->=--5-%] PASSED [ 96%]
+tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[data_residency-in-threshold5-ISO 3166-1 alpha-2] PASSED [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/kuankhaixin/sysen5151/llmcompass/docs/ch14/evidence/vr-4.xml -
+=========================== short test summary info ============================
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[bad_operator]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[bad_proxy_strength]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[both_criteria_and_no_proxy]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[criteria_not_a_list]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[criterion_not_an_object]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[empty_object]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[eq_with_list]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[ge_with_list]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[in_without_list]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[le_with_string]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[missing_proxy_strength]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[missing_requirement_id]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[neither_criteria_nor_no_proxy]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[no_response]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[unknown_among_valid]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[unknown_metric]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_invalid_and_unknown_criteria_caught[wrong_requirement_id]
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_valid_response_after_one_retry_accepted
+PASSED tests/test_functional_requirements.py::test_CR_1_4_2_retry_is_counted_per_requirement
+PASSED tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[latency_p50-<=--1-seconds]
+PASSED tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[input_price-<=--0.5-USD per 1M input tokens]
+PASSED tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[context_window->=-0-tokens]
+PASSED tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[intelligence_index->=-140-index]
+PASSED tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[aa_lcr_v1_1_percent->=--5-%]
+PASSED tests/test_integration_defects.py::test_INT_11_CR_1_4_2_out_of_range_threshold_invalid[data_residency-in-threshold5-ISO 3166-1 alpha-2]
+============================== 25 passed in 0.51s ==============================

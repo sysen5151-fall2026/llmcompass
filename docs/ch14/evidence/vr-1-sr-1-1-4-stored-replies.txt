@@ -1,0 +1,60 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /Users/kuankhaixin/sysen5151/llmcompass/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/kuankhaixin/sysen5151/llmcompass
+configfile: pytest.ini
+collecting ... collected 24 items
+
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-valid] PASSED [  4%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-no_proxy] PASSED [  8%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-neither] PASSED [ 12%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-unknown_metric] PASSED [ 16%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-bad_proxy_strength] PASSED [ 20%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-missing_proxy_strength] PASSED [ 25%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-valid] PASSED [ 29%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-no_proxy] PASSED [ 33%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-neither] PASSED [ 37%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-unknown_metric] PASSED [ 41%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-bad_proxy_strength] PASSED [ 45%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-missing_proxy_strength] PASSED [ 50%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-valid] PASSED [ 54%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-no_proxy] PASSED [ 58%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-neither] PASSED [ 62%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-unknown_metric] PASSED [ 66%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-bad_proxy_strength] PASSED [ 70%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-missing_proxy_strength] PASSED [ 75%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-valid] PASSED [ 79%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-no_proxy] PASSED [ 83%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-neither] PASSED [ 87%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-unknown_metric] PASSED [ 91%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-bad_proxy_strength] PASSED [ 95%]
+tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-missing_proxy_strength] PASSED [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/kuankhaixin/sysen5151/llmcompass/docs/ch14/evidence/vr-1-sr-1-1-4-stored-replies.xml -
+=========================== short test summary info ============================
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-valid]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-no_proxy]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-neither]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-unknown_metric]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-bad_proxy_strength]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[0-missing_proxy_strength]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-valid]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-no_proxy]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-neither]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-unknown_metric]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-bad_proxy_strength]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[1-missing_proxy_strength]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-valid]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-no_proxy]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-neither]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-unknown_metric]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-bad_proxy_strength]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[2-missing_proxy_strength]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-valid]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-no_proxy]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-neither]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-unknown_metric]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-bad_proxy_strength]
+PASSED tests/test_system_requirements.py::test_SR_1_1_4_reference_responses_accepted_or_retried_then_flagged[3-missing_proxy_strength]
+============================== 24 passed in 0.17s ==============================

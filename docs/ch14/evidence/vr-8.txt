@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /Users/kuankhaixin/sysen5151/llmcompass/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/kuankhaixin/sysen5151/llmcompass
+configfile: pytest.ini
+collecting ... collected 5 items
+
+tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_01] PASSED [ 20%]
+tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_02] PASSED [ 40%]
+tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_03] PASSED [ 60%]
+tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_04] PASSED [ 80%]
+tests/test_functional_requirements.py::test_CR_2_1_2_receivers_hold_the_confirmed_mapping_unmodified PASSED [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/kuankhaixin/sysen5151/llmcompass/docs/ch14/evidence/vr-8.xml -
+=========================== short test summary info ============================
+PASSED tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_01]
+PASSED tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_02]
+PASSED tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_03]
+PASSED tests/test_functional_requirements.py::test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping[SCENARIO_04]
+PASSED tests/test_functional_requirements.py::test_CR_2_1_2_receivers_hold_the_confirmed_mapping_unmodified
+============================== 5 passed in 0.06s ===============================

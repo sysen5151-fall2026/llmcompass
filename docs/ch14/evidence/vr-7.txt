@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /Users/kuankhaixin/sysen5151/llmcompass/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/kuankhaixin/sysen5151/llmcompass
+configfile: pytest.ini
+collecting ... collected 4 items
+
+tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_01] PASSED [ 25%]
+tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_02] PASSED [ 50%]
+tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_03] PASSED [ 75%]
+tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_04] PASSED [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/kuankhaixin/sysen5151/llmcompass/docs/ch14/evidence/vr-7.xml -
+=========================== short test summary info ============================
+PASSED tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_01]
+PASSED tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_02]
+PASSED tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_03]
+PASSED tests/test_system_requirements.py::test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking[SCENARIO_04]
+============================== 4 passed in 0.07s ===============================

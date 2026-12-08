@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /Users/kuankhaixin/sysen5151/llmcompass/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/kuankhaixin/sysen5151/llmcompass
+configfile: pytest.ini
+collecting ... collected 33 items / 26 deselected / 7 selected
+
+tests/test_data_access_component.py::test_SR_2_1_3_default_model_is_the_pinned_build PASSED [ 14%]
+tests/test_data_access_component.py::test_SR_2_1_3_empty_model_falls_back_to_pinned_build PASSED [ 28%]
+tests/test_data_access_component.py::test_SR_2_1_3_model_override_is_respected PASSED [ 42%]
+tests/test_data_access_component.py::test_SR_2_1_3_reply_from_pinned_model_is_returned PASSED [ 57%]
+tests/test_data_access_component.py::test_SR_2_1_3_reply_from_unpinned_model_is_rejected PASSED [ 71%]
+tests/test_data_access_component.py::test_SR_2_1_3_reply_without_model_field_is_accepted PASSED [ 85%]
+tests/test_concurrent_interpretation.py::test_SR_2_1_3_concurrent_result_equals_sequential PASSED [100%]
+
+==================================== PASSES ====================================
+- generated xml file: /Users/kuankhaixin/sysen5151/llmcompass/docs/ch14/evidence/vr-7-other-sr-2-1-3.xml -
+=========================== short test summary info ============================
+PASSED tests/test_data_access_component.py::test_SR_2_1_3_default_model_is_the_pinned_build
+PASSED tests/test_data_access_component.py::test_SR_2_1_3_empty_model_falls_back_to_pinned_build
+PASSED tests/test_data_access_component.py::test_SR_2_1_3_model_override_is_respected
+PASSED tests/test_data_access_component.py::test_SR_2_1_3_reply_from_pinned_model_is_returned
+PASSED tests/test_data_access_component.py::test_SR_2_1_3_reply_from_unpinned_model_is_rejected
+PASSED tests/test_data_access_component.py::test_SR_2_1_3_reply_without_model_field_is_accepted
+PASSED tests/test_concurrent_interpretation.py::test_SR_2_1_3_concurrent_result_equals_sequential
+======================= 7 passed, 26 deselected in 3.86s =======================

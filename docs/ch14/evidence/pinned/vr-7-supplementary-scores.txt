@@ -1,0 +1,5 @@
+SCENARIO_01 ranked 3 excluded 0 order+scores equal to run 1: [True, True, True, True, True] whole presented dict equal: [True, True, True, True, True] top3: [('claude-sonnet-5-5', 0.8808080808080808), ('claude-fable-5-1', 0.7844444444444444), ('claude-haiku-5-5', 0.553085204148615)]
+SCENARIO_02 ranked 3 excluded 0 order+scores equal to run 1: [True, True, True, True, True] whole presented dict equal: [True, True, True, True, True] top3: [('claude-sonnet-5-5', 0.9232323232323232), ('claude-fable-5-1', 0.4266666666666665), ('claude-haiku-5-5', 0.4)]
+SCENARIO_03 ranked 3 excluded 0 order+scores equal to run 1: [True, True, True, True, True] whole presented dict equal: [True, True, True, True, True] top3: [('claude-haiku-5-5', 0.6592556124458449), ('claude-sonnet-5-5', 0.604040404040404), ('claude-fable-5-1', 0.4422222222222222)]
+SCENARIO_04 ranked 0 excluded 3 order+scores equal to run 1: [True, True, True, True, True] whole presented dict equal: [True, True, True, True, True] top3: []
+order+scores identical: 20/20
