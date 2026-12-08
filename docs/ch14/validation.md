@@ -187,7 +187,7 @@ original laptop session or on anyone's memory.
 > on the page: 5 of 6 (the stated requirements appear only as IDs; NC-2). Six contents in the downloaded JSON: 6 of 6.
 > After the NC-2 fix (ADR-0028), the demonstration on 2026-12-07 (commit `9ba80ce`, Record
 > `REC-7ef0552ce1774c4186b0c0c18b44b042`; Technical Lead Khai Xin Kuan, actions executed by Claude Code;
-> observer Allyanna Panganiban, confirmation pending): 6 of 6 on the page, 6 of 6 in the JSON, 33 of 33
+> observer Allyanna Panganiban, confirmed 2026-12-07): 6 of 6 on the page, 6 of 6 in the JSON, 33 of 33
 > evidence items. Evidence items with source and
 > date: 33 of 33. The demonstration by a Technical Lead proxy and an observer is
 > pending (`docs/ch14/demo-vr5.md` Part B).

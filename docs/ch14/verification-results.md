@@ -20,7 +20,7 @@ Model-side steps for the team: `docs/ch14/innoslate-steps.md`.
 | VR-2 | SR 1.3.2 Interpretation | SN-TL-01 | M&S; Analysis (statistical) | Max 30.95 s, P(T > 110 s) 1.7e-7, max 382 tokens | **Partly passed** (DEV-1 accepted): the simulation comparison waits for the team's Innoslate run |
 | VR-3 | SR 2.3.1 Model contract | SN-TL-01 | Test | 9 of 9 cases; both contract checks exit 0 | **Passed** |
 | VR-4 | CR 1.4.2 Validate proposed criteria | SN-TL-01 | Test | 25 of 25 cases | **Passed** |
-| VR-5 | StR 5.1.3.2 Generate decision record | SN-TL-09 | Demonstration | After the NC-2 fix: 6/6 page, 6/6 JSON, 33/33 evidence (rehearsal before the fix: 5/6 page) | **Passed** after NC-2, observer's confirmation pending (Allyanna Panganiban) |
+| VR-5 | StR 5.1.3.2 Generate decision record | SN-TL-09 | Demonstration | After the NC-2 fix: 6/6 page, 6/6 JSON, 33/33 evidence (rehearsal before the fix: 5/6 page) | **Passed** after NC-2, confirmed by the observer (Allyanna Panganiban, 2026-12-07) |
 | VR-6 | SR 1.4.1.7 Generate and store record | SN-TL-09 | Test | 3 of 3 cases | **Passed** |
 | VR-7 | SR 2.1.3 Result consistency | SN-TL-09 | Test | 4 of 4 scenarios; order and scores 20/20 | **Passed** |
 | VR-8 | CR 2.1.2 Mapping consistency | SN-TL-09 | Test | 5 of 5 cases | **Passed** |
@@ -87,7 +87,9 @@ since run 1 is compared with itself.
 only as IDs (NC-2). The script first reported 6 of 6 because its check accepted the ID. After the fix
 (ADR-0028), the demonstration (Record `REC-7ef0552c…`) found 6 of 6 on the page (the full requirement
 text under "Stated requirements"), 6 of 6 in the downloaded JSON and 33 of 33 evidence items with
-source and date: **pass**, with the observer's confirmation by Allyanna Panganiban still to be added. The criterion's method
+source and date: **pass**, confirmed by the observer, Allyanna Panganiban (2026-12-07). VR-5 keeps
+its six-content criterion although StR 5.1.3.2 now lists seven sections; the seventh, the model
+selection, is verified through UC.8.10 and at function level (`docs/ch14/demo-vr5.md`). The criterion's method
 is a demonstration by a team member acting as Technical Lead with a second team member observing;
 that run is still to be done (`docs/ch14/demo-vr5.md` Part B).
 

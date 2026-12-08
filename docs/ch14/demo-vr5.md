@@ -7,6 +7,13 @@ requirements, criteria mapping, weights, evidence with provenance, ranking, sens
 on the result page **and** in the downloaded JSON, and 100% of evidence items have a source and a
 date.
 
+**Six, not seven (team decision, 2026-12-07).** StR 5.1.3.2 was changed the same day to seven
+sections, with the model selection as the seventh (SPEC.md section 1). VR-5 keeps the six-content
+criterion it was defined with, because a success criterion is fixed before the results are known.
+UC.1 records hold no selection (`selected_model` is `null`; UC.1.17 is not built, stub ST-1), so the
+seventh section is verified separately: recording a selection through UC.8.10 (`tests/test_rerun.py`)
+and SR 1.2.2 / SR 1.4.1.7 at function level (`tests/test_system_requirements.py`).
+
 ## Part A: scripted rehearsal (done 2026-12-07, Claude Code for Khai Xin Kuan)
 
 The same path run by `tools/vr5_demo_check.py` over HTTP: POST `/` with SCENARIO_03's text, the
@@ -54,7 +61,7 @@ That the Technical Lead's actions were scripted rather than done by hand is devi
 | Six contents seen on the page (of 6) | **6**: Stated requirements (new section, REQ-1 with its full text), Criteria applied, weights (Weight column and ranking-table headers), Evidence (33 values with sources), Ranking, Sensitivity: stable |
 | Six contents in the downloaded file (of 6) | **6**: `requirements` (full text), `criteria_mapping`, `weights`, `evidence`, `ranking`, `sensitivity`, all non-empty |
 | Evidence items with source and date (of n) | **33 of 33** (`source_id` and `collection_date` on every item) |
-| Result against the criterion | **Pass** (all six in both; 100% of evidence items with source and date), subject to the observer's confirmation |
+| Result against the criterion | **Pass** (all six in both; 100% of evidence items with source and date), confirmed by the observer (AP, 2026-12-07) |
 | Observer's confirmation (Allyanna Panganiban: initials and date) | AP, 2026-12-07: result-page.png, result-page-evidence-expanded.png and the JSON reviewed; six contents on the page and in the file, 33 of 33 evidence items with source and date |
 
 Evidence for the observer, in `docs/ch14/evidence/vr-5/demonstration/`:
