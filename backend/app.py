@@ -48,6 +48,7 @@ from provide_llm_selection_decision_support import (
     retrieve_decision_record,
     score_and_rank_candidates,
     select_model,
+    tradeoff_summaries,
 )
 from provide_llm_selection_decision_support import request_model_data as retrieve_model_data_request  # F.1.2
 from provide_llm_selection_decision_support.propose_criteria_mapping import KNOWN_METRICS, propose_mapping
@@ -126,7 +127,10 @@ def run_confirmed_mapping(confirmed_criteria_mapping: list, requirement_set: lis
         record, record_error = generate_and_store_decision_record(rationale, None, basis), None
     except ValueError as e:  # e.g. a mapping with no weighted criterion (A27, deviation log D-23)
         record, record_error = None, str(e)
-    return {"presented": presented, "record": record, "record_error": record_error, "risks": risks}
+    # SN-PO-01, SN-PO-03 / 5.2.2.1 (SR 1.4.1.6; ADR-0026) -- top-3 trade-offs in business terms; shown, not stored
+    tradeoffs = tradeoff_summaries({"ranked": ranking})
+    return {"presented": presented, "record": record, "record_error": record_error, "risks": risks,
+            "tradeoffs": tradeoffs}
 
 
 # --- review page form (docs/PLAN.md "Routes"): the Technical Lead confirms or edits each criterion ---

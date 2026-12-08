@@ -1734,3 +1734,5 @@ already built), traceability. Done 2026-12-07.
 | 1 | ADR-0026; page test first, red: top 3 shown with gains and give-ups, no restricted terms |
 | 2 | `backend/app.py` UC.1.16: `tradeoff_summaries({"ranked": ranking})`; `result.html` "Trade-offs (top 3)" |
 | 3 | stubs list ST-6, README status, traceability |
+
+Done 2026-12-07: steps 1-3.

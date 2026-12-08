@@ -225,8 +225,8 @@ As of 2026-12-07 (Chapter 13, implementation and integration):
   reference-set tests that need LM Studio running, which CI does not have.
 - **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step).
   UC.1.19 export is built (download the record as JSON, ADR-0022), and the risk report is on the
-  result page (ADR-0014). The other Product Owner outputs (trade-off summaries, monthly cost) are
-  built and tested but not shown on a page. See `docs/ch13/stubs-and-unbuilt.md`.
+  result page (ADR-0014), with the top-3 trade-off summaries (ADR-0026). Monthly cost and
+  over-capability are built and tested but not shown on a page (they need usage figures). See `docs/ch13/stubs-and-unbuilt.md`.
 
 ## Toolset
 

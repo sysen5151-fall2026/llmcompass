@@ -143,6 +143,31 @@
     {% endif %}
   {% endif %}
 
+  {% if tradeoffs %}
+  {# SN-PO-01, SN-PO-03 / 5.2.2.1 (ADR-0026): plain language only (SR 2.1.6) #}
+  <section class="section" aria-label="Trade-offs">
+    <div class="section-head"><div><h2>Trade-offs (top 3)</h2>
+      <p class="sub">For the Product Owner: what each of the top models gains and gives up against the others. Shown here, not stored in the record.</p></div></div>
+    <div class="layer">
+    {% for model_id, others in tradeoffs.items() %}
+      <h3 class="model">{{ model_id }}</h3>
+      <div class="table-wrap"><table class="zebra">
+        <thead><tr><th>Compared with</th><th>Gains</th><th>Gives up</th></tr></thead>
+        <tbody>
+        {% for other_id, t in others.items() %}
+        <tr>
+          <td class="model">{{ other_id }}</td>
+          <td><ul>{% for g in t.gains %}<li>{{ g }}</li>{% endfor %}</ul></td>
+          <td><ul>{% for g in t.gives_up %}<li>{{ g }}</li>{% endfor %}</ul></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   {% if ranked and risks %}
   {# SN-PO-04 / 5.2.3.1, 5.2.3.2 (ADR-0014): every ranked model; plain language only (SR 2.1.6) #}
   {% set risk_cols = [("vendor_dependence", "Vendor dependence"), ("switching_cost", "Switching cost"),
