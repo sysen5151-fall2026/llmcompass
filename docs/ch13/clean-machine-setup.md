@@ -1,8 +1,10 @@
 # Setup on a Clean Machine (Lab Manual Ch13 Part 4 "Runnable Build"; report section 10.1)
 
-WP4 draft, 2026-12-06. Agent-run; a teammate repeats it on their own machine before it is final.
-Nothing in the repository was edited: this file, `demo-uc1.md`, the two `proposed-requirements*.txt`
-files and `prompt-log-wp4.md` are new. The README edits below are proposals only.
+Three runs are recorded here. **Part A** is the run the report cites: a teammate who has never set
+up the project follows README "Getting started" exactly, on their own machine. **Part B** is the
+agent's pre-check of the same README on 2026-12-07. **Part C** (sections 1-9) is the agent's first
+run on 2026-12-06, which found the problems that were then fixed; it describes the build before those
+fixes and is kept as the record of why the README changed.
 
 Manual, verbatim: "The deliverable is a build a grader can run from the repository on a clean machine
 with no private knowledge, following your documented setup." "Test the setup instructions on a
@@ -10,14 +12,74 @@ machine that has never seen the project." "Pin dependency versions." "Document h
 the data, and provide a small sample if the real source is unavailable to a grader." "Document how to
 start the model your product uses: if local, which model and quantization."
 
-> **Status 2026-12-07: the problems found below are fixed on `allyanna`** (commit `8f0cbd2`):
-> `python -m provide_benchmark_evidence seed` stores the frozen 14-model pull without a key, so
-> api mode works on a clean machine; Confirm without data returns 503 with a message, not 500
-> (INT-02); the port is 5050 (INT-01); `backend/requirements.txt` is the 7 pinned runtime packages
-> and `requirements-dev.txt` the test set; the README states Python 3.12+ and copies `.env.example`.
-> What is still open: **a teammate repeats README "Getting started" on a machine that has never had
-> the project** (Windows if possible) and records the result here. The paragraph below describes
-> the build before those fixes.
+## A. Teammate run (report section 10.1 evidence)
+
+**Instructions for the person running it.** Use a machine that has never had this project on it,
+Windows if possible. Open README.md on GitHub and do "Getting started" steps 1-7 **exactly as
+written**, using the bracketed Windows commands. Don't use anything you know from working on the
+project, and don't ask the team. When a step fails or is unclear, write down what you saw, then
+work around it however you can and carry on. Fill in every `___`. LM Studio (step 5) is optional;
+if you skip it, say so.
+
+| Item | Value |
+|---|---|
+| Who ran it | ___ |
+| Date | ___ |
+| Machine and OS | ___ (e.g. Windows 11 23H2, x64, 16 GB RAM) |
+| Shell used | ___ (PowerShell 5.1 / PowerShell 7 / Command Prompt / Terminal) |
+| Python used and how installed | ___ (`py --list` or `python3 --version` output) |
+| Had the project or LM Studio before? | ___ |
+| Commit cloned | ___ (`git log --oneline -1`) |
+| LM Studio used? | ___ (yes, with `qwen2.5-7b-instruct-1m` / no) |
+
+| README step | Worked as written? | What you saw (paste errors exactly) | Minutes | What you did instead, if anything |
+|---|---|---|---|---|
+| 1. Python 3.12 or later | ___ | ___ | ___ | ___ |
+| 2. Clone | ___ | ___ | ___ | ___ |
+| 3. Install (venv, pip, copy .env) | ___ | ___ | ___ | ___ |
+| 4. Model data (`seed`: expect `"status": "ok"`, `"candidates": 14`) | ___ | ___ | ___ | ___ |
+| 5. LM Studio (download, server, `curl.exe` check) | ___ | ___ | ___ | ___ |
+| 6. Run: open http://127.0.0.1:5050, enter a requirement, **Propose criteria**, **Confirm and rank** | ___ | Record ID shown: `REC-___` | ___ | ___ |
+| 7. Tests (expect 4 failed, 396 passed, 1 xfailed without LM Studio) | ___ | Last line of pytest: ___ | ___ | ___ |
+
+**Result in one sentence:** ___ (did you reach a ranking with a Record ID by following the README
+alone?)
+
+**Anything in the README that was wrong, missing or confusing:** ___
+
+## B. Agent pre-check, 2026-12-07 (macOS, current README)
+
+Run by Claude Code before the teammate run, to make sure the README is worth handing over. This is
+not the clean-machine evidence: it ran on the team laptop, although in a fresh folder with an empty
+environment (`env -i`, no `.env`, nothing copied from the working copy).
+
+| Item | Value |
+|---|---|
+| Machine | macOS (arm64), Python 3.12.7 (`python3.12` on PATH) |
+| Clone | `git clone --depth 1 ...` → `main` at `e1520a8`, 1.4 s |
+| LM Studio | not running (port 1234 closed) |
+
+| README step | Result |
+|---|---|
+| 3. Install | `pip install -r backend/requirements.txt` exit 0; `cp .env.example .env` |
+| 4. `seed` | `"status": "ok"`, `"pulled_at": "2026-11-10T20:47:01+00:00"`, `"candidates": 14` |
+| 6. Run | `python app.py` serves http://127.0.0.1:5050 (GET / 200). In a browser: one requirement → **Propose criteria** → review page with manual entry (no LM Studio) → `input_price <= 1`, Scored, weight 1 → **Confirm and rank** → Models ranked 14, Excluded 0, Record ID `REC-02cff60d…`, "Sensitivity: stable", Business risks table |
+| 7. Tests | `pip install -r requirements-dev.txt` exit 0; `python -m pytest`: **4 failed, 396 passed, 1 xfailed** (38 s). The 4 are `test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy[0-3]`, which call the live model |
+
+Not checked: Windows, Linux, LM Studio steps. Windows gaps found by reading the README and fixed in
+it the same day: `cd backend && ...` fails in Windows PowerShell 5.1 (no `&&`), so the Windows
+commands are now separate lines; step 4 and step 7 had no Windows commands; `curl` in Windows
+PowerShell 5.1 is `Invoke-WebRequest`, so the check now uses `curl.exe`; the button names now match
+the UI (**Confirm and rank**, **Must pass** / **Scored**).
+
+## C. First agent run, 2026-12-06 (before the fixes)
+
+The problems found below were fixed on 2026-12-07: `python -m provide_benchmark_evidence seed`
+stores the frozen 14-model pull without a key (B1); Confirm without data returns 503 with a message,
+not 500 (INT-02); the port is 5050 (INT-01); `backend/requirements.txt` is the 7 pinned runtime
+packages and `requirements-dev.txt` the test set (B5, B6); the README states Python 3.12+ and copies
+`.env.example` (B2, B3); `--depth 1` avoids the old committed venv (B7). Section 8 was the proposal
+the current README grew from; the README is now the authority.
 
 ## 1. Result in one paragraph
 
