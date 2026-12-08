@@ -192,10 +192,13 @@ def _vendor_dependence(candidate: dict, catalog):
     vendor = _vendor(candidate)
     if catalog is None or not vendor:
         return "unknown", "Not assessed: the other models compared were not available for this check."
-    count = sum(1 for c in catalog if _vendor(c) == vendor)
+    # The candidate counts once, whether or not the caller's catalog includes it (review 2026-12-07)
+    model_id = candidate.get("model_id")
+    others = sum(1 for c in catalog if _vendor(c) == vendor and c.get("model_id") != model_id)
+    count = others + 1
+    total = len(catalog) + (0 if any(c.get("model_id") == model_id for c in catalog) else 1)
     level = "high" if count <= 1 else "medium" if count <= 3 else "low"
-    others = count - 1
-    return level, (f"{vendor} offers {count} of the {len(catalog)} models compared, so "
+    return level, (f"{vendor} offers {count} of the {total} models compared, so "
                    + (f"{others} other model{'s' if others != 1 else ''} from the same vendor could replace it."
                       if others else "no other model from the same vendor could replace it."))
 
@@ -209,7 +212,9 @@ def _deprecation_risk(candidate: dict, today):
     retires = value if isinstance(value, date) else date.fromisoformat(str(value)[:10])
     days = (retires - today).days
     if days < 0:
-        return "high", f"The vendor retired this model on {retires.isoformat()}."
+        # The date is the earliest announced retirement ("not sooner than", SPEC 2), so it may already be retired
+        return "high", (f"The vendor announced retirement no sooner than {retires.isoformat()}, a date that has "
+                        "passed, so the model may already be retired.")
     level = "high" if days < HIGH_WITHIN_DAYS else "medium" if days < MEDIUM_WITHIN_DAYS else "low"
     return level, f"Supported until at least {retires.isoformat()}, about {round(days / 30.44)} months from now."
 

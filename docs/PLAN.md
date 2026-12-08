@@ -1648,3 +1648,20 @@ Decisions and rules: ADR-0013 (answers SPEC 5 Q1). Builds on Allyanna's 5.2.3.1 
 
 Follow-ups (team): measure and enter `output_consistency` per catalog model (source + date),
 `unknown` until then; enter the 5.2.3.2 item in Innoslate.
+
+### Review of the 5.2.3.1 `risk_report` (Khai Xin Kuan, 2026-12-07)
+
+Reviewed commit 44f8744 against SPEC 5 Q8 and the frozen 14-model pull.
+- **Fixed** (tests in `tests/test_risk_report.py`):
+  - The vendor count now includes the candidate when the caller's catalog leaves it out. It
+    read "-1 other models" before.
+  - A past retirement date is no longer reported as "retired". The date means "not sooner than"
+    (SPEC 2).
+- **Open, team rule:** SPEC 5 Q8 sets switching cost to medium for every *hosted API* model, but
+  the code returns medium for all models. Its basis tells the Product Owner the model "is used
+  through the vendor's hosted service", which is not true for 3 catalog models with no hosted
+  API (`gpt-oss-120b`, `gemma-4-26b-a4b`, `muse-spark-open`; `host` empty in
+  manual_entries.json). The candidate data has no hosted field. The team decides: `unknown` for
+  them, or another rule.
+- **Open, scope:** `risk_report` is not shown on the result page or in the decision record, so
+  5.2.3.1's inspection has nothing to inspect in the product (as with `over_capability`).

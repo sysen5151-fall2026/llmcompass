@@ -77,3 +77,27 @@ def test_5_2_3_1_every_model_in_the_frozen_snapshot_has_all_three_fields():
         report = risk_report(c, catalog=models, today=TODAY)
         for field in ("vendor_dependence", "switching_cost", "deprecation_risk"):
             assert report[field] in ("low", "medium", "high", "unknown"), (c["model_id"], field)
+
+
+# Review fixes 2026-12-07 (Khai Xin Kuan). SN-PO-04 / 5.2.3.1 and SR 2.1.6: the basis states the
+# vendor count and the retirement date correctly.
+
+def test_5_2_3_1_vendor_dependence_counts_the_candidate_even_when_not_in_catalog(catalog):
+    risk_report = impl("provide_llm_selection_decision_support", "risk_report")
+    pair_0 = next(c for c in catalog if c["model_id"] == "pair-0")
+    without_it = [c for c in catalog if c["model_id"] != "pair-0"]
+    report = risk_report(pair_0, catalog=without_it, today=TODAY)
+    assert report["vendor_dependence"] == "medium"  # Pair offers 2 models, the candidate included
+    assert "1 other model" in report["basis"]["vendor_dependence"]
+    solo = _with_vendor("lone", "Lone")
+    basis = risk_report(solo, catalog=without_it, today=TODAY)["basis"]["vendor_dependence"]
+    assert "-1" not in basis and "offers 1 of" in basis
+
+
+def test_5_2_3_1_past_retirement_date_is_not_reported_as_retired():
+    # deprecation_date is the earliest announced retirement ("retirement not sooner than", SPEC 2)
+    risk_report = impl("provide_llm_selection_decision_support", "risk_report")
+    report = risk_report(_with_vendor("x", "X", "2026-11-01"), today=TODAY)
+    assert report["deprecation_risk"] == "high"
+    assert "retired this model" not in report["basis"]["deprecation_risk"]
+    assert "2026-11-01" in report["basis"]["deprecation_risk"]
