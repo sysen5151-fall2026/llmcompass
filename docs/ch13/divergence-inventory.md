@@ -101,16 +101,16 @@ IDs `X-nn` are this inventory's own labels.
 | ID / source | Component (IDEF0 / C.x) | Spec/model said | Build does | Covered by | Stale model entities | Innoslate fixed? |
 |---|---|---|---|---|---|---|
 | X-01 ADR-0001:16; ADR-0005 | C.1.7, C.7 storage | PostgreSQL (Supabase) | SQLite, one file per owning function | ADR-0005 | "Form report Table 7, row 2" (0005:35) | Not recorded (PLAN.md:983-985) |
-| X-02 ADR-0001:17; docs/deployment.md:10-12 | Hosting / physical architecture | Netlify hosting | "Everything runs on one team laptop. Nothing is deployed to Netlify yet" (deployment.md:10). README.md:223-224 and docs/environment.md:12-13 still list Supabase and Netlify | **NO ADR** (ADR-0005:8-9 and ADR-0009 give the reason in passing; no ADR records the hosting decision) | to identify (Form report §2.3 / physical architecture; I did not find the model entity in the repo) | not stated |
+| X-02 ADR-0001:17; docs/deployment.md:10-12 | Hosting / physical architecture | Netlify hosting | "Everything runs on one team laptop. Nothing is deployed to Netlify yet" (deployment.md:10). README.md:223-224 and docs/environment.md:12-13 still list Supabase and Netlify | ADR-0016 (2026-12-07); before that, ADR-0005:8-9 and ADR-0009 gave the reason in passing | to identify (Form report §2.3 / physical architecture; I did not find the model entity in the repo) | not stated |
 | X-03 ADR-0002; contract:72 | F.1.1 -> F.1.7 flow 5.4 | No arrow | Flow 5.4 Decision basis | ADR-0002 | flow 5.4, F.1.1, F.1.7 (0002:35-37) | No ("pending", 0002:3) |
 | X-04 contract A3 (contract:167) | F.1.7 parameter order | Report Table 4: Model selection, Selection rationale | (selection_rationale, model_selection, decision_basis); "CONFLICT TO CONFIRM with the team" | partly ADR-0002 (covers the optional 5.4, 0002:19-22; not the order) | Table 4 F.1.7 input order | not stated |
 | X-05 ADR-0003, ADR-0004 | F.1.3-F.1.7 | Contract written from model | Code conformed (23 divergences found before the refactor, PLAN.md:825-829) | ADR-0003, ADR-0004 | as listed (0003:40-42; 0004:51-55) | not stated |
-| X-06 PLAN.md:987-990 | F.8 / C.8, F.1.1 known-metrics control | SPEC §3 request carries only `requirement_id` and `text` | Adapter gives the runtime the allowed metrics from `benchmark_map.json` and SPEC §2 fields: "The known metrics list reaches C.8 without an IDEF0 arrow" | **NO ADR** | to identify (IDEF0 A-0 F.8 ICOMs; SPEC §3 request) | not stated |
+| X-06 PLAN.md:987-990 | F.8 / C.8, F.1.1 known-metrics control | SPEC §3 request carries only `requirement_id` and `text` | Adapter gives the runtime the allowed metrics from `benchmark_map.json` and SPEC §2 fields: "The known metrics list reaches C.8 without an IDEF0 arrow" | ADR-0017 (2026-12-07) | to identify (IDEF0 A-0 F.8 ICOMs; SPEC §3 request) | not stated |
 | X-07 PLAN.md:266-277, 471-472 | F.8 `interpretation_request`; F.7 `data_request` | Modeled as control | Code follows the model (keyword-only) "until the model changes" (PLAN.md:276-277) | NO ADR. This is a model finding; the build does not diverge. | F.8 and F.7 ICOM roles (PLAN.md:266-277) | not stated; "Not resolved" (PLAN.md:471-472) |
-| X-08 PLAN.md:287-293, 461-462; contract A5 (contract:169) | F.1 clock / `today` | "no 'today' flow on the IDEF0" (A5) | Mechanism clock `date.today()`. `rerun_decision(record_id, candidates, today, ...)` takes `today` as a positional input (backend/provide_llm_selection_decision_support/__init__.py:324; ADR-0011:39). PLAN.md:1482 had planned it as keyword-only (`*, today`) | ADR-0011 names the signature but not the missing arrow; **NO ADR** for the clock | to identify (F.1 A-0 has no `today` input) | not stated |
+| X-08 PLAN.md:287-293, 461-462; contract A5 (contract:169) | F.1 clock / `today` | "no 'today' flow on the IDEF0" (A5) | Mechanism clock `date.today()`. `rerun_decision(record_id, candidates, today, ...)` takes `today` as a positional input (backend/provide_llm_selection_decision_support/__init__.py:324; ADR-0011:39). PLAN.md:1482 had planned it as keyword-only (`*, today`) | ADR-0018 (2026-12-07) for the date input; ADR-0011 names the `rerun_decision` signature | to identify (F.1 A-0 has no `today` input) | not stated |
 | X-09 PLAN.md:1036-1037; contract A28 | F.1.1 first level vs C.1.1.1-C.1.1.4 | Form Table 3: F.1.1 is realized by four components | "F.1's boundary still uses" the Chapter 4-7 `_first_level.py` defs; "Re-basing them on the four components is open." The UI path uses `propose_mapping` | partly ADR-0006 / ADR-0008 (they cover `propose_mapping` only) | to identify | n/a |
 | X-10 ADR-0002:25-29; PLAN.md:450-451 | F.1 (C.1) state between boundary calls | All data on arrows | F.1.1 keeps stated requirements and `_decision` keeps the rationale as mechanism state between UC.1 calls | ADR-0002 (consequences) | not named as stale | n/a |
-| X-11 SPEC.md:348; PLAN.md:1428-1432; commit `a642c5d` | F.1.1 `propose_mapping` / C.1.1.1 -> C.8 | Trade study measured sequential requests (SPEC.md:348; ADR-0009 EC.2) | `LLM_CONCURRENT_REQUESTS` (1-8, default 1); thread pool in `propose_mapping` (propose_criteria_mapping/__init__.py:14, 77-81) | **NO ADR** | to identify (UC.1.4 duration in Innoslate simulation; ADR-0009 EC.2 basis) | not stated |
+| X-11 SPEC.md:348; PLAN.md:1428-1432; commit `a642c5d` | F.1.1 `propose_mapping` / C.1.1.1 -> C.8 | Trade study measured sequential requests (SPEC.md:348; ADR-0009 EC.2) | `LLM_CONCURRENT_REQUESTS` (1-8, default 1); thread pool in `propose_mapping` (propose_criteria_mapping/__init__.py:14, 77-81) | ADR-0015 (2026-12-07) | to identify (UC.1.4 duration in Innoslate simulation; ADR-0009 EC.2 basis) | not stated |
 | X-12 app.py:251-253; dev-log:191 | Web server runtime (F.6 side) | none | `app.run(threaded=False)`: one comparison at a time, because of D-09's module state | **NO ADR** (the code comment cites ADR-0006, but ADR-0006 does not mention it) | to identify | n/a |
 | X-13 ADR-0009:49-58; PLAN.md:1222 | F.8 / C.8 model | SPEC §3 / deployment.md: Q4_K_S `qwen2.5-7b-instruct` | Pinned `qwen2.5-7b-instruct-1m` Q4_K_M; reply from other model rejected | ADR-0009 | SPEC §3 identifier (now updated, SPEC.md:341) | n/a |
 | X-14 ADR-0009:86-91; traceability.md:112 | F.8 / C.8 availability | StR 5.3.2.1 | Not met (one laptop) | ADR-0009 | "StR 5.3.2.1" (0009:86) | n/a (known gap) |
@@ -140,6 +140,8 @@ contract-only); T-4 to T-6 are duplicates. 29 X rows. That makes about **58 open
 The count depends on how the team groups them; I am not confident in an exact figure. Of the open
 ones, **about 40 have no ADR**. Most are CR-level spec gaps that are dispositioned as "promote to
 Innoslate" rather than as architecture decisions.
+Update 2026-12-07: ADR-0015 to ADR-0018 now record X-11, X-02, X-06 and X-08, so about 36 remain
+without an ADR (X-12 is the next candidate).
 
 ---
 
@@ -150,6 +152,7 @@ not only a CR wording. Facts only. The team decides the wording, and whether eac
 accepted known gap.
 
 1. **Concurrent interpretation requests and the single-threaded server (X-11, X-12; touches D-09).**
+   - **Recorded 2026-12-07 in ADR-0015 (concurrent requests; X-12 single-threaded server still has no ADR of its own).**
    - What changed: commit `a642c5d` added `LLM_CONCURRENT_REQUESTS` (1-8, default 1). `propose_mapping`
      sends requests on a thread pool (propose_criteria_mapping/__init__.py:14, 77-81; SPEC.md:348;
      PLAN.md:1428-1432).
@@ -163,17 +166,20 @@ accepted known gap.
    - Unsure: whether `_failures` is safe under the thread pool. Each thread uses a different
      `(requirement_id, text)` key, so it is probably fine, but nobody has verified it. This is for WP3.
 2. **Hosting: Netlify and Supabase not used; everything runs on one laptop (X-02).**
+   - **Recorded 2026-12-07 in ADR-0016.**
    - ADR-0001:16-17 chose Supabase and Netlify. ADR-0005 reversed storage only.
    - docs/deployment.md:10-12 records "Nothing is deployed to Netlify". README.md:223-224 and
      docs/environment.md:12-13 still say Supabase/Netlify.
    - No ADR records the hosting decision.
    - Stale-looking entities: the physical architecture / Form report §2.3 hosting element (to identify).
 3. **Known metrics list delivered to C.8 without an arrow (X-06).**
+   - **Recorded 2026-12-07 in ADR-0017.**
    - The F.8 adapter puts the allowed metrics (benchmark_map.json + SPEC §2 fields) into the prompt.
      The SPEC §3 request carries only `requirement_id` and `text` (PLAN.md:987-990).
    - Stale-looking entities: the IDEF0 ICOMs of F.8 (no Known metrics list control), and the SPEC §3
      request schema.
 4. **`today` / clock as an F.1 input (X-08).**
+   - **Recorded 2026-12-07 in ADR-0018.**
    - Contract A5 (contract:169) says there is "no 'today' flow on the IDEF0".
    - UC.1 uses the mechanism clock. `rerun_decision` takes `today` as a positional **input**
      (__init__.py:324; ADR-0011:39), while PLAN.md:1482 planned it as keyword-only.
