@@ -9,7 +9,10 @@ tool, what was asked, what came out of it.
 
 **Prompt:** Reviewed the course's Student Handout 
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Incomplete:** the prompt stops mid-sentence and there is no output section, so there is
+  nothing to check.
+- Daniel's only commit that day is 539683e "Add project README". The entry doesn't link it.
 
 ---
 
@@ -60,7 +63,15 @@ scaffold the missing no-op entry point.
 - Repo is named `lab-project`, not for the team — unclear if that's fixed by
   the instructor's starter repo or something the team should rename.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 3e03425 (OpsCon, external systems, placeholder folders removed) and 28ef6ff
+  (no-op entry point). The SPEC stub is in a4f4699.
+- Still-open items at review:
+  - `backend/.venv` untracked: **resolved** (Ch. 13 WP4).
+  - `requirements.txt` pinned: **resolved** (8f0cbd2).
+  - Repo name: **resolved** (now `llmcompass`).
+  - Folders per boundary element: **superseded** by one module per IDEF0 function (CLAUDE.md).
+  - Branch protection and the instructor as collaborator: **not checked** (needs GitHub admin).
 
 ---
 
@@ -72,7 +83,9 @@ worked example) disagree on the ADR path — `docs/decisions/` vs. `docs/adr/`. 
 professor (asked directly), followed the Lab Manual: moved the ADR and rewrote it to
 match the worked example's field structure and content expectations.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 5423b72 moved `docs/decisions/0001` to `docs/adr/0001-initial-toolchain.md`, and
+  d95d877 tightened its text.
 
 
 ---
@@ -89,7 +102,8 @@ wrong in every file that recorded it.
   both." Team & tool ownership table already listed Cursor for Daniel and Allyanna
   and VS Code for Khai, so no change needed there.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** a1f5726. README, environment.md and ADR-0001 all still read "VS Code, Cursor".
 
 ---
 
@@ -117,7 +131,9 @@ so one call travels the whole path, per the same section's Build Steps.
   the resulting decision record. Verified with `python3 backend/app.py`.
 - No error handling, retries, or real logic added, per the increment's scope.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** d70bc1e (call list, three stub packages, `app.py` driver).
+- These modules were later renamed to IDEF0 verb phrases (2026-10-22 entry).
 
 
 ---
@@ -149,7 +165,9 @@ placeholders.
   likely error.
 - Verified with `python3 backend/app.py`.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** these return-shape changes have no commit of their own. They landed in 4bdb922,
+  together with the next entry.
 
 ---
 
@@ -180,7 +198,10 @@ the new version.
   order and by which reading made semantic sense, flagged in
   `docs/walking-skeleton.md` for a quick visual confirmation in Innoslate.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 4bdb922.
+- The UC.1.10/1.11 and UC.1.17/1.18 pairing flag is no longer in `docs/walking-skeleton.md`.
+  Steps 6 and 9 stand as transcribed.
 
 ---
 
@@ -216,7 +237,10 @@ whether anything in the project is inconsistent.
 mention a Product Owner. Left as-is initially since that text is supposed to
 be copied verbatim from Innoslate, not authored here.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 07f01fe (walking-skeleton attribution, context.md, README).
+- The Product Owner interface TBD is **resolved**: context.md now says "via Technical Lead".
+- The OpsCon item was closed by the next entry.
 
 ---
 
@@ -234,7 +258,9 @@ open item above.
 - `docs/context.md` — Product Owner's (C.5) inbound interface updated from
   TBD to the same description; no longer an open item.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 29b24c2 and db65d4e. README has no "Operations Lead" left, and context.md carries
+  the Product Owner text.
 
 ---
 
@@ -348,7 +374,13 @@ decision record (UC.1.18) with all six SPEC sections.
   record's summary, limitations and next action. Storing, retrieving and
   re-running records (5.1.3.3, 5.1.5.1, 5.1.5.2) aren't built.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 2acc2a1 added `scenario_criteria.json` and `tests/test_walking_skeleton.py`.
+- Still-open items at review, all **open**:
+  - SPEC §5 Q5 (relative ±10%, no renormalization) is still unanswered.
+  - SPEC §2's exclusion of a model with missing data for a hard constraint still says "Need team
+    sign-off".
+  - The `scenario_criteria.json` weights are still marked a starting point (PLAN.md:113).
 
 ---
 
@@ -990,7 +1022,14 @@ open Chapter 8 item: the live pull ("real data flows from the real source", Lab 
 - The tests and CI stay in file mode (3 models), so SR 1.2.1 and 2.1.1 are red there.
 - SCENARIO_01's `aa_omniscience_index` has no live source (SPEC §5 Q12).
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 5725aca. `source_fields.json` records that its paths were checked against the live
+  response.
+- "Empty `BENCHMARK_SOURCE` means file mode" is **superseded**: api is the default (ADR-0007), and
+  an empty value now means api.
+- Still-open items at review:
+  - Tests in file mode: **resolved**. tests/conftest.py loads a frozen live pull in api mode.
+  - SPEC §5 Q12 (aa_omniscience_index): **open**.
 
 ---
 
@@ -1099,7 +1138,13 @@ to explain (the Technical Lead's responsibilities, hard vs weighted, error handl
 
 **Still open:** the failure path has not been rehearsed; timed walkthroughs not yet logged.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 62e094f (`demo-milestone-2.md`, Innoslate item 23). Item 23 was later fixed as INT-03
+  (ADR-0012).
+- Still-open items at review:
+  - Timed walkthroughs: **resolved**. walkthroughs.csv logs 4 full_comparison, 4 mapping_review
+    and 8 rerun.
+  - Failure path for this demo: **open**, no rehearsal recorded.
 
 ---
 
@@ -1415,7 +1460,14 @@ are cross-referenced in the register only, not entered in Innoslate.
 - Team: add the ADR-0010 exchanges to IDEF0 A1, or accept the divergence.
 - Report 4.5: Table 21 results, Figure 13 (PR #4), the R6 typo, and the 4.5.1 Innoslate wording.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan (2026-12-07).
+- **Checked:** 932d511, merged by PR #4 (d36dbee).
+- Still-open items at review:
+  - Owners: **open**. R2, R3, R5-R8, R10 and R11 still read "[team]" in docs/risks.md.
+  - Cell colours: **open**. R6/R8 green and R9/R10 yellow are in the register, but no team
+    confirmation is recorded.
+  - ADR-0010 exchanges on IDEF0 A1: **open** (divergence-inventory X-17).
+  - Report 4.5 items: **not checked** (outside the repo).
 
 ---
 
