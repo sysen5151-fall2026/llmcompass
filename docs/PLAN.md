@@ -1693,3 +1693,15 @@ calls `retrieveDecisionRecord` (A21), and the contract covers internal interface
 | 4 | route-table UC.1.19 built, README status, traceability |
 
 Done 2026-12-07: steps 1-4; suite 403 passed, 1 xfailed. `docs/ch13/stubs-and-unbuilt.md` ST-2 and ST-6 updated (ST-6 was stale after ADR-0014).
+
+### SCENARIO_01 on live metrics (SPEC 5 Q12; ADR-0023, 2026-12-07)
+
+Team decision: swap SCENARIO_01's two criteria with no live source for live metrics, and
+update its expected output to match.
+
+| Step | Change |
+|---|---|
+| 1 | SPEC 5 Q12 answered; ADR-0023; deviation log T-13; Innoslate item 15 note |
+| 2 | Expected output first, red: SCENARIO_01 ranks Sonnet, Fable, Haiku |
+| 3 | `sample_data/scenario_criteria.json`: `factual_reliability` on `intelligence_index`, `long_context_reasoning` on `context_window`; benchmark map notes |
+| 4 | traceability; demo docs keep their dated results (history) |

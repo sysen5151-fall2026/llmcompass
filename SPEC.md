@@ -486,6 +486,11 @@ Ambiguities:
 12. Section 2: AA-Omniscience is dropped, but SCENARIO_01's `factual_reliability`
     criterion (weight 0.4) and its expected output use it. Pick a replacement
     metric or keep the stored figure for that fixture.
+    **Answered (team, 2026-12-07; ADR-0023):** SCENARIO_01 uses live metrics:
+    `intelligence_index` for factual reliability and `context_window` for long-context
+    reasoning (`aa_lcr_v1_1_percent` also has no live source). Its expected output is
+    updated (Claude Sonnet 5.5 first; deviation log T-13). Both stay in the benchmark map
+    and the known metrics list (Innoslate item 15) for file mode.
 
 ## 6. System requirements (SRD section 3, generated from the IDEF0)
 
