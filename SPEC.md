@@ -211,8 +211,8 @@ Source: increment 1 is manual entry. Increment 2 is automated pulls, merged by
   code; team, 2026-10-28), so the vocabulary stays stable if a source renames a key.
 
 The catalog is the 14 models in `sample_data/model_sources.json` (10 vendors).
-`output_consistency` is reported by 5.2.3.2 only: it is not a known metric (section 3),
-so no criterion uses it (team, 2026-12-07; ADR-0013).
+`api_host` (5.2.3.1 switching cost) and `output_consistency` (5.2.3.2) are reported only: neither is a known metric (section 3),
+so no criterion uses them (team, 2026-12-07; ADR-0013, ADR-0014).
 Benchmarks are the ones the Artificial Analysis API returns. AA-Omniscience is
 dropped (2026-10-23): the API doesn't publish it.
 
@@ -242,6 +242,7 @@ Candidate model fields:
 | data_retention | figure | days | no |
 | deprecation_date | figure | date | no |
 | output_consistency | figure | percent (0-100; a value outside 0-100 is recorded as a gap; ADR-0013) | no |
+| api_host | string | (the vendor's first-party hosted API that serves the model, the `host` of its manual entry; absent when it has none, e.g. an open-weight model; ADR-0014) | no |
 | benchmarks | list of {benchmark_id, score} | score unit given per benchmark | no |
 
 The operator also enters `requests_per_day`, `input_tokens_per_request`, and
@@ -471,7 +472,9 @@ Ambiguities:
    cost, and they're not in the data contract.
    **Answered 2026-12-07 (team):** low / medium / high, "unknown" when there is no value.
    Vendor dependence: models the vendor offers in the catalog (1 high, 2-3 medium, 4+ low).
-   Switching cost: medium for every hosted API model (assumption; no data source).
+   Switching cost: medium for every hosted API model (assumption; no data source). A model is
+   hosted when it has an `api_host` (section 2); with none the rule does not apply and switching
+   cost is `unknown` (review 2026-12-07, team option A; ADR-0014).
    Deprecation risk: retirement under 6 months away or past high, under 12 medium, later low.
 9. 5.1.2.2: do stale figures still count in the ranking, or get excluded?
 10. 5.2.1.1: OK with a 30-day month and operator-entered token counts?

@@ -1665,3 +1665,14 @@ Reviewed commit 44f8744 against SPEC 5 Q8 and the frozen 14-model pull.
   them, or another rule.
 - **Open, scope:** `risk_report` is not shown on the result page or in the decision record, so
   5.2.3.1's inspection has nothing to inspect in the product (as with `over_capability`).
+
+### Option A and the risk report on the result page (ADR-0014, 2026-12-07)
+
+| Step | Change |
+|---|---|
+| 1 | SPEC 2 `api_host`, SPEC 5 Q8 hosted rule; contract v1.8.0 A51; stubs regenerated |
+| 2 | Tests first, red: switching cost `unknown` without `api_host`; C.7 carries `api_host`; result page shows the report |
+| 3 | C.7: `api_host` from the manual entry's `host`; frozen pull updated |
+| 4 | F.1.6 `risk_report` switching cost by `api_host` |
+| 5 | `backend/app.py` + `result.html`: risk report per ranked model (UC.1.16) |
+| 6 | docs/traceability.md |
