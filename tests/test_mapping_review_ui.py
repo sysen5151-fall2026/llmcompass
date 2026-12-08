@@ -582,3 +582,26 @@ def test_SN_TL_01_5_1_1_4_accept_reject_and_amend_in_one_comparison(client, runt
     assert (accepted["operator"], float(accepted["threshold"]), accepted["designation"]) == ("<=", 5.0, "weighted")
     assert amended["designation"] == "hard" and float(amended["threshold"]) == 200000
     assert set(record["weights"]) == {accepted["criterion_id"]}  # only the weighted one is weighted
+
+
+def test_SN_PO_01_5_2_2_1_result_page_shows_tradeoffs_for_the_top_3(client, runtime):
+    # SN-PO-01, SN-PO-03 / 5.2.2.1 (ADR-0026): each top-3 model's gains and give-ups against the
+    # other two, in business terms only (SR 2.1.6: no field names or benchmark IDs)
+    from test_system_requirements import RESTRICTED_FIELD_NAMES
+    runtime["replies"] = [valid(COST, CTX)]
+    _, page = review(client, "Cheap with a long context.")
+    resp, result = confirm(client, pending_of(page))
+    assert resp.status_code == 200
+    record = stored_record(result)
+    assert record is not None and len(record["ranking"]) >= 3
+    text = text_of(result)
+    start = text.index("Trade-offs")
+    section = text[start:text.index("Business risks", start)]
+    top3 = record["ranking"][:3]
+    for model_id in top3:
+        assert model_id in section
+    assert section.count("Gains") >= len(top3) and section.count("Gives up") >= len(top3)
+    benchmark_ids = json.loads((Path(__file__).resolve().parent.parent / "sample_data" /
+                                "benchmark_map.json").read_text())["benchmarks"]
+    for term in RESTRICTED_FIELD_NAMES + list(benchmark_ids):
+        assert term not in section, term

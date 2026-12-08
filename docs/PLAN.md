@@ -1726,3 +1726,11 @@ Done 2026-12-07: steps 1-4; suite 407 passed, 1 xfailed; stubs and conformance v
 Team decision: give the built review step a stakeholder requirement. SPEC row under SN-TL-01, Q3
 closed, Innoslate item 29, one test of all three actions (passed on first run: the behavior was
 already built), traceability. Done 2026-12-07.
+
+### Trade-off summaries on the result page (5.2.2.1; ADR-0026, 2026-12-07)
+
+| Step | Change |
+|---|---|
+| 1 | ADR-0026; page test first, red: top 3 shown with gains and give-ups, no restricted terms |
+| 2 | `backend/app.py` UC.1.16: `tradeoff_summaries({"ranked": ranking})`; `result.html` "Trade-offs (top 3)" |
+| 3 | stubs list ST-6, README status, traceability |
