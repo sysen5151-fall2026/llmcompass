@@ -9,7 +9,7 @@ tool, what was asked, what came out of it.
 
 **Prompt:** Reviewed the course's Student Handout 
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Allyanna Panganiban (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Incomplete:** the prompt stops mid-sentence and there is no output section, so there is
   nothing to check.
 - Daniel's only commit that day is 539683e "Add project README". The entry doesn't link it.
@@ -63,7 +63,7 @@ scaffold the missing no-op entry point.
 - Repo is named `lab-project`, not for the team — unclear if that's fixed by
   the instructor's starter repo or something the team should rename.
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Allyanna Panganiban (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Checked:** 3e03425 (OpsCon, external systems, placeholder folders removed) and 28ef6ff
   (no-op entry point). The SPEC stub is in a4f4699.
 - Still-open items at review:
@@ -83,7 +83,7 @@ worked example) disagree on the ADR path — `docs/decisions/` vs. `docs/adr/`. 
 professor (asked directly), followed the Lab Manual: moved the ADR and rewrote it to
 match the worked example's field structure and content expectations.
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Allyanna Panganiban (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Checked:** 5423b72 moved `docs/decisions/0001` to `docs/adr/0001-initial-toolchain.md`, and
   d95d877 tightened its text.
 
@@ -102,7 +102,7 @@ wrong in every file that recorded it.
   both." Team & tool ownership table already listed Cursor for Daniel and Allyanna
   and VS Code for Khai, so no change needed there.
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Allyanna Panganiban (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Checked:** a1f5726. README, environment.md and ADR-0001 all still read "VS Code, Cursor".
 
 ---
@@ -131,7 +131,7 @@ so one call travels the whole path, per the same section's Build Steps.
   the resulting decision record. Verified with `python3 backend/app.py`.
 - No error handling, retries, or real logic added, per the increment's scope.
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Allyanna Panganiban (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Checked:** d70bc1e (call list, three stub packages, `app.py` driver).
 - These modules were later renamed to IDEF0 verb phrases (2026-10-22 entry).
 
@@ -165,7 +165,7 @@ placeholders.
   likely error.
 - Verified with `python3 backend/app.py`.
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Allyanna Panganiban (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Checked:** these return-shape changes have no commit of their own. They landed in 4bdb922,
   together with the next entry.
 
@@ -237,7 +237,7 @@ whether anything in the project is inconsistent.
 mention a Product Owner. Left as-is initially since that text is supposed to
 be copied verbatim from Innoslate, not authored here.
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Turkhan Yusifli (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Checked:** 07f01fe (walking-skeleton attribution, context.md, README).
 - The Product Owner interface TBD is **resolved**: context.md now says "via Technical Lead".
 - The OpsCon item was closed by the next entry.
@@ -258,7 +258,7 @@ open item above.
 - `docs/context.md` — Product Owner's (C.5) inbound interface updated from
   TBD to the same description; no longer an open item.
 
-**Reviewed by:** Khai Xin Kuan (2026-12-07).
+**Reviewed by:** Allyanna Panganiban (2026-12-07), Turkhan Yusifli (2026-12-07); Khai Xin Kuan (2026-12-07). The notes below are Khai's.
 - **Checked:** 29b24c2 and db65d4e. README has no "Operations Lead" left, and context.md carries
   the Product Owner text.
 
@@ -308,7 +308,7 @@ and doc updates.
 test stay red. The section 4 signatures for `receive_requirements` and
 `generate_decision_record` now differ from the skeleton's.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -448,7 +448,7 @@ function's verb phrase. Generation prompts: prompts/2026-10-22-icom-signatures.m
 - `confirm_mapping` and `select_model` (STUBs for the Technical Lead) still sit
   in the F.1 module and move to F.6 in Chapter 5.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -544,7 +544,7 @@ open items this resolves. Prompts:
     - moving `confirm_mapping`/`select_model` to F.6, which would change
       `test_walking_skeleton.py`'s imports (forbidden this increment)
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -614,7 +614,7 @@ F.1, 2026-10-26), update the relevant documents, and log the work.
   - 5.2.x Product Owner functions
   - 5.1.5.1 strict-xfail XPASS
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -630,7 +630,7 @@ manual and the Architecture Definition Report as context. Orchestrate multiple
 agents, validate and verify the output, update the necessary documents, and log it.
 The enumeration prompts are in prompts/2026-10-28-entry-point-enumeration.md.
 
-**Reviewed by:** KhaiXin30. The team decided every disposition:
+**Reviewed by:** Allyanna Panganiban (2026-12-07). Author's own check: KhaiXin30. The team decided every disposition:
 - the launcher is kept, with the debugger off
 - the `/static/<filename>` orphan is deleted
 - UC.1.19 Export is planned
@@ -703,7 +703,7 @@ open item from the 6.4 audit) needed a fix. After the explanation, asked to fix 
 - Verified: two full pytest runs leave `data/decision_records/` empty. Results are
   unchanged: 93 passed, 15 failed, same failing set.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -721,7 +721,7 @@ examples, with the report as context. Orchestrate multiple agents, validate and
 verify the output, update the necessary documents, and log it. The contract prompt
 is prompts/2026-10-28-interface-contract.md.
 
-**Reviewed by:** KhaiXin30. The team made two decisions:
+**Reviewed by:** Allyanna Panganiban (2026-12-07). Author's own check: KhaiXin30. The team made two decisions:
 - 7.4.1 prerequisite (c) is only partly met (no formal consistency check, open
   findings). Proceed anyway and log the gaps.
 - Close the decision-record gap by adding internal flow 5.4 Decision basis
@@ -855,7 +855,7 @@ in `.env` was used for one pull. The key was never printed or written.
 - The catalog is still 3 models in file mode, so SR 1.2.1 and 1.4.1 stay red until api
   mode is built.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -884,7 +884,7 @@ of the product build.
   start until they exist.
 - Verified: pytest gives 93 passed, 15 failed, the same failing set.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -911,7 +911,7 @@ in auto mode. Decisions given:
 
 The prompts are in prompts/2026-11-03-data-and-model-adapters.md.
 
-**Reviewed by:** Allyanna Panganiban. The team decisions were: SQLite with an ADR
+**Reviewed by:** Khai Xin Kuan (2026-12-07). Author's own check: Allyanna Panganiban. The team decisions were: SQLite with an ADR
 instead of Supabase, LM Studio local, and the AA key from Khai.
 
 **Output:**
@@ -1044,7 +1044,7 @@ Milestone 2 UI wiring as a separate commit. Corrections at plan approval: SR 2.2
 "not exported" (CR text in §7 only); promoted assumptions go to the team for Innoslate; one
 sentence on why all four components are generated.
 
-**Reviewed by:** a test writer (spec only), a one-pass generator (barred from the old module and
+**Reviewed by:** Khai Xin Kuan (2026-12-07). Agent checks before that: a test writer (spec only), a one-pass generator (barred from the old module and
 test bodies), an independent deviation auditor; the main session reviewed every deviation row.
 
 **Output:**
@@ -1089,7 +1089,7 @@ Ch 8 adapter) → validated criteria with proxy-strength ratings → a mapping r
 Technical Lead confirms or edits (UC.1.9) → Distribute Confirmed Mapping feeds the ranking and the
 record; interpretation_failed shows manual entry. Demo script with SCENARIO_02. Separate commit.
 
-**Reviewed by:** a UI test writer (PLAN route spec only, no code bodies) and an independent
+**Reviewed by:** Khai Xin Kuan (2026-12-07). Agent checks before that: a UI test writer (PLAN route spec only, no code bodies) and an independent
 verifier (live end-to-end run, outbound hosts, Done When, regressions).
 
 **Output:**
@@ -1157,7 +1157,7 @@ documents, orchestrate multiple agents, validate and verify. Mid-session: a team
 submission items (per-run CSV, per-request interpretation log, proof of instrumentation, context)
 due 23:52; human stages to be compared with the logged walkthroughs, not automated.
 
-**Reviewed by:** two build agents in parallel (harness; comparison and plots, each checked on fake
+**Reviewed by:** Allyanna Panganiban (2026-12-07). Agent checks before that: two build agents in parallel (harness; comparison and plots, each checked on fake
 data), then an independent verifier that recomputed every number from runs.csv and re-ran the
 grounding checks. The verifier's findings were fixed (below).
 
@@ -1299,7 +1299,7 @@ the measured build.
 - Team call: a shared team server for EC.5 conflicts with the loopback-only SR 2.2.1 guard.
 - The new `test_SR_*` tests sit outside `tests/test_system_requirements.py` (naming rule).
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -1345,7 +1345,7 @@ than edit it.
   on the page.
 - Nothing is committed or pushed yet.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -1387,7 +1387,7 @@ proposed Innoslate item 16). Asked for the exact Innoslate text and the build.
   replaced with verbatim text.
 - Nothing is committed or pushed yet.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -1515,7 +1515,7 @@ Finally, speed up the run, which takes a long time to load the criteria.
   because it voids the trade study's 150/150 validity measurement.
 - Nothing from this session is committed beyond the merge. The merge is not pushed.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -1549,7 +1549,7 @@ new "one per line" instruction, and asked what "Requested but not compared" mean
 **Still open:**
 - Nothing from either 2026-11-28 entry is committed or pushed beyond the merge commit 703028f.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -1584,7 +1584,7 @@ asked to build the two that are fully specified.
   in the app.
 - These changes are not committed.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -1666,7 +1666,7 @@ as proposed in defects.md.
   metric's unit; a null threshold is not unit-checked; the value-type check is in C.1.1.4 only; the
   residency code is `ISO 3166-1 alpha-2`; a non-local `LLM_RUNTIME_URL` keeps 200.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 ---
 
@@ -2053,6 +2053,8 @@ the result page) and to push.
   - `contracts/generate_stubs.py --check` and `check_conformance.py` conform (v1.8.0).
   - `python -m provide_benchmark_evidence refresh` (from backend/): ok, 14 models; pull 6
     carries `api_host`.
+
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
 
 **Still open:**
 - Measure and enter `output_consistency` per model (source and date). All 14 report `unknown`.
