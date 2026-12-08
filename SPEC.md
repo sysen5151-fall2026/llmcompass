@@ -113,7 +113,7 @@ months after it was made."
 
 | StR | Requirement | MOE / method | Acceptance criterion |
 |---|---|---|---|
-| 5.1.3.2 | Decision record with requirements, mapping, weights, evidence + provenance, ranking, sensitivity | 100% of selections have all 6 / T | Every completed selection produces a record with all 6 sections filled in, and every evidence item has a source and date. |
+| 5.1.3.2 | Decision record with requirements, mapping, weights, evidence + provenance, ranking, sensitivity, model selection | 100% of selections have all 7 / T | Every completed selection produces a record with all 7 sections filled in, and every evidence item has a source and date. |
 | 5.1.3.3 | Store each decision record | see SN-TL-06 | |
 | 5.1.3.4 | Export each stored decision record as a file the Technical Lead can attach to design documentation (OpsCon; UC.1.19; team 2026-12-07, ADR-0022) | 100% of stored records / T | From the result page, the Technical Lead downloads a JSON file that is the stored record unchanged: all 7 sections, and every evidence item has a source and date (SR 2.1.5). An unknown record ID gives no file. |
 | 5.1.6.3 | Report exclusions | see SN-TL-07 | |
@@ -541,7 +541,8 @@ Verification (SRD Table 9) and MOP with target (Table 10), all verbatim:
 | 1.4.1 | D | All leaf-level requirements pass, and a timed walkthrough of UC.1 with at least 10 candidates takes 30 minutes or less. | Operator time for a complete comparison | ≤ 30 min with ≥ 10 candidates |
 
 Note: 1.2.2's criterion says "six sections" but lists seven, and its MOP says 7 of
-7. Its parent StR 5.1.3.2 (section 1) has six sections, without the selection. Tests
+7. Its parent StR 5.1.3.2 (section 1) had six sections, without the selection; on 2026-12-07 its
+acceptance criterion was changed to seven, with the model selection as the seventh. Tests
 use the seven listed. The model should be corrected, and the team should decide
 whether the selection becomes a seventh section of 5.1.3.2 (Chapter 5 finding).
 
