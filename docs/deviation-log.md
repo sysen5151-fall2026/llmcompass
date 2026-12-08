@@ -121,8 +121,8 @@ through the rows cited.
 Items 4, 16 and 17 depend on a team decision noted in the item.
 
 **Status 2026-12-07:** the team's Innoslate owner entered items 1-18 and 20-26 in the model. Item 19
-(the walkthrough verification label, T-3) is still to enter. Items 27 and 28 were added later on 2026-12-07
-(ADR-0022, ADR-0024) and entered the same day.
+(the walkthrough verification label, T-3) is still to enter. Items 27, 28 and 29 were added later on 2026-12-07
+(ADR-0022, ADR-0024, ADR-0025) and entered the same day.
 
 1. (under CR 1.1.4; D-01) The Criteria Mapper shall treat each non-blank line of the stated requirements as one stated requirement. **Entered in Innoslate 2026-12-07.**
 2. (under CR 1.4.1; D-03) The Criteria Mapper shall identify each stated requirement as `REQ-<n>`, where n is its position in the stated requirements, unique within one comparison. **Entered in Innoslate 2026-12-07.**
@@ -152,7 +152,7 @@ Items 4, 16 and 17 depend on a team decision noted in the item.
 26. (SN-PO-04; ADR-0013, team 2026-12-07) New StR 5.2.3.2: Report output consistency per candidate. MOE: 100% of ranked candidates / Inspection. Acceptance: non-null for every ranked candidate, the hand-entered output_consistency percentage or `unknown`. Traced by SR 1.4.1.6. No IDEF0 change: the figure uses the existing manual-entry flow into C.7. **Entered in Innoslate 2026-12-07.**
 27. (SN-TL-09; ADR-0022, team 2026-12-07) New StR 5.1.3.4: Export each stored decision record as a file the Technical Lead can attach to design documentation. MOE: 100% of stored records / Test. Acceptance: the downloaded JSON file is the stored record unchanged (all 7 sections, every evidence item with a source and date); an unknown record ID gives no file. Also connect the existing Decision record output (SR 1.2.2) to UC.1.19 Export decision record on the action diagram; no new IDEF0 arrow. **Entered in Innoslate 2026-12-07.**
 28. (SN-PO-05; ADR-0024, team 2026-12-07) New StR 5.2.5.1: Find every candidate pair whose order flips when one candidate's input or output price changes by ±10%. MOE: ±10% on any single candidate's price / Analysis. Acceptance: on a fixture with a known answer, the reported pairs match exactly those found by changing each candidate's input and output price by -10% and +10%, one at a time, and re-ranking; with no weighted criterion on a price, no pair is reported. Satisfied by F.1.5 (SR 1.4.1.5); no new arrow. **Entered in Innoslate 2026-12-07.**
-29. (SN-TL-01; ADR-0025, team 2026-12-07) New StR 5.1.1.4: Let the Technical Lead accept, reject or amend each proposed criterion before ranking. MOE: 100% of confirmed mappings / Test. Acceptance: the ranking and the decision record use exactly the confirmed mapping; a rejected criterion is absent, an amended one has the threshold, designation and weight the Technical Lead set, an accepted one is as proposed. Trace to SR 1.1.1; no diagram change.
+29. (SN-TL-01; ADR-0025, team 2026-12-07) New StR 5.1.1.4: Let the Technical Lead accept, reject or amend each proposed criterion before ranking. MOE: 100% of confirmed mappings / Test. Acceptance: the ranking and the decision record use exactly the confirmed mapping; a rejected criterion is absent, an amended one has the threshold, designation and weight the Technical Lead set, an accepted one is as proposed. Trace to SR 1.1.1; no diagram change. **Entered in Innoslate 2026-12-07.**
 
 The contract-only fixes (T-1, T-2, T-7, and the 422 additions in D-17 and D-22) go in
 `contracts/api-v1.yaml`, not in Innoslate.
