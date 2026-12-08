@@ -14,7 +14,7 @@ review page's defaults kept, POST `/confirm`, then GET `/records/<record_id>/dow
 
 | Item | Value |
 |---|---|
-| Date, build | 2026-12-07 (23:0x EST), commit `e2c2c82` |
+| Date, build | 2026-12-07, between 22:57 and 23:00 EST (after run 1, before commit `a8d9fbf`), commit `e2c2c82` |
 | Settings | 127.0.0.1:5050, `BENCHMARK_SOURCE=file`, LM Studio `qwen2.5-7b-instruct-1m` (Q4_K_M), `LLM_CONCURRENT_REQUESTS=4`, records to a scratch folder |
 | Propose criteria / Confirm and rank | HTTP 200 in 6.86 s / HTTP 200 in 0.03 s |
 | Record ID | `REC-caa71c9094b243b39cd33e7a0c4795b4` |

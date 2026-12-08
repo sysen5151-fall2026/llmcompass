@@ -5,7 +5,10 @@ SYSEN 5151 — Foundations of Systems Engineering: AI-Assisted Product Build
 LLM Compass runs end to end on one machine: UC.1 (compare models for stated requirements)
 with the local language model and the 14-model benchmark snapshot, and UC.8 (re-evaluate a
 stored decision). Chapter 13 implementation and integration is done (status updated 2026-12-07);
-verification and validation (Chapter 14) is next.
+Chapter 14 verification (2026-12-07): six of the eight verification requirements pass (VR-1 after
+non-conformance NC-1 was fixed and re-verified), VR-2 passes its measured part with the simulation
+pending, and VR-5's rehearsal passes with the team demonstration pending
+(`docs/ch14/verification-results.md`). The handover package is `docs/handover.md`.
 
 ## Operational Concept
 
@@ -436,7 +439,10 @@ function and form (physical) architecture reports, and the modeling report. Chap
       export; UC.8 built
 - [x] Integration (end-to-end flow) — Chapter 13: the data source, the local language model,
       the REST routes and the front end integrated; INT-01 to INT-11 fixed (`docs/ch13/`)
-- [ ] Verification & Validation — Chapter 14 (Report 2), next. Tests for every requirement run
-      in CI; timed walkthroughs are logged in `docs/validation/walkthroughs.csv`
+- [ ] Verification & Validation — Chapter 14 (Report 2), product strand done 2026-12-07: results,
+      VCRM and non-conformances in `docs/ch14/verification-results.md` and `vcrm.csv`, validation in
+      `docs/ch14/validation.md`, handover in `docs/handover.md`. Still open for the team: the VR-2
+      Innoslate simulation, the VR-5 demonstration by team members, DEV-1, and the Innoslate steps in
+      `docs/ch14/innoslate-steps.md`
 - [ ] Final delivery (demo + known-limitations writeup). The build runs locally from the
       repository (README "Getting started"); it is not hosted

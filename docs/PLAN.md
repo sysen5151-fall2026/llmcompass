@@ -1761,3 +1761,9 @@ Integrated build for the live runs: LM Studio on 127.0.0.1:1234, `qwen2.5-7b-ins
 | WP5 | lead | live VR-1/VR-2 run (>= 150 requests: SCENARIO_01-04 + the 4-line reference set per run), analysis, VR-5 demonstration run | WP1, WP2 |
 | WP6 | verifier | independent check of every number against raw data and of every claim against the repo | all |
 | WP7 | lead | `docs/ch14/verification-results.md` (report sections 5-7), `docs/ch14/vcrm.csv`, `docs/ch14/innoslate-steps.md`, traceability, prompt log | all |
+
+**Status 2026-12-07 (done, local):** WP1-WP7 complete. VR-1 run 1 failed (NC-1: unit code
+`index (-100 to 100)`); fixed (ADR-0027) and re-verified in run 2 (0 of 160, bound 1.85%). VR-3, 4,
+6, 7, 8 pass in a clean pinned venv. Open for the team: the VR-2 Innoslate simulation (UC.1.4 =
+Normal(30.39 s, 1.54 s)), the VR-5 demonstration by team members, DEV-1 (LM Studio version), the
+Innoslate steps (`docs/ch14/innoslate-steps.md`), and handover open items O-1 to O-10.

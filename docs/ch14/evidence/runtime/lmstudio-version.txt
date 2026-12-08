@@ -1,0 +1,20 @@
+# Captured 2026-12-07 23:21:30 EST after runs 1 and 2 (same machine, nothing reinstalled in between)
+## LM Studio.app CFBundleShortVersionString
+0.4.28+2
+## process listening on 127.0.0.1:1234
+  888 /Applications/LM Studio.app/Contents/MacOS/LM Studio
+## lms runtime ls
+LLM ENGINE                                        SELECTED    MODEL FORMAT
+llama.cpp-mac-arm64-apple-metal-advsimd@2.83.0       ✓            GGUF    
+llama.cpp-mac-arm64-apple-metal-advsimd@2.73.0                    GGUF    
+llama.cpp-mac-arm64-apple-metal-advsimd@2.67.0                    GGUF    
+mlx-llm-mac-arm64-apple-metal-advsimd@1.15.2         ✓            MLX     
+mlx-llm-mac-arm64-apple-metal-advsimd@1.14.0                      MLX     
+mlx-llm-mac-arm64-apple-metal-advsimd@1.13.1                      MLX     
+## lms ps
+
+IDENTIFIER                MODEL                     STATUS    SIZE       CONTEXT    PARALLEL    LOAD CONFIG    DEVICE    TTL     
+qwen2.5-7b-instruct-1m    qwen2.5-7b-instruct-1m    IDLE      4.68 GB    8192       4           LM Studio      Local     58m / 1h
+
+## model file
+qwen2.5-7b-instruct-1m lmstudio-community/Qwen2.5-7B-Instruct-1M-GGUF/Qwen2.5-7B-Instruct-1M-Q4_K_M.gguf {'name': 'Q4_K_M', 'bits': 4}

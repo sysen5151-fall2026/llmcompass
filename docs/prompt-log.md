@@ -2273,3 +2273,440 @@ Section 10 empty) was given as context, and paste-ready Section 10 text was aske
   14-model snapshot, so a grader must switch `BENCHMARK_SOURCE=file` before following it.
 
 ---
+
+## 2026-12-07 — Claude Code (Opus 5.5) subagent, for Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Chapter 14 work package WP1 (docs/PLAN.md "Chapter 14", harness). The task was to make
+`tools/measure_uc1.py` able to run the VR-1 (StR 5.1.1.2) and VR-2 (SR 1.3.2) live run, and to write the
+analysis tool. The success criteria were fixed in advance and were not to be changed. The work was
+limited to `tools/` and `docs/ch14/`: no product, test, contract or SPEC change, no git operations, and
+the fake runtime only (LM Studio was in use by another agent). The tasks:
+- `--text-file`, with the path and its SHA-256 in runs_meta.json;
+- per-request `usage` tokens, `finish_reason` and outcome, as columns appended to interpretation_log.csv,
+  thread-safe at `LLM_CONCURRENT_REQUESTS=4`;
+- `usage` and `finish_reason` from the fake runtime;
+- the concurrency setting and runtime config in runs_meta.json;
+- `docs/ch14/verification-run/vr1_requirements.txt`: SCENARIO_01-04 plus the four reference-set lines;
+- `tools/analyze_verification.py`, which computes the VR-1 Clopper-Pearson bound and the VR-2 times,
+  lognormal tail, tokens and UC.1.4 time per comparison, and writes the .md, the .json and a plot;
+- self-tests on the fake runtime, and this entry.
+
+**Output:**
+- `tools/measure_uc1.py` (tooling only; the default invocation behaves as before):
+  - `--text-file PATH` posts that file's lines in every run. runs_meta.json gains `text_file`,
+    `text_file_sha256`, `n_stated_requirements`, `llm_concurrent_requests` and `runtime_config` (the
+    adapter's effective config: URL, model, 110 s timeout, max_tokens 512, temperature, seed,
+    concurrency). No existing key changed.
+  - `urllib.request.urlopen` is wrapped for runtime `/chat/completions` calls only. The wrapper reads
+    the body, records the status, round trip, `usage.prompt_tokens`, `usage.completion_tokens`,
+    `choices[0].finish_reason` and the reply's `model`, and hands back an equivalent `addinfourl`
+    response. Errors and timeouts are recorded and re-raised unchanged.
+  - The C.1.1.2 validator wrapper gains a hook that records each attempt's status, criteria count,
+    no_suitable_proxy and problem.
+  - Rows are matched through a per-thread record opened by the wrapped `send_interpretation_request`.
+    F.1.1 sends and validates each request in one worker thread. The `requirement_id` parsed from the
+    prompt is cross-checked against it. The Recorder's call counter now takes a lock.
+  - `interpretation_log.csv` is now written by the harness after every run. Its first 7 columns are
+    identical to `tools/export_submission.py`'s output (checked on the same data). Appended:
+    `http_s, http_status, runtime_error, prompt_tokens, completion_tokens, finish_reason,
+    validation_status, n_criteria, no_suitable_proxy, problem, request_outcome, vr1_failure,
+    response_model`. The definitions are in the module docstring.
+  - The fake runtime sends `usage` (about 4 characters per token) and `finish_reason: "stop"`, and is
+    now threaded (`ThreadingHTTPServer`, backlog 16), so concurrent requests really overlap.
+- `tools/analyze_verification.py` (new; stdlib + numpy + matplotlib): reads a run dir and writes
+  `analysis.md`, `analysis.json` and `response_times.png` (histogram with the fitted lognormal; empirical
+  and fitted P(T > t) on a log axis with the 110 s limit).
+  - VR-1: n, outcomes, failures, the exact one-sided 95% Clopper-Pearson bound, and a per-requirement
+    breakdown. A stricter per-attempt count is reported beside it.
+  - VR-2: n, mean, median, p95 (type 7 and nearest rank), max, the timeouts, the lognormal MLE, P(T > 110 s)
+    with a 2000-resample parametric bootstrap interval (seed 5151), the tokens (max, over 512,
+    `finish_reason = length`, missing usage), the first run and the first request after load, and UC.1.4
+    per comparison (sum and elapsed span, mean and SD) with the value to enter in Innoslate.
+  - Options: `--sim-uc14-mean-s` (absent: "pending: team's Innoslate run"), `--refset-passed K` (absent:
+    pending, WP2) and `--selftest`. Each pass/fail line quotes the criterion verbatim.
+- `docs/ch14/verification-run/vr1_requirements.txt`: 8 lines, SCENARIO_01-04 `user_input` verbatim (each
+  is one line in `sample_data/user_inputs.json`), then `REFERENCE_REQUIREMENTS` from
+  `tests/test_technical_lead.py` verbatim. SHA-256
+  `ad2ae5d8605e30b636b12465d02a29a3c0f7593f9414458c5300bde5fdedb8de`.
+- `docs/ch14/prompt-log-wp1.md`: this entry.
+
+**How verified (fake runtime only; no output written to docs/):**
+- `--selftest`: Clopper-Pearson n=150 x=0 → 0.019773; n=150 x=1 → 0.031234; n=20 x=2 → 0.282619; n=160
+  x=0 → 0.018549. The binomial CDF at the bound is 0.05. The lognormal MLE recovers (2.0, 0.5) from
+  200,000 draws.
+- `--fake-runtime 0.05 --runs 3 --warmup 1 --text-file .../vr1_requirements.txt` (concurrency 4 from
+  `.env`): 4 runs, all HTTP 200/200, 8 UC.1.4 calls per run. 32 requests, 0 failures, bound 8.94%; the
+  live part fails on n < 150, as it should. Tokens were logged on every row.
+- Fault injection (scratch script with its own fake server, concurrency 8, random delays): 46 attempts
+  over 32 requests.
+  - REQ-3 always invalid → 4 "neither" (failures = 4, bound 26.36%). REQ-2 invalid only on the first
+    attempt → retry, then criterion. REQ-5 HTTP 500 on the first attempt → recorded as HTTPError, then
+    the re-send succeeds. REQ-7 → no_suitable_proxy. REQ-8 → `finish_reason = length` (counted).
+  - The server encoded each requirement's number in its token counts: 0 mismatches over the 40 replies.
+  - A connection refusal from that server's small backlog was recorded as URLError and re-sent by the
+    product.
+- Timeout path (adapter timeout patched to 0.3 s in the scratch script only): TimeoutError was recorded on
+  both attempts, the request ended "neither", and the analyzer counted 2 attempts over 110 s.
+- Default invocation `--fake-runtime 0.05 --runs 1`: runs.csv header identical to the Chapter 10 file. No
+  runs_meta.json key removed; `scenario_text` equals SCENARIO_TEXT.
+- `tools/export_submission.py` on a harness output dir reproduces the first 7 columns exactly. If run
+  afterwards, it drops the appended ones.
+
+**Assistant assumptions (each for the lead to accept or reject):**
+1. VR-1 unit = one interpretation request = one stated requirement in one run (8 per run). Failure = the
+   final validated result has neither ≥ 1 valid criterion nor no_suitable_proxy = true. In practice that
+   is `interpretation_failed` after the product's one re-send (SPEC 3). "Valid" means C.1.1.2's verdict
+   (status `proposed`). A reply rejected and then accepted on the re-send counts as a success. The
+   stricter reading (every rejected runtime reply counts) is reported beside it, not used for pass/fail.
+2. Every request is counted in both VR-1 and VR-2, the harness's warm-up run included, because VR-2 says
+   "every request counted (including the first after the model is loaded)" and VR-1 is the same live
+   run. The first run (all its requests) and the earliest request are also reported on their own.
+   Whether that first request is really "after load" depends on the lead loading the model freshly just
+   before starting. The harness cannot load or unload the model.
+3. VR-2 unit = one runtime attempt (one UC.1.4 call), because the 110 s timeout applies per call.
+   Response time = the UC.1.4 call duration (prompt build + round trip), as in Chapter 10. The pure HTTP
+   round trip is logged as `http_s`. An attempt that timed out counts as over 110 s. In the lognormal
+   fit it enters at its recorded ~110 s, not as a censored value.
+4. p95 = numpy linear interpolation (type 7), with nearest rank beside it. Lognormal = MLE with divisor n.
+   P(T > 110 s) pass/fail is on the point estimate (the criterion names no interval); the bootstrap
+   interval is reported.
+5. "Mean UC.1.4 time per comparison" = per run, the sum of its UC.1.4 call durations (as instructed and
+   as in Chapter 10), averaged over all runs, the warm-up included. At `LLM_CONCURRENT_REQUESTS=4` the
+   calls overlap, so the sum is not the elapsed wait. The elapsed span (first UC.1.4 entry to last exit)
+   is reported beside it.
+6. "No response over 512 tokens" is checked on `usage.completion_tokens` of every reply that arrived.
+   A reply with no `usage` makes that line fail rather than pass. Attempts with no reply (timeout, HTTP
+   error) have no length to check.
+7. The harness writes `interpretation_log.csv` on every invocation, so the default output dir gains a
+   file with appended columns. runs.csv and the existing runs_meta.json keys are unchanged.
+
+**Still open:**
+- Lead: the live run, the analysis, and choosing between assumptions 1 and 5 before the results are
+  seen. Under the sum basis the measured value (and the Innoslate input) can be up to about 4 times
+  the elapsed span: 0.45 s against 0.12 s in the fake run. Live, it depends on how many requests LM
+  Studio serves in parallel.
+- `max_tokens` is 512, so a reply can't exceed 512 tokens; a reply cut at the limit shows as
+  `finish_reason = length` and is counted separately. A cut reply passes the token line and would show
+  up in VR-1 as an invalid reply.
+- Team: Innoslate UC.1.4 entry and the 100-run Monte Carlo; pass `--sim-uc14-mean-s`. WP2: the
+  reference-set result; pass `--refset-passed`.
+
+---
+
+## 2026-12-07 — Claude Code (Opus 5.5) subagent, for Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** This was work package WP2 for Chapter 14 (Verification, Validation and Transition;
+docs/PLAN.md "Chapter 14"). The task was to run the Test-method verification requirements and the
+reference-set part of VR-1 against the integrated build at HEAD, judged against the success
+criteria the report fixed on 2026-12-07. The criteria were not to be changed or reinterpreted, and
+any count mismatch or unchecked statistic was to be recorded as a finding:
+- VR-1 reference set (StR 5.1.1.2), VR-3 (SR 2.3.1), VR-4 (CR 1.4.2), VR-6 (SR 1.4.1.7),
+  VR-7 (SR 2.1.3) and VR-8 (CR 2.1.2);
+- the two CI contract checks;
+- the full suite (report 7.3);
+- a comparison of the pinned environment with the venv.
+
+Constraints:
+- write only under `docs/ch14/`;
+- no commits, and no edits to backend/, tests/, contracts/, tools/ or SPEC.md;
+- sole use of LM Studio, limited to the named tests.
+
+**Output:**
+- `docs/ch14/verification-tests.md`: one section per VR (criterion verbatim, tests with file:line,
+  what each test checks compared with the statistic, command, counts and verdict), plus the
+  contract checks, environment and full-suite results. HEAD is `670e261`. Verdicts:
+  - VR-1 reference set: PASS WITH FINDING. 4/4 passed, one function with 4 cases. The test checks
+    "criteria XOR no_proxy" and not validity. `test_SR_1_1_4_...` uses built replies.
+  - VR-3: PASS WITH FINDING. The criterion's 4 tests are 4 functions, which are 9 cases; 9/9
+    passed and both checks exited 0. No SR 2.3.1 test uses the live runtime, and the POST body is
+    only partly asserted.
+  - VR-4: PASS. 4 functions, 25 cases; 25/25 passed.
+  - VR-6: PASS. 1 function, 3 cases; 3/3 passed. Sections are checked by name, and the restart is
+    a module reload as the criterion states.
+  - VR-7: PASS WITH FINDING. 4 scenarios × 5 runs passed. The test compares order only, not scores.
+    SCENARIO_04 excludes all 3 file-mode candidates, so its ranking is empty.
+  - VR-8: PASS WITH FINDING. 2 functions, 5 cases; 5/5 passed. There are 3 distinct outflows for
+    "4 receivers" (Ranking Engine and Sensitivity Analyzer share one object), and only the Decision
+    Recorder copy is re-checked after downstream processing.
+  - Full suite: 410 collected, 409 passed, 1 xfailed (strict, A27), 0 failed, 77.65 s.
+  - Environment: Python 3.12.14. 25 of 32 pins match and 7 differ (finding E-1).
+- `docs/ch14/evidence/`: junit XML for each run, console output, contract check output, LM Studio
+  server-log excerpts and the supplementary VR-7 score comparison.
+- `docs/ch14/prompt-log-wp2.md`: this entry.
+
+**How verified:**
+- Each test body was read to decide which tests each criterion names. Collected case counts come
+  from `pytest --collect-only`.
+- Each run used node IDs with `-v -rA --junitxml`. Counts and durations are taken from the
+  console output and the junit files.
+- LM Studio use was confirmed from line counts in its server log, taken before and after. There
+  were exactly 4 chat-completion POSTs (REF-0 to REF-3, model `qwen2.5-7b-instruct-1m`) in the VR-1
+  run and 4 in the full-suite run.
+- Control run: the same 4 cases with `LLM_RUNTIME_URL` pointed at a closed port all failed, so a
+  pass needs the runtime.
+- The 4 logged live replies were parsed from the log excerpt and passed `validate_interpretation`
+  (4/4). This was done offline, without a runtime call.
+- For VR-7, a scratchpad script (not committed, not a repo test) re-ran the test's `run_scenario`
+  5 times per scenario under `BENCHMARK_SOURCE=file` and compared order and scores: 20/20
+  identical.
+- Pins: `requirements-dev.txt` and `backend/requirements.txt` were compared programmatically with
+  `pip freeze`.
+
+**Assistant assumptions:**
+- 1. "All 4 SR 2.3.1 tests" was read as the 4 test functions named `test_SR_2_3_1_*`, which are 9
+  collected cases. The 2 `test_CR_2_3_1_*` component tests were not counted.
+- 2. "All 4 CR 1.4.2 tests" was read as the 3 `test_CR_1_4_2_*` functions plus
+  `test_INT_11_CR_1_4_2_out_of_range_threshold_invalid`, because the activity names INT-11.
+- 3. "The four-line reference-set tests" was read as
+  `test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy` (4 cases, live runtime).
+  `test_SR_1_1_4_...` was treated as supplementary because it never reaches a runtime.
+- 4. "The SR 2.1.3 tests" for VR-7 was read as `test_SR_2_1_3_five_runs_...`, the only one that does
+  5 runs per scenario. The other 7 `test_SR_2_1_3_*` tests were run and reported separately.
+- 5. "Pinned test environment" was checked against the local `.venv`, as instructed. No clean
+  venv was built.
+- 6. The verdict "PASS WITH FINDING" was used where every named test passes but the test does not
+  measure part of the statistic or the count differs. Whether such a finding should count as a
+  non-conformance is left to the team (WP7).
+- 7. The tests do not load `.env`, so the adapter defaults (127.0.0.1:1234,
+  `qwen2.5-7b-instruct-1m`, 1 concurrent request) were taken as the build under test for the live
+  cases.
+
+**Still open:**
+- Team: decide how the report records F7-1 (VR-7 scores are not checked by the test), F8-2 and F8-3
+  (VR-8 "4 receivers"), F3-2 and F3-3 (VR-3 live runtime and POST body) and E-1 (7 pins differ):
+  as findings, as non-conformances with dispositions, or by rerunning in a clean pinned venv.
+- CI results were not seen. The 4 reference-set cases are expected to fail in CI (no runtime), but
+  this was not observed.
+- The LM Studio version and the model quantization were not checked in this run.
+
+---
+
+## 2026-12-07 — Claude Code (Opus 5.5) subagent, for Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Chapter 14 work package WP3 (Lab Manual 14.5, "Transition and Handover"; report sections
+10.1-10.3 and 11.1-11.2). Asked for one new file, `docs/handover.md`: a self-contained handover package
+for a reader outside the team. Required sections: installation on a clean machine; operation (UC.1,
+UC.8, record download, data refresh, each page, every `.env` variable); data dependencies (source,
+refresh, staleness thresholds, what breaks when each changes, including the Artificial Analysis terms and
+the 2026-12-10 performance-field change); known limits, including when the language model's output
+should not be trusted and what the system does then; support concept (maintainer skills, routine
+maintenance with frequency, the first three likely failures); retirement and disposal (every local data
+store, cached model outputs, the public repository and decision A1); and links. Rules: every command,
+path, variable, default, port and threshold checked in the code; no invented URL, version or behaviour;
+gaps listed as open items. No commit, no product, test, contract or SPEC edits, and no contact with LM
+Studio or any external service.
+
+**Output:**
+- `docs/handover.md`: sections 1-7 as asked, plus section 8 with 10 open items (O-1 to O-10) and 7 places
+  where the docs disagree with the code (D-1 to D-7).
+- Facts found in the code that no earlier doc states:
+  - `seed` after `refresh` makes the 2026-11-10 data current again, because the app serves the highest
+    `ok` pull.
+  - `seed` stores no known-models list, so the catalog check "could not run" after `seed` alone.
+  - `seed` does not read `manual_entries.json`. It uses the copy frozen in the fixture, so manual edits
+    reach `api` mode only through a keyed `refresh`.
+  - The 2026-12-10 change hits three fields, not only latency: `latency_p50` and the two speed
+    benchmarks.
+  - LM Studio's server log holds the full model replies (seen in WP2's evidence excerpt).
+  - `tools/measure_uc1.py` leaves `uc1_records_*` folders in the system temp folder.
+  - `OPENROUTER_API_KEY` is read by no code.
+  - Relative `BENCHMARK_SNAPSHOT_DB` and `DECISION_RECORD_DIR` paths resolve from `backend/`.
+- Stale dates computed from the 90-day rule: the frozen API figures on 2027-02-09, and the manual figures
+  on 2027-01-04 and 2027-01-27.
+- `docs/ch14/prompt-log-wp3.md`: this entry.
+
+**How verified:**
+- Read `backend/app.py`, `backend/provide_benchmark_evidence/` (`__init__.py`, `__main__.py`,
+  `snapshot_schema.sql`), `backend/provide_requirement_interpretation/` (`__init__.py`,
+  `prompt_template.txt`), the F.1.1 package (`request_interpretation.py`, `__init__.py`,
+  `validate_proposed_criteria.py`, `distribute_confirmed_mapping.py`), `retrieve_model_data.py`,
+  `generate_and_store_decision_record.py` and its schema, the five templates, `.env.example`, both
+  requirements files, `.python-version`, `.gitignore`, `.github/workflows/tests.yml`,
+  `tools/measure_uc1.py` and `contracts/check_conformance.py`.
+- Read README, `docs/deployment.md`, `docs/environment.md`, `docs/route-table.md`, `docs/risks.md`,
+  `docs/ch13/` (`clean-machine-setup.md`, `acquisition-supply.md`, `stubs-and-unbuilt.md`, `demo-uc1.md`),
+  `docs/validation/demo-uc8.md`, ADR-0005, 0006, 0007, 0009, 0011-0018, 0020-0026, and SPEC §2, §3, §5 and
+  the §6 rows used.
+- Read-only commands only:
+  - `.venv/bin/python --version` gives 3.12.14.
+  - `python -m provide_benchmark_evidence` with no arguments prints the usage line and exits 1.
+  - `sqlite3 -readonly` on both local databases, for pull status and record counts.
+  - Python over `tests/fixtures/benchmark_snapshot.json` for the pull time, model count, collection dates
+    and gap list.
+  - `git ls-files` to confirm `data/` and `backend/.venv` are untracked; `git check-ignore` for `data/`
+    and `.env`.
+- Every line number cited in `handover.md` was re-checked after writing.
+- Not run: `seed` and `refresh` (they would write to the team's `data/`), the app, the test suite (the
+  reference-set tests call LM Studio), and anything on Windows or Linux.
+
+**Assistant assumptions:**
+1. The README "Getting started" steps are the install to document. `clean-machine-setup.md` §8 is
+   superseded: its proposed pins file no longer exists, and it still says port 5000. Its verified
+   results are reported as being for the pre-fix build.
+2. Windows commands for step 4 (`seed`) and for `cd backend` were translated from the README's pattern
+   and are marked as never run.
+3. The rate limit is given as 100 requests per 24 h (`acquisition-supply.md`, read 2026-12-07) rather
+   than 1,000 a day (code comment and PLAN), because it was read later from the source. The conflict is
+   open item O-3.
+4. "The first three likely failures" were chosen from the risk register (R2, R3) and the
+   `clean-machine-setup.md` blockers: runtime or model pin, data source change, new-machine setup.
+   Records lost (R11) and staleness are named as next.
+5. The maintainer skills table is a proposal. Only the existing tool-ownership table is cited for names,
+   and no maintainer is assigned (O-5).
+6. The backup frequency for decision records ("after each decision session") is a proposal, marked as
+   open item O-6.
+7. LM Studio's model and log locations are not given, because the repository does not record them
+   (O-8). That the log holds full replies is taken from `docs/ch14/evidence/vr-1-lmstudio-server-log-excerpt.log`
+   (WP2 output, uncommitted at the time).
+8. Pytest's `tmp_path` pruning is described from pytest's general behaviour, not from a repository
+   file.
+9. The Chapter 14 test results are referred to as WP2's planned `docs/ch14/verification-tests.md`.
+   No counts are quoted.
+
+**Still open:**
+- O-1 to O-10 in `docs/handover.md` §8. O-2 matters most for the assessment criterion: someone outside the
+  team should follow §1.2 on a machine that has never seen the project, ideally Windows. O-4 (the
+  2026-12-10 change) is due in three days.
+- D-1 to D-7: doc fixes for the owning files (README, `.env.example`, `demo-uc1.md`,
+  `acquisition-supply.md`, `deployment.md`, `route-table.md`). Not edited here, per the WP rules.
+- Report sections 10.1-10.3 and 11.1-11.2 still need their summaries written from this file.
+- Nothing is committed.
+
+---
+
+## 2026-12-07 — Claude Code (Opus 5.5) subagent, for Khai Xin Kuan — Claude Code (Opus 5.5)
+
+**Prompt:** Chapter 14 work package WP4 (Lab Manual 14.4 and 14.7, validation; report sections
+9.1-9.3; `docs/PLAN.md` "Chapter 14"). Asked for `docs/ch14/validation.md`, with no existing file
+edited, nothing committed and no contact with LM Studio or any external service:
+- the validation approach: the need statements quoted from SPEC.md section 1 and the OpsCon, the
+  validating stakeholder or proxy, and the evidence types;
+- for SN-TL-01 and SN-TL-09: what "met" means for the person, the evidence in the repository,
+  marked blocks for the lead's VR-1 and VR-5 results, and the residual gaps, with the needs
+  interrogated hard (no-proxy and weak-proxy cases, mapping stability, missing selection, retention,
+  rationale, re-checkability, readability of the export);
+- needs that failed to propagate, across every SN-TL and SN-PO need and the OpsCon, each with where
+  it failed, what the requirement should have been, what would change, and its status;
+- a summary table, need | evidence | verdict | residual gap.
+Every claim to cite a file; no invented results, people or dates.
+
+**Output:**
+- `docs/ch14/validation.md`:
+  - SN-TL-01: **met with residual gap** (provisional). Gaps: accuracy and capability requirements
+    fall back on `intelligence_index`, the only live quality metric (G1-1); a requirement with no
+    criterion leaves no trace in the ranking or the record (G1-2); "Fit" is the model's self-rating
+    (G1-3); rewording untested (G1-4); 14-model catalog (G1-5); proxy only (G1-6).
+  - SN-TL-09: **not met as delivered for UC.1; partly met** (provisional). Gaps: no selection in
+    UC.1 records (G2-1), no reason (G2-2), no date in the record (G2-3), risk report and trade-offs
+    not kept (G2-4), six months on one laptop not shown (G2-5), figures not re-checkable at the
+    source (G2-6), file readability untested (G2-7).
+  - 15 propagation findings (P-1 to P-15): 9 open (P-1 to P-3, P-5, P-6, P-8 to P-10, and P-4's
+    build), P-7 partly addressed, P-4 requirement and P-11 to P-15 fixed (2026-12-02 or 2026-12-07).
+  - Lead blocks for VR-1, VR-5 and the WP2 results, each with a proposed validation reading that
+    does not change any VR success criterion.
+- `docs/ch14/prompt-log-wp4.md`: this entry.
+
+**How verified:**
+- Each citation was read in the file it names: SPEC.md, README.md, `docs/PLAN.md`, the ADRs,
+  `docs/ch13/*`, `docs/validation/*`, `docs/risks.md`, `docs/traceability.md`, `docs/context.md`,
+  `docs/deviation-log.md`, the templates, `backend/app.py`, the F.1.1.4 and F.1.7 modules, and the
+  tests named.
+- Record contents (G1-2, G2-1, G2-3): a scratch script outside the repository
+  (`/private/tmp/claude-501/s/158064365251/scratchpad/wp4/record_keys.py`) stored one synthetic
+  record through `generate_and_store_decision_record` with `DECISION_RECORD_DIR` set to the scratch
+  folder, using `python -B`. The stored record's keys were `criteria_mapping, evidence, excluded,
+  ranking, record_id, requested_models, requirements, score_breakdown, selected_model, sensitivity,
+  weights`: no date key, `selected_model` null, and a requirement with no criterion stored with no
+  mark. The download route returns this record unchanged (`backend/app.py:316-319`).
+- The count of 80 `source_id` entries naming the Artificial Analysis endpoint was taken with grep
+  on `tests/fixtures/benchmark_snapshot.json`.
+- No test suite was run (it would try LM Studio for the reference-set tests). `git status` showed
+  no change to tracked files from this work package.
+
+**Assistant assumptions:**
+1. The validating proxy is taken only from names in the repository: Allyanna Panganiban
+   (`docs/validation/walkthroughs.csv`) and Khai Xin Kuan (`docs/ch13/demo-uc1.md:18-20`). The
+   VR-5 Technical Lead and observer are left blank.
+2. "General-purpose benchmark score" was read as `intelligence_index`, an aggregate index. The
+   repository supports this reading ("general capability is not factual reliability",
+   `docs/adr/0023-scenario-01-on-live-metrics.md:34`), but the benchmark map has no description of
+   the index itself.
+3. The "proposed requirement" texts in section 4.1 are suggestions for the team, as the Lab Manual
+   FAQ asks. None were added to SPEC.md, and none count as traced requirements (CLAUDE.md).
+4. The verdict scale is the one asked for (met / met with residual gap / not met). SN-TL-09's
+   verdict says "not met as delivered for UC.1; partly met" because the ranking side is met and
+   the selection side is not. The lead may prefer one word.
+5. The 2026-11-03 rehearsal (`docs/validation/demo-milestone-2.md`) ran on an earlier model build.
+   It is used only to show failure modes the Technical Lead must catch, not the pinned model's
+   behavior.
+6. The W1-W11 cases (`docs/ch13/interface-verification.md:152-196`) used a fake runtime with
+   scripted replies. They show what the product does with a wrong reply, not how often the real
+   model gives one.
+7. "No reviewer has read an exported file" and "no Product Owner review session" mean no record
+   was found in the repository (grep), not that none took place.
+8. G2-4 assumes a later rebuild of the risk report would use that later day's date, as the
+   result route does now (`backend/app.py:123`).
+
+**Still open:**
+- Lead: fill the VR-1, VR-5 and WP2 blocks, then revisit both verdicts.
+- Team: decide which of P-1 to P-10 become new or changed requirements and which are reported as
+  known limits; name the VR-5 proxy and observer.
+- Not verified here: whether the WP1 harness output keeps the proposed criteria, which the
+  proposed relevance reading of the VR-1 run needs.
+
+---
+
+## 2026-12-07 — KhaiXin30 — Claude Code
+
+**Prompt:** Complete the Chapter 14 product-strand tasks from the Lab Manual (pp. 191-197), with the
+team's verification report draft ("SYSEN 5151_verification.pdf", sections 1-4: VR-1 to VR-8, methods
+and success criteria entered in Innoslate 2026-12-07) as context. Update the documents, orchestrate
+several agents, validate and verify the output, and log it. Mid-session: VR-1 failed, and the
+disposition chosen was "fix, then re-verify". Later asked to push the confirmed results first.
+
+**Output:**
+- `docs/PLAN.md`: Chapter 14 section, WP1-WP7 (WP1-WP4 and WP6 by subagents; entries above), plus a
+  status note.
+- `docs/ch14/verification-run/PRE-RUN-DECISIONS.md`: the VR-1 failure unit, the warm-up handling,
+  the UC.1.4 basis and the data, committed before the live run (`e2c2c82`).
+- Live VR-1/VR-2 runs. LM Studio was reloaded fresh with `lms` before each run; each run sent 160
+  requests (SCENARIO_01-04 and the 4-line reference set, 20 runs).
+  - Run 1, `docs/ch14/verification-run/run-1/`: VR-1 **failed**, 20 of 160 (NC-1, all
+    SCENARIO_01's text: unit `index (-100 to 100)`).
+  - Run 2, `run-2/`, after the fix: 0 of 160, bound 1.85%.
+- NC-1 fix:
+  - Red test `test_NC_1_StR_5_1_1_2_...` (`45a416a`).
+  - `sample_data/benchmark_map.json` unit `index` (`84ef601`, ADR-0027).
+  - Full suite 410 passed, 1 xfailed.
+- `tools/analyze_verification.py`: the simulation comparison now uses the elapsed basis that
+  PRE-RUN-DECISIONS fixed, rather than the summed time.
+- Test-method VRs rerun in a clean venv built only from `requirements-dev.txt`, which closes WP2's
+  finding E-1. All pass (`docs/ch14/evidence/pinned/`); `tools/vr7_score_check.py` confirms VR-7's
+  order and scores, 20/20.
+- VR-5 scripted rehearsal (`docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py`): 6/6, 6/6, 33/33.
+- `docs/ch14/verification-results.md` (report sections 5-7), `docs/ch14/vcrm.csv`,
+  `docs/ch14/innoslate-steps.md`: written. They cover NC-1 (closed), DEV-1 (LM Studio 0.4.28+2 used,
+  not 1.1.10; open), OBS-1/3/7/8 and OBS-V, and the UC.1.4 value for the simulation,
+  Normal(30.39 s, 1.54 s).
+- `docs/ch14/validation.md`: the lead blocks filled in, with the run results and the VR-5 record
+  inspection.
+- `docs/handover.md` (WP3): five doc/code disagreements it found were fixed in README,
+  `demo-uc1.md`, `acquisition-supply.md`, `deployment.md` and `route-table.md`.
+- `docs/traceability.md`: Chapter 14 VR table. `README.md`: status lines.
+- Verified:
+  - WP6 independent agent recomputed every VR-1/VR-2 figure from the raw CSVs: all matched.
+  - Its corrections were applied: REQ-1 wording, run 1's reference-set source, the VR-5 time,
+    "subject to DEV-1", and the post-run-1 analyzer change stated.
+  - LM Studio version and SCENARIO_01 reply saved in `docs/ch14/evidence/runtime/`.
+- Git: `origin/main` was merged, not rebased, so the commit IDs recorded in the run evidence stay
+  on main. The README D-1 conflict was resolved with the teammate's wording.
+
+**Still open:**
+- VR-2's Innoslate Monte Carlo, 100 runs.
+- VR-5's demonstration by a Technical Lead proxy and an observer.
+- DEV-1 disposition.
+- Innoslate Test Suite and Test Cases, VCRM document, quality checks and as-built model
+  (`docs/ch14/innoslate-steps.md`).
+- Handover open items O-1 to O-10, and D-2 and D-5.
+
+---

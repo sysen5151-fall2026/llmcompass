@@ -203,3 +203,19 @@ Tooling outside `backend/`; it changes no product module. Write-up: docs/validat
 | tools/export_submission.py (per-run CSV, interpretation log, context) | SR 1.3.2 | per_run.csv, interpretation_log.csv, CONTEXT.md | done |
 | propose_mapping `_qualify_criterion_ids` (D-29, ADR-0008, contract A33) | CR 1.4.4, CR 2.1.2 (via D-13) | test_propose_mapping_criterion_ids_unique_across_requirements | pass |
 | SR 1.3.2 target | SR 1.3.2 | measured per request: mean 7.0 s, p95 16.0 s, max 18.1 s | meets the SPEC §6 target of at most 110 s per request and 512 tokens (Innoslate statement); the earlier "team to set the target" was stale (2026-12-07) |
+
+## Chapter 14 verification (2026-12-07)
+
+The eight verification requirements and their evidence. Full matrix: `docs/ch14/vcrm.csv`; results
+and non-conformances: `docs/ch14/verification-results.md`.
+
+| VR | Requirement | Need | Method | Evidence | Status |
+|---|---|---|---|---|---|
+| VR-1 | StR 5.1.1.2 | SN-TL-01 | Analysis | `docs/ch14/verification-run/run-2/`; test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy; NC-1 regression test_NC_1_StR_5_1_1_2_metric_units_in_the_prompt_are_the_units_the_validator_accepts (ADR-0027) | pass (run 2) |
+| VR-2 | SR 1.3.2 | SN-TL-01 | M&S; Analysis | `docs/ch14/verification-run/run-2/` | measured part pass; simulation pending |
+| VR-3 | SR 2.3.1 | SN-TL-01 | Test | test_SR_2_3_1_* (4); contract checks | pass |
+| VR-4 | CR 1.4.2 | SN-TL-01 | Test | test_CR_1_4_2_* (3), test_INT_11_CR_1_4_2_out_of_range_threshold_invalid | pass |
+| VR-5 | StR 5.1.3.2 | SN-TL-09 | Demonstration | `docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py` | rehearsal pass; demonstration pending |
+| VR-6 | SR 1.4.1.7 | SN-TL-09 | Test | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
+| VR-7 | SR 2.1.3 | SN-TL-09 | Test | test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking; `tools/vr7_score_check.py` | pass |
+| VR-8 | CR 2.1.2 | SN-TL-09 | Test | test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping, test_CR_2_1_2_receivers_hold_the_confirmed_mapping_unmodified | pass |

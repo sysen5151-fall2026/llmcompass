@@ -10,7 +10,7 @@ SPEC section 2 already takes a benchmark's unit code from `benchmark_map.json`.
 
 VR-1 run 1 (2026-12-07, `docs/ch14/verification-run/run-1/`) failed: 20 of 160 requests returned
 neither a valid criterion nor `no_suitable_proxy`, against a criterion of 0. All 20 were SCENARIO_01's
-first sentence ("factual reliability"). The pinned model proposed `aa_omniscience_index` with the
+text, REQ-1 ("... Factual reliability and reasoning across the whole document ..."). The pinned model proposed `aa_omniscience_index` with the
 unit `%`, and on the feedback re-send `index`. C.1.1.2 rejected both, because the unit code was
 `index (-100 to 100)`: the range was written inside the unit. The prompt showed it as
 `aa_omniscience_index (index (-100 to 100))`, so the model copied the part it read as the unit.

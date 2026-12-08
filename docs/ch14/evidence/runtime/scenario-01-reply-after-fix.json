@@ -1,0 +1,45 @@
+{
+  "captured": "2026-12-07T23:21:46-05:00",
+  "requirement_text": "We need to analyze very long technical reports. Factual reliability and reasoning across the whole document are the most important. Cost and response speed are less important.",
+  "reply": {
+    "requirement_id": "REQ-1",
+    "no_suitable_proxy": false,
+    "criteria": [
+      {
+        "criterion_id": "CRI-1",
+        "metric": "aa_omniscience_index",
+        "operator": ">=",
+        "threshold": 85,
+        "unit": "index",
+        "proxy_strength": "strong",
+        "category": "capability",
+        "rationale": "A high aa_omniscience_index indicates the model's ability to reason and provide accurate information across large documents."
+      },
+      {
+        "criterion_id": "CRI-2",
+        "metric": "context_window",
+        "operator": ">=",
+        "threshold": 4096,
+        "unit": "tokens",
+        "proxy_strength": "strong",
+        "category": "capability",
+        "rationale": "A large context window allows the model to analyze long documents comprehensively."
+      },
+      {
+        "criterion_id": "CRI-3",
+        "metric": "time_to_first_answer_token_seconds",
+        "operator": "<=",
+        "threshold": 2,
+        "unit": "seconds",
+        "proxy_strength": "moderate",
+        "category": "other",
+        "rationale": "Quick response time is important for user experience, though not the primary concern."
+      }
+    ]
+  },
+  "unit_problems": [
+    null,
+    null,
+    null
+  ]
+}
