@@ -10,7 +10,7 @@ ADR that are architectural, summarize the Ch. 9 deviation log, and describe the 
 situation. The prompt carried the course rule that ADRs are written by the team: the agent was not
 to write, edit or draft any ADR, edit any existing file, or change git state.
 
-**Reviewed by:** ____ (to be filled by a team member)
+**Reviewed by:** Khai Xin Kuan
 
 **Output:**
 - `docs/ch13/divergence-inventory.md` (new), with these parts:
@@ -50,6 +50,23 @@ to write, edit or draft any ADR, edit any existing file, or change git state.
     built `tradeoff_summaries`;
   - README.md:223-224 and docs/environment.md:12-13 still list Supabase and Netlify;
   - the PLAN.md:1030 deviation count (25) predates D-26 to D-30.
+
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 Strict reading of "names stale model entities": **accepted (method)**.
+- 2 ADR-0003/0004 entities may not be stale: **accepted**. divergence-inventory X-05 records that the
+  code was conformed to the contract.
+- 3 About 58 open divergences: **accepted** as an approximate figure.
+- Not verified, status at review:
+  - UC.1.19 Export: **resolved, not built** (docs/route-table.md:109, "Planned").
+  - `_failures` under the thread pool: **resolved**. WP3 checked it at 1 and 4 concurrent requests
+    (interface-verification.md, step 2): the invalid reply was re-sent once and nothing was left in
+    `_failures`. It is covered by test_SPEC3_concurrent_retry_once_per_requirement.
+  - Hosting entity: **open**, Innoslate.
+- Found, not fixed, status at review:
+  - 5.2.2.1 "Not built": **fixed** (PLAN Ch. 13 progress 2026-12-06).
+  - Supabase/Netlify in README.md:223-224 and environment.md:12-13: **open**, still there (ADR-0005
+    chose SQLite).
+  - PLAN deviation count (25): **open**, team call; it is a dated progress note.
 
 **Still open:**
 - Team writes the ADRs for the items in section c, or accepts each one as a known gap.

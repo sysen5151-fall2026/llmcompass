@@ -32,10 +32,21 @@ existing file edited and nothing committed:
 - A `Reviewed by` line naming only agents was not counted as a human reviewer.
 - "Promoted" was counted only where an entry or the deviation log says so.
 
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 Chapters inferred: **accepted**. The 6 entries marked inferred (#1, #4, #6-#9) were checked
+  against their dated neighbours:
+  - #1 is week 1, so Ch1.
+  - #4 has #3's date and is a toolchain record, so Ch1.
+  - #6-#9 are from #5's day (explicitly Ch2, walking skeleton) and continue that work, so Ch2.
+- 2 Agent-only `Reviewed by` not counted as a human reviewer: **accepted (method)**. It is the
+  conservative count, and the human names are now being added (PLAN "Team-only").
+- 3 "Promoted" counted only where stated: **accepted (method)**. It counts only what a log or the
+  deviation log records. Unrecorded promotions were not searched for, so the total is a minimum.
+
 **Still open:**
 - Team: fill in reviewer names, decide on the F.2-F.5 orphan modules, and decide whether to note
   the `27daeb1` reformatting in the report.
 
-**Reviewer:** ____ (to be filled by a team member)
+**Reviewer:** Khai Xin Kuan
 
 ---

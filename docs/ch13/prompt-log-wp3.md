@@ -53,6 +53,20 @@ existing fake-runtime technique is used instead.
 - Another work package's clean-machine run (WP4) was serving `127.0.0.1:5000` during the check.
   It was not touched, and it is cited only as evidence for INT-01.
 
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 Fake LM Studio stands in for the live runtime: **superseded**. Live checks were run with the
+  pinned model (PLAN Ch. 13 progress 2026-12-06: UC.1 end to end passes, INT-08 confirmed;
+  2026-12-07 unit/date probes).
+- 2 Route spec is PLAN "Milestone 2 UI wiring": **superseded** by INT-07 (ADR-0012, contract A48).
+  The route statuses are now in docs/route-table.md "Error responses".
+- 3 "Confirm with defaults" is the worst case for R1: **accepted (method)**.
+- 4 Root-cause classes: **confirmed** for the decided defects.
+  - INT-01 was fixed as code (port 5050, `PORT` in .env).
+  - INT-08 and INT-11 were settled as requirement decisions (ADR-0012: feedback retry; new CR 1.4.2
+    sentence).
+  - **Open:** the team comment on the distribution (defects.md, "to be written by the team").
+- 5 WP4's server on 5000 cited as INT-01 evidence: **accepted**. INT-01 fixed 2026-12-06.
+
 **Still open:**
 - Rerun every BLOCKED check with LM Studio loaded (`qwen2.5-7b-instruct-1m`): the UC.1
   end-to-end run, live reply format, live timing, and whether the live model repeats a rejected
@@ -62,6 +76,6 @@ existing fake-runtime technique is used instead.
 - Fixes after review. If the team wants the throwaway harness scripts (session scratchpad)
   rerunnable later, they have to be kept somewhere.
 
-**Reviewer:** ____ (to be filled by a team member)
+**Reviewer:** Khai Xin Kuan
 
 ---

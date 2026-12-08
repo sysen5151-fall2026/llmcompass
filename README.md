@@ -238,8 +238,8 @@ ADR-0001; where the build changed them, the later decision is named.
 | Editor / IDE | VS Code, Cursor | same |
 | Version control & CI | Git + GitHub, GitHub Actions (`.github/workflows/tests.yml`, Python 3.12) | same |
 | Web framework | Flask 3.1.2 (`backend/requirements.txt`) | not chosen then |
-| Data storage | SQLite through Python's `sqlite3`, files in `data/` (ADR-0005) | PostgreSQL (Supabase) |
-| Hosting / deployment | Runs locally on `127.0.0.1:5050`, single-user tool (`docs/deployment.md`) | Netlify |
+| Data storage | SQLite through Python's `sqlite3`, files in `data/` (ADR-0005, 2026-11-03) | PostgreSQL (Supabase); replaced because the product runs on one team laptop |
+| Hosting / deployment | One team laptop, nothing deployed; app on `127.0.0.1:5050` (`docs/deployment.md`) | Netlify (DigitalOcean considered); not used, because a hosted app can't reach the local runtime (Form report §2.3) |
 | Language model | LM Studio on `127.0.0.1:1234` with `qwen2.5-7b-instruct-1m` Q4_K_M (ADR-0009) | LM Studio |
 | Benchmark data | Artificial Analysis free API v2 (ADR-0007) plus vendor documentation | not chosen then |
 

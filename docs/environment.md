@@ -9,13 +9,13 @@ rationale behind each choice.
 | AI coding assistant | Claude Code | Cursor, Codex |
 | Editor / IDE | VS Code, Cursor | — |
 | Version control & CI | Git + GitHub, GitHub Actions | — |
-| Backend / data storage | PostgreSQL (Supabase) | SQLite |
-| Hosting / deployment | Netlify | DigitalOcean |
+| Backend / data storage | SQLite (ADR-0005, 2026-11-03) | PostgreSQL (Supabase), the ADR-0001 pick, replaced |
+| Hosting / deployment | One team laptop, nothing deployed (docs/deployment.md) | Netlify, the ADR-0001 pick, not used; DigitalOcean |
 | LLM API | LM Studio | — |
 
-**Status 2026-12-07.** This table is the team's original Toolset Justification (ADR-0001). The
-build changed two choices: storage is SQLite, not PostgreSQL (ADR-0005), and the app runs locally
-on `127.0.0.1:5050` instead of being hosted on Netlify (`docs/deployment.md`). LM Studio runs
+**Status 2026-12-07.** The table shows the build as it is; the two rows that changed from the
+team's original Toolset Justification (ADR-0001) name the later decision. The app runs locally on
+`127.0.0.1:5050` (`docs/deployment.md`). LM Studio runs
 `qwen2.5-7b-instruct-1m` Q4_K_M (ADR-0009). The build also uses Flask and the Artificial Analysis
 API (ADR-0007). Versions and terms of use: `docs/ch13/acquisition-supply.md`.
 

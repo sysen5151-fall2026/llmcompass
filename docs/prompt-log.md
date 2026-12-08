@@ -1563,3 +1563,315 @@ as proposed in defects.md.
   residency code is `ISO 3166-1 alpha-2`; a non-local `LLM_RUNTIME_URL` keeps 200.
 
 ---
+
+## 2026-12-06 — Claude Code (Opus 5.5) subagent, for Allyanna Panganiban — Claude Code (Opus 5.5)
+
+**Prompt:** Chapter 13 work package WP1 (Lab Manual 13, Part 1 "Consolidated Implementation
+Record"; report section 3 and part of 2.2). Asked for two new files in `docs/ch13/`, with no
+existing file edited and nothing committed:
+- a single traceability table, need → requirement (StR/SR/CR) → function (IDEF0) → module → test →
+  status, with the status taken from a test run, followed by lists of orphan modules and of
+  requirements with no test or no module;
+- an index of every `docs/prompt-log.md` entry (date, author, tool, inferred chapter, summary,
+  human reviewer, promoted assumptions, rejected generations), with totals, chapter gaps, entries
+  with no reviewer, and where promotions and rejections cluster. Counts only as stated in the
+  log. No entry invented or reconstructed.
+
+**Output:**
+- `docs/ch13/traceability-consolidated.md`: 30 rows plus an F.2-F.6 table. 4 orphan modules
+  (F.2-F.5, docstring only) and 1 weak trace (F.6 STUB, never imported). Requirements with no test
+  or no module: SR 2.1.6 (no test), StR 5.2.3.1 (`risk_report` not built), StR 5.3.2.1 (neither).
+  Also lists stale statuses in `docs/traceability.md` and `docs/route-table.md`.
+- `docs/ch13/provenance-summary.md`: 32 entries indexed. 3 name a human reviewer, 3 name agents
+  only, 26 name none. 2 promotions stated in the log (plus 12 in the deviation log). 4 human
+  rejections or reverts. Gaps: Ch3 thin; Ch4, Ch10 and Ch12 have one entry each; no entries after
+  2026-11-28; several AI co-authored commits have no entry. It also notes that `27daeb1` rewrote
+  the earlier entries in a new format.
+- `docs/ch13/prompt-log-wp1.md`: this draft entry.
+- Verified: full suite with `.venv-mac` (`.venv` has no pytest): 347 passed, 7 failed, 1 xfailed.
+  The failures are 4 that need LM Studio (not running), 2 with no `rerun` walkthrough logged, and
+  1 for the unbuilt `risk_report`.
+
+**Assistant assumptions:**
+- Chapters were inferred from content and Lab Manual section numbers where the log has none.
+  Entries marked "(inferred)" need a team check.
+- A `Reviewed by` line naming only agents was not counted as a human reviewer.
+- "Promoted" was counted only where an entry or the deviation log says so.
+
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 Chapters inferred: **accepted**. The 6 entries marked inferred (#1, #4, #6-#9) were checked
+  against their dated neighbours:
+  - #1 is week 1, so Ch1.
+  - #4 has #3's date and is a toolchain record, so Ch1.
+  - #6-#9 are from #5's day (explicitly Ch2, walking skeleton) and continue that work, so Ch2.
+- 2 Agent-only `Reviewed by` not counted as a human reviewer: **accepted (method)**. It is the
+  conservative count, and the human names are now being added (PLAN "Team-only").
+- 3 "Promoted" counted only where stated: **accepted (method)**. It counts only what a log or the
+  deviation log records. Unrecorded promotions were not searched for, so the total is a minimum.
+
+**Still open:**
+- Team: fill in reviewer names, decide on the F.2-F.5 orphan modules, and decide whether to note
+  the `27daeb1` reformatting in the report.
+
+**Reviewer:** Khai Xin Kuan
+
+---
+
+## 2026-12-06 — Allyanna Panganiban — Claude Code (Opus 5.5) subagent, for Allyanna Panganiban
+
+**Prompt:** Lab Manual Chapter 13, work package WP2 (report sections 2.2 "Components That Diverged
+from Specification" and 9.1 "Decision Records (ADRs)"). Inventory the existing ADRs (0001-0011) and
+check each against the grading criterion "Divergences between the build and the model are recorded
+as decision records naming the stale model entities". Gather every divergence between the build and
+the model/spec from docs/deviation-log.md, docs/PLAN.md, SPEC.md (section 5), the contract's
+assumptions A1-A42 and version history, and docs/traceability.md's known gaps. List the ones with no
+ADR that are architectural, summarize the Ch. 9 deviation log, and describe the UC.8 include/exclude
+situation. The prompt carried the course rule that ADRs are written by the team: the agent was not
+to write, edit or draft any ADR, edit any existing file, or change git state.
+
+**Reviewed by:** Khai Xin Kuan
+
+**Output:**
+- `docs/ch13/divergence-inventory.md` (new), with these parts:
+  - (a) the ADR table: 11 ADRs. 6 name stale or affected model entities (0002-0005, 0010, 0011),
+    3 are partial (0006, 0008, 0009) and 2 name none (0001, 0007). No ADR records an Innoslate
+    update as done. ADR-0006 is still "Proposed", and ADR-0008 still "needs team confirmation".
+  - (b) the divergence tables: 41 deviation-log entries (D-01 to D-30, T-1 to T-10, item 23) and
+    29 further rows X-01 to X-29, from ADRs, PLAN, SPEC §5 and the contract assumptions.
+  - (c) 7 NO-ADR architectural divergences:
+    - concurrency plus `threaded=False`;
+    - Netlify/Supabase hosting not used;
+    - the known metrics list reaching C.8 with no arrow;
+    - the `today` input;
+    - the F.1.7 parameter order (A3);
+    - F.1.1 not rebased on C.1.1.x;
+    - UC.1.19 Export.
+  - (d) the Ch. 9 summary: 19 / 4 / 6 = 29 classed, plus the unclassified D-30, T-1 to T-10, and
+    25 Innoslate items with only item 17 recorded as done.
+  - (e) UC.8: the stale entities if it is included and if it is excluded.
+- `docs/ch13/prompt-log-wp2.md` (this entry).
+- No existing file edited, nothing committed, no ADR text written.
+
+**Assistant assumptions / corrections:**
+- "Names stale model entities" was judged as naming specific IDEF0, UC, SR or report-table entities.
+  Naming only components or Innoslate list item numbers was counted as "partial". The team may
+  judge differently.
+- For ADR-0003 and ADR-0004, the code was brought back to the model. The entities they list as
+  "affected" may therefore not be stale.
+- The total of open divergences (about 58, about 40 without an ADR) depends on how rows are grouped.
+  It is approximate.
+- Not verified:
+  - whether UC.1.19 Export was built later;
+  - whether `_failures` in C.1.1.2 is safe under the concurrent thread pool (left for WP3);
+  - which Innoslate entity holds hosting (Form report §2.3).
+- Found while inventorying, not fixed (no edits allowed):
+  - traceability.md:114 and PLAN.md:1445 still say 5.2.2.1 is "Not built", although `ee99f52`
+    built `tradeoff_summaries`;
+  - README.md:223-224 and docs/environment.md:12-13 still list Supabase and Netlify;
+  - the PLAN.md:1030 deviation count (25) predates D-26 to D-30.
+
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 Strict reading of "names stale model entities": **accepted (method)**.
+- 2 ADR-0003/0004 entities may not be stale: **accepted**. divergence-inventory X-05 records that the
+  code was conformed to the contract.
+- 3 About 58 open divergences: **accepted** as an approximate figure.
+- Not verified, status at review:
+  - UC.1.19 Export: **resolved, not built** (docs/route-table.md:109, "Planned").
+  - `_failures` under the thread pool: **resolved**. WP3 checked it at 1 and 4 concurrent requests
+    (interface-verification.md, step 2): the invalid reply was re-sent once and nothing was left in
+    `_failures`. It is covered by test_SPEC3_concurrent_retry_once_per_requirement.
+  - Hosting entity: **open**, Innoslate.
+- Found, not fixed, status at review:
+  - 5.2.2.1 "Not built": **fixed** (PLAN Ch. 13 progress 2026-12-06).
+  - Supabase/Netlify in README.md:223-224 and environment.md:12-13: **open**, still there (ADR-0005
+    chose SQLite).
+  - PLAN deviation count (25): **open**, team call; it is a dated progress note.
+
+**Still open:**
+- Team writes the ADRs for the items in section c, or accepts each one as a known gap.
+- Team amends ADR-0006, 0007, 0008 and 0009 to name the stale model entities, and confirms 0006 and
+  0008.
+- Team decides whether UC.8 is in the handed-in build. Section e lists the consequences either way.
+- Innoslate: items 1-16 and 18-25 (dev-log:123-147), flow 5.4, the ADR-0010 exchanges, the ADR-0005
+  storage row and the Lab 10.4 duration updates.
+
+---
+
+## 2026-12-06 — Claude Code (Opus 5.5) subagent, for Allyanna Panganiban — Claude Code (Opus 5.5)
+
+**Prompt:** Chapter 13 work package WP3 (Lab Manual 13, Part 3 "Integration and Interface
+Verification"; report sections 7 and 8). The ask was to integrate and verify along UC.1, one
+interface at a time, highest risk first:
+1. data source → data access;
+2. F.8 adapter ↔ LM Studio;
+3. F.1.1-F.1.7 per contracts/api-v1.yaml;
+4. the app.py REST routes;
+5. front-end rendering.
+
+For each interface, confirm format, type and units; error and absence behaviour against the
+specification; timing and volume over more than one call; and which side owns validation, retry
+and failure reporting. Also check what happens when the language model returns well-formed but
+wrong output. Record every defect with a root cause class (code, interface specification or
+requirements), without fixing any. No existing file edited, nothing committed. Harness scripts go
+in the session scratchpad only. LM Studio was down, so live checks are marked BLOCKED and the
+existing fake-runtime technique is used instead.
+
+**Output:**
+- `docs/ch13/interface-verification.md`: the integration-step table, then four confirmations for
+  each of the 5 steps with commands, observed output and spec references. Also the UC.1
+  end-to-end result (PASS with the fake runtime, BLOCKED with the live model) and an 11-case
+  well-formed-but-wrong table (W1-W11) with the code path that contains each case, or a note that
+  nothing does.
+- `docs/ch13/defects.md`: INT-01 to INT-11, all open. Classes: code 3 (port 5000 / AirPlay; 500 on
+  /confirm with no model data; uncaught TypeError → 500); interface specification 6 (unit not
+  checked; free-text units; operator and threshold not typed per metric; route errors unspecified;
+  extra keys allowed by one side and rejected by another; weight has no upper bound); requirements 2
+  (deterministic retry cannot fix content errors; no threshold plausibility requirement). The
+  heading for the team's comment on the distribution is left empty.
+- `docs/ch13/prompt-log-wp3.md`: this draft entry.
+- Verified: `pytest` with `.venv-mac` gave 347 passed, 7 failed, 1 xfailed (4 need LM Studio, 2
+  have no rerun walkthrough, 1 is the unbuilt `risk_report`). `contracts/check_conformance.py`
+  conforms (v1.5.0, 15 operations). It ran with `openapi-schema-validator` installed into the
+  scratchpad only, not into either venv.
+- The harness ran 30 calls per data-access function, 30 adapter calls, 25 full F.1.1-F.1.7
+  chains, and 25 × (POST /, POST /confirm) twice: once through the Flask test client and once
+  over a real socket via `app.run(port=5050)`.
+
+**Assistant assumptions:**
+- The fake LM Studio stands in for the live runtime. Results through it show that the product
+  side of the interface works, not that the pinned model behaves the same way. Live LLM timing is
+  cited from `docs/validation/measured-behavior.md` and `concurrent-interpretation.txt`, not
+  measured again.
+- The route specification is taken to be docs/PLAN.md "Milestone 2 UI wiring → Routes", because
+  contracts/api-v1.yaml covers internal flows only.
+- "Confirm with defaults" stands for a Technical Lead who does not edit the review page. It is
+  the worst case for R1, not the expected use.
+- The root cause classes are proposals. INT-01 (port) was classed as code, not as a deployment
+  spec defect. INT-08 and INT-11 were classed as requirements, because the fix is a decision
+  about what the product should do.
+- Another work package's clean-machine run (WP4) was serving `127.0.0.1:5000` during the check.
+  It was not touched, and it is cited only as evidence for INT-01.
+
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 Fake LM Studio stands in for the live runtime: **superseded**. Live checks were run with the
+  pinned model (PLAN Ch. 13 progress 2026-12-06: UC.1 end to end passes, INT-08 confirmed;
+  2026-12-07 unit/date probes).
+- 2 Route spec is PLAN "Milestone 2 UI wiring": **superseded** by INT-07 (ADR-0012, contract A48).
+  The route statuses are now in docs/route-table.md "Error responses".
+- 3 "Confirm with defaults" is the worst case for R1: **accepted (method)**.
+- 4 Root-cause classes: **confirmed** for the decided defects.
+  - INT-01 was fixed as code (port 5050, `PORT` in .env).
+  - INT-08 and INT-11 were settled as requirement decisions (ADR-0012: feedback retry; new CR 1.4.2
+    sentence).
+  - **Open:** the team comment on the distribution (defects.md, "to be written by the team").
+- 5 WP4's server on 5000 cited as INT-01 evidence: **accepted**. INT-01 fixed 2026-12-06.
+
+**Still open:**
+- Rerun every BLOCKED check with LM Studio loaded (`qwen2.5-7b-instruct-1m`): the UC.1
+  end-to-end run, live reply format, live timing, and whether the live model repeats a rejected
+  reply on re-send (INT-08).
+- The teammate who owns Part 2 confirms the integration order.
+- The team confirms the classes and writes the comment on the distribution in defects.md.
+- Fixes after review. If the team wants the throwaway harness scripts (session scratchpad)
+  rerunnable later, they have to be kept somewhere.
+
+**Reviewer:** Khai Xin Kuan
+
+---
+
+## 2026-12-06 — Claude Code (Opus 5.5) subagent, for Allyanna Panganiban — Claude Code (Opus 5.5)
+
+**Prompt:** Chapter 13 work package WP4 (Lab Manual 13, Part 4 "Runnable Build"; report sections
+10.1 and 10.2). The task had five parts:
+1. Clone the GitHub repo fresh twice (`main`, `allyanna`) into the session scratchpad, with nothing
+   copied from the working copy and no inherited environment.
+2. Follow README "Getting started" literally as a grader with no private knowledge, and record every
+   step and failure.
+3. Run the test suite.
+4. Find the dependencies the code actually imports, and propose pinned UTF-8 requirements files,
+   verified in a second fresh venv.
+5. Run UC.1 end to end as far as possible without LM Studio, noting where it is needed.
+
+LM Studio was not to be started or installed. No existing file was to be edited, no git state changed,
+and no other process killed.
+
+**Reviewed by:** Khai Xin Kuan
+
+**Output:**
+- `docs/ch13/clean-machine-setup.md`:
+  - the environment;
+  - the literal README logs for `main` (ee99f52) and `allyanna` (97077a3);
+  - test results;
+  - 12 blockers (B1-B12), each with a proposed doc and code fix;
+  - 8 README edits (proposed, not made);
+  - a corrected "Getting started" section ready to paste;
+  - what the proposed pins were checked against.
+- `docs/ch13/demo-uc1.md`: an 11-step UC.1 grader script on SCENARIO_03, with expected screens and
+  Record ID, timings from `walkthroughs.csv`, and optional checks (SCENARIO_04 hard constraint,
+  weights, failure path, UC.8 marked secondary). Steps that need LM Studio are marked "not verified".
+- `docs/ch13/proposed-requirements.txt` (Flask 3.1.2 + 6 Flask deps) and
+  `docs/ch13/proposed-requirements-dev.txt` (pytest, PyYAML, openapi-spec/schema-validator and their
+  deps). Both UTF-8, `==` pins.
+- `docs/ch13/prompt-log-wp4.md`: this draft entry.
+- Findings:
+  - Neither branch reaches a ranked result from the README alone. The README's `BENCHMARK_SOURCE=api`
+    (also the default) needs a snapshot that only a private Artificial Analysis key can create, and
+    without it POST /confirm returns HTTP 500.
+  - With `BENCHMARK_SOURCE=file`, UC.1 runs end to end on both branches without LM Studio
+    (`interpretation_failed`, manual entry, ranking and Record ID).
+  - Other blockers: no Python version stated (Apple's 3.9.6 fails the install); no
+    `cp .env.example .env` step; `localhost:5000` answers with AirPlay's 403; bare `pip` is not
+    found; `backend/.venv` (12,056 files) is committed.
+- Verified:
+  - README install: `main` 14 failed, 309 passed, 2 xfailed; `allyanna` 7 failed, 347 passed,
+    1 xfailed.
+  - Proposed pins give identical counts. CI's job-2 subset passes (134 / 135), and so do the contract
+    checks.
+  - The app runs over HTTP on 127.0.0.1:5050 with runtime pins only. Dev pins install in 9 s without
+    cache.
+  - Wheels exist for Python 3.12/3.13 on macOS, Linux and Windows (`pip download`), not 3.10/3.11.
+
+**Assistant assumptions:**
+- A grader has no Artificial Analysis key, so `file` mode with the committed `sample_data/` is the
+  grader's data path. `api` mode is documented as optional.
+- `allyanna` UI labels are used in the demo script, because `ch13-integration` is based on it. `main`
+  labels are given alongside.
+- Versions not in the team's working `.venv` (pytest, openapi validators and their deps) took what
+  pip resolved on 2026-12-06.
+- The LM Studio steps (download name, identifier check, first-call delay) are taken from ADR-0009,
+  `.env.example`, docs/deployment.md and demo-milestone-2.md, not run.
+
+**Review: assumption dispositions (Khai Xin Kuan, 2026-12-07).** Confirmed = a recorded team decision or fix agrees; superseded = a later decision replaced it; accepted (method) = a counting or reading choice, no decision needed; open = no record, team call.
+- 1 The grader has no key, so `file` mode is the grader's path: **superseded**. The default stays
+  `api` (ADR-0007), and `python -m provide_benchmark_evidence seed` stores the frozen 14-model pull
+  without a key (INT-02 fix, clean-machine-setup.md:14).
+- 2 `allyanna` UI labels in the demo: **resolved**. `allyanna` is merged into `main` (2f5ddfa).
+- 3 Versions as pip resolved on 2026-12-06: **superseded**. Pins adopted: `backend/requirements.txt`
+  and `requirements-dev.txt`, CI uses them (8f0cbd2).
+- 4 LM Studio steps taken from docs, not run: **superseded** in part.
+  - The live UC.1 run passed (PLAN Ch. 13 progress 2026-12-06).
+  - **Open:** the 4 demo-uc1.md rows still read "not verified (needs LM Studio)".
+- Team decisions listed below, status at review:
+  - Done: pins, seed instead of a grader key, `backend/.venv` untracked, port fix (INT-01),
+    `LookupError` in /confirm (INT-02), UC.8 in the build (Allyanna, 2026-12-06).
+  - **Open:** a teammate repeats the setup on a clean machine.
+
+**Still open:**
+- A teammate repeats the corrected setup on their own machine (Lab Manual: "a machine that has never
+  seen the project"). That should ideally be one with Python 3.12 and LM Studio, and ideally Windows.
+- Run the "not verified (needs LM Studio)" demo steps with `qwen2.5-7b-instruct-1m` Q4_K_M loaded,
+  and record the review-page proposals for SCENARIO_03.
+- Team decisions:
+  - adopt the pins (replace `backend/requirements.txt`, add `requirements-dev.txt`, point CI at
+    them);
+  - the grader's default `BENCHMARK_SOURCE` (ADR-0007), or a committed snapshot fixture;
+  - untrack `backend/.venv`;
+  - port fix (WP3 INT-01);
+  - catch `LookupError` in /confirm (WP3 INT-02);
+  - whether UC.8 is in the handed-in build.
+- The scratchpad server this run started on 127.0.0.1:5000 (`main` clone, PID 24915) could not be
+  stopped by the agent (kill denied). Stop it with Ctrl+C or Activity Monitor. The 5050 servers
+  exited on their own timers.
+- Nothing is committed.
+
+---
