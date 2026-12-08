@@ -1705,3 +1705,5 @@ update its expected output to match.
 | 2 | Expected output first, red: SCENARIO_01 ranks Sonnet, Fable, Haiku |
 | 3 | `sample_data/scenario_criteria.json`: `factual_reliability` on `intelligence_index`, `long_context_reasoning` on `context_window`; benchmark map notes |
 | 4 | traceability; demo docs keep their dated results (history) |
+
+Done 2026-12-07: steps 1-4; suite 403 passed, 1 xfailed.

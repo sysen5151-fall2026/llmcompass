@@ -179,6 +179,7 @@ decision-record arrow, which has no output end on the IDEF0.
 |---|---|---|---|
 | 5.1.3.3 | test_SN_TL_06_5_1_3_3_stored_record_round_trips | SR 1.4.1.7 Generate and Store Decision Record (F.1.7) | pass |
 | 5.1.3.4 | test_5_1_3_4_result_page_downloads_the_stored_record_unchanged, test_5_1_3_4_unknown_record_gives_no_file | UC.1.19 Export decision record; GET /records/<record_id>/download (`backend/app.py` `download_record`) via F.1.7 `retrieve_decision_record`; SR 1.2.2, SR 2.1.5 (ADR-0022) | pass |
+| 5.1.4.1, 5.1.3.2 (walking skeleton, SCENARIO_01-03) | test_SN_TL_05_5_1_4_1_skeleton_ranking_matches_expected, test_SN_TL_09_5_1_3_2_skeleton_record_has_all_sections | `sample_data/scenario_criteria.json`, `expected_outputs.json`; SCENARIO_01 on live metrics since 2026-12-07 (SPEC 5 Q12, ADR-0023, deviation log T-13) | pass |
 | 5.1.5.1 | test_SN_TL_06_5_1_5_1_unknown_record_is_not_found | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-9) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-10) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | pass (4 rerun walkthroughs logged 2026-12-06; marker removed, T-10) |
