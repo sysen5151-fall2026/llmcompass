@@ -385,7 +385,7 @@ needed). Type requirements, one per line:
 - **Propose criteria** sends each requirement to the local model (C.1.1 Criteria Mapper) and shows
   the mapping review page: each proposed criterion with its proxy-strength rating. If the model
   fails twice, the requirement shows `interpretation_failed` and you enter its criteria by hand.
-- **Confirm mapping** (UC.1.9) after keeping, editing, removing or adding criteria and setting hard
+- **Confirm and rank** (UC.1.9 Confirm mapping) after keeping, editing, removing or adding criteria and setting hard
   or weighted and the weights. The result page shows the ranking, contributions, exclusions,
   sensitivity, sourced and dated evidence, and the stored decision record's ID.
 - **Re-evaluate** (UC.8) a past decision: enter its Record ID on the first page, or use the button

@@ -51,7 +51,7 @@ python3 -m provide_benchmark_evidence refresh (from backend/) -- UC.1.10/UC.1.11
 
 Found: 4 entry points. 1 was an orphan and was deleted, so 3 remain, all tracing to
 UC.1 (2026-10-28). POST /confirm (UC.1.9) and the refresh CLI were added on 2026-11-03.
-**Orphans remaining: 0.** `app.url_map` holds `/`, `/confirm` and `/rerun` (UC.8, added 2026-12-02). Neither pass found
+**Orphans remaining: 0.** `app.url_map` holds `/`, `/confirm` and `/rerun` (UC.8, added 2026-12-02), plus `/rerun/confirm` (UC.8.10-UC.8.11) and `/records/<record_id>/download` (UC.1.19, ADR-0022), both added 2026-12-07. Neither pass found
 any other route, error handler, request hook, `__main__` block, CLI parser, script,
 or live call to an external system.
 

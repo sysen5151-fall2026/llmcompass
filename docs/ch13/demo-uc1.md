@@ -77,7 +77,7 @@ stored with an ID.
 - With `BENCHMARK_SOURCE=file` there are 3 candidates (the committed sample catalog). The 14-model
   rankings in docs/validation/demo-milestone-2.md need `BENCHMARK_SOURCE=api` and a snapshot pulled
   with an Artificial Analysis key. Don't use those expected results with file mode.
-- Don't use `BENCHMARK_SOURCE=api` without a snapshot: **Confirm and rank** then gives HTTP 500
+- Don't use `BENCHMARK_SOURCE=api` without a snapshot: **Confirm and rank** then gives HTTP 503 with "No model data available" (`backend/app.py`, INT-02; corrected 2026-12-07, was 500)
   "Internal Server Error" (clean-machine-setup.md B1; WP3 INT-02).
 - The review page allows one hand-added criterion per requirement line. To add two criteria by hand
   on the no-LM Studio path, type them as two lines (e.g. "Keep cost low." / "Respond quickly.").
