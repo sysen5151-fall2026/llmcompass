@@ -12,7 +12,8 @@ Decision: We keep the behavior the code already has for each gap, because it is 
 caused no defect, and we add the missing rule to the model as a component requirement (deviation
 log "To add in Innoslate", item numbers below). We record them together here because each one is a
 clarification of an existing CR, not a change to the architecture. Three were settled later by
-other decisions, as noted.
+other decisions, as noted. All the items below were entered in Innoslate on 2026-12-07,
+except item 19 (T-3).
 
 | Gap | What the build does | CR affected (Innoslate item) |
 |---|---|---|
