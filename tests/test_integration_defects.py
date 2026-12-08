@@ -360,3 +360,18 @@ def test_NC_1_StR_5_1_1_2_metric_units_in_the_prompt_are_the_units_the_validator
         assert "(" not in unit and ")" not in unit, line  # no range or note inside the unit
         assert unit == METRIC_UNITS[name], line
     assert c112.unit_problem("aa_omniscience_index", "index", 50) is None
+
+
+def test_NC_2_StR_5_1_3_2_result_page_shows_the_stated_requirements(client, runtime):
+    # Ch. 14 NC-2 (docs/ch14/verification-results.md, ADR-0028): StR 5.1.3.2 lists the stated
+    # requirements first among the six decision-record contents, and VR-5 checks each one on the
+    # result page. The page showed only the IDs (REQ-1) in "Criteria applied", never the text typed.
+    stated = "Keep operating cost low for a high-volume assistant."
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, stated)
+    resp, result = confirm(client, pending_of(page), keep_0="on", designation_0="weighted", weight_0="1",
+                           threshold_0="5")
+    assert resp.status_code == 200
+    txt = text_of(result)
+    assert "Stated requirements" in txt
+    assert f"REQ-1 {stated}" in txt  # each requirement's ID with its text as entered
