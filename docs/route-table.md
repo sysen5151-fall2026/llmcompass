@@ -106,7 +106,7 @@ so they need no entry point.
 |---|---|---|
 | UC.1.9 Confirm the mapping (with 1.7, 1.8) | On the sequence diagram | **Built** 2026-11-03: POST /confirm. |
 | UC.1.17 Review recommendation and select a model | On the sequence diagram | **Planned.** A select step in the web interface, needed by SR 1.3.1. |
-| UC.1.19 Export decision record | Action diagram only. No input/output on either IDEF0 (report p17). | **Planned.** The model needs an output arrow first. No entry point until it has one. |
+| UC.1.19 Export decision record | Action diagram; uses the existing Decision record output to the Technical Lead (SR 1.2.2) | **Built** 2026-12-07: GET /records/<record_id>/download, linked from the result page (StR 5.1.3.4, ADR-0022; Innoslate item 27). |
 | Decision reuse: retrieve a stored record and re-run it (5.1.5.1, 5.1.5.2) | UC.8 Re-evaluate a past selection (added to the model 2026-12-02; Innoslate entry by Turkhan) | **Built** 2026-12-02: POST /rerun (SR 1.4.1.9, ADR-0011). The xfail markers were removed (deviation log T-10); the 5.1.5.2 tests now wait only on the logged `rerun` walkthroughs. |
 
 ## Count reconciliation
@@ -158,7 +158,7 @@ These are not entry points, and nothing here was changed in this audit.
 
 ## Findings to take back to the model
 
-- Add an output arrow for UC.1.19 Export decision record, or remove the action.
+- ~~Add an output arrow for UC.1.19 Export decision record, or remove the action.~~ Done 2026-12-07: UC.1.19 uses the existing Decision record output (ADR-0022).
 - Add a decision-reuse use case for 5.1.5.1 and 5.1.5.2.
 - Rename UC.1.16 to "Present ranking and sensitivity finding" (report p16), so the
   interaction matches the output it carries.

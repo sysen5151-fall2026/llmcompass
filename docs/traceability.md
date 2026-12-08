@@ -178,6 +178,7 @@ decision-record arrow, which has no output end on the IDEF0.
 | StR | Test | Traces to | Status |
 |---|---|---|---|
 | 5.1.3.3 | test_SN_TL_06_5_1_3_3_stored_record_round_trips | SR 1.4.1.7 Generate and Store Decision Record (F.1.7) | pass |
+| 5.1.3.4 | test_5_1_3_4_result_page_downloads_the_stored_record_unchanged, test_5_1_3_4_unknown_record_gives_no_file | UC.1.19 Export decision record; GET /records/<record_id>/download (`backend/app.py` `download_record`) via F.1.7 `retrieve_decision_record`; SR 1.2.2, SR 2.1.5 (ADR-0022) | pass |
 | 5.1.5.1 | test_SN_TL_06_5_1_5_1_unknown_record_is_not_found | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-9) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-10) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | pass (4 rerun walkthroughs logged 2026-12-06; marker removed, T-10) |

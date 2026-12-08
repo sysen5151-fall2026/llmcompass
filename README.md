@@ -223,8 +223,9 @@ As of 2026-12-07 (Chapter 13, implementation and integration):
 - **Tests:** one per acceptance criterion and system requirement; every requirement has a module
   and a test (`docs/ch13/traceability-consolidated.md`). CI passes everything except the 4
   reference-set tests that need LM Studio running, which CI does not have.
-- **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step) and
-  UC.1.19 export. The Product Owner outputs (trade-off summaries, risk fields, monthly cost) are
+- **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step).
+  UC.1.19 export is built (download the record as JSON, ADR-0022), and the risk report is on the
+  result page (ADR-0014). The other Product Owner outputs (trade-off summaries, monthly cost) are
   built and tested but not shown on a page. See `docs/ch13/stubs-and-unbuilt.md`.
 
 ## Toolset

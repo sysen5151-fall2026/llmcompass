@@ -1691,3 +1691,5 @@ calls `retrieveDecisionRecord` (A21), and the contract covers internal interface
 | 2 | Tests first, red: the result page links to a download; it returns the stored record unchanged as a JSON attachment; an unknown or malformed ID gives 404 |
 | 3 | `backend/app.py`: GET `/records/<record_id>/download` via `retrieve_decision_record`; `result.html` link |
 | 4 | route-table UC.1.19 built, README status, traceability |
+
+Done 2026-12-07: steps 1-4; suite 403 passed, 1 xfailed. `docs/ch13/stubs-and-unbuilt.md` ST-2 and ST-6 updated (ST-6 was stale after ADR-0014).

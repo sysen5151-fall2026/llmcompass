@@ -25,7 +25,7 @@ import json
 import math
 from datetime import date
 
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request
 
 # STUB path for run_uc1 only: the walking skeleton shows the stored interpretation
 from provide_requirement_interpretation import scenario_interpretation
@@ -45,6 +45,7 @@ from provide_llm_selection_decision_support import (
     request_rerun_evidence,
     risk_report,
     rerun_decision,
+    retrieve_decision_record,
     score_and_rank_candidates,
     select_model,
 )
@@ -301,6 +302,19 @@ def _rerun_page(result: dict, record=None, error=None, status=200, selection=Non
     return render_template("rerun.html", presented=result["presented"], basis=result["decision_basis"],
                            previous_record=result["previous_record"], record=record, error=error,
                            selection=selection or _default_selection(result)), status
+
+
+@app.route("/records/<record_id>/download")
+def download_record(record_id):
+    # UC.1.19 Export decision record -- SN-TL-09 / 5.1.3.4 (ADR-0022); SR 1.2.2, SR 2.1.5.
+    # The stored record unchanged, as a JSON file; an unknown or malformed ID gives no file.
+    try:
+        record = retrieve_decision_record(record_id)  # F.1.7 (contract A21)
+    except (LookupError, ValueError):
+        abort(404)
+    resp = app.response_class(json.dumps(record, indent=2, ensure_ascii=False), mimetype="application/json")
+    resp.headers["Content-Disposition"] = f'attachment; filename="decision-record-{record_id}.json"'
+    return resp
 
 
 @app.route("/rerun", methods=["POST"])

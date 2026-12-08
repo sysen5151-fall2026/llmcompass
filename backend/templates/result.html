@@ -41,7 +41,9 @@
     <div><p class="k">Models ranked</p><p class="v">{{ ranked | length }}</p></div>
     <div><p class="k">Excluded</p><p class="v">{{ excluded | length }}</p></div>
     <div><p class="k">Criteria applied</p><p class="v">{{ confirmed | length }}</p></div>
-    {% if record %}<div><p class="k">Record ID</p><p class="v id">{{ record.record_id }}</p></div>{% endif %}
+    {% if record %}<div><p class="k">Record ID</p><p class="v id">{{ record.record_id }}</p>
+      {# UC.1.19 / 5.1.3.4 (ADR-0022) #}
+      <p><a href="{{ url_for('download_record', record_id=record.record_id) }}" download>Download decision record (JSON)</a></p></div>{% endif %}
   </div>
 
   {% if not record and record_error %}
