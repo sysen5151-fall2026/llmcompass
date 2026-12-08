@@ -118,6 +118,30 @@
     {% endif %}
   {% endif %}
 
+  {% if ranked and risks %}
+  {# SN-PO-04 / 5.2.3.1, 5.2.3.2 (ADR-0014): every ranked model; plain language only (SR 2.1.6) #}
+  {% set risk_cols = [("vendor_dependence", "Vendor dependence"), ("switching_cost", "Switching cost"),
+                      ("deprecation_risk", "Deprecation risk"), ("answer_consistency", "Answer consistency")] %}
+  <section class="section" aria-label="Business risks">
+    <div class="section-head"><div><h2>Business risks</h2>
+      <p class="sub">For the Product Owner: what could make each ranked model costly to depend on. Shown here, not stored in the record.</p></div></div>
+    <div class="layer"><div class="table-wrap"><table class="zebra">
+      <thead><tr><th>Model</th>{% for _, label in risk_cols %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for s in ranked %}{% set r = risks.get(s.model_id) %}{% if r %}
+      <tr>
+        <td class="model">{{ s.model_id }}</td>
+        {% for key, _ in risk_cols %}
+        {% set v = r[key] %}
+        <td><strong>{{ ("%g%%" | format(v)) if v is number else v }}</strong><br><small class="muted">{{ r.basis[key] }}</small></td>
+        {% endfor %}
+      </tr>
+      {% endif %}{% endfor %}
+      </tbody>
+    </table></div></div>
+  </section>
+  {% endif %}
+
   <section class="section">
     <div class="section-head"><div><h2>Excluded models</h2>
       <p class="sub">Removed before scoring.</p></div></div>

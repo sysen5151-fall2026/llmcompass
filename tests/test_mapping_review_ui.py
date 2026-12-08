@@ -509,7 +509,8 @@ def test_SN_PO_04_result_page_shows_risk_report_for_every_ranked_model(client, r
     assert record is not None and record["ranking"], "no ranked models to report on"
     text = text_of(result)
     assert "Business risks" in text
-    section = text[text.index("Business risks"):]
+    start = text.index("Business risks")
+    section = text[start:text.index("Excluded models", start)]  # the risk section only, not the TL's evidence
     for model_id in record["ranking"]:
         assert model_id in section, model_id
     for label in ("Vendor dependence", "Switching cost", "Deprecation risk", "Answer consistency"):

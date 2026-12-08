@@ -43,6 +43,7 @@ from provide_llm_selection_decision_support import (
     record_rerun_decision,
     report_selection_rationale,
     request_rerun_evidence,
+    risk_report,
     rerun_decision,
     score_and_rank_candidates,
     select_model,
@@ -114,12 +115,17 @@ def run_confirmed_mapping(confirmed_criteria_mapping: list, requirement_set: lis
     finding = analyze_ranking_sensitivity(ranking, weighted_criteria=copy.deepcopy(weighted))  # F.1.5
     presented, rationale = report_selection_rationale(ranking, exclusions, finding,
                                                       requested)                     # F.1.6  UC.1.15-1.16
+    # SN-PO-04 / 5.2.3.1, 5.2.3.2 (SR 1.4.1.6; ADR-0014) -- the risk report for every ranked model,
+    # against every model compared; shown on the result page, not stored (SR 1.4.1.7: seven sections)
+    by_id = {c["model_id"]: c for c in evidence}
+    risks = {m: risk_report(by_id[m], catalog=evidence, today=date.today())
+             for m in presented["ranking"] if m in by_id}
     try:
         # F.1.7 UC.1.18 -- no selection yet (UC.1.17 planned; A22)
         record, record_error = generate_and_store_decision_record(rationale, None, basis), None
     except ValueError as e:  # e.g. a mapping with no weighted criterion (A27, deviation log D-23)
         record, record_error = None, str(e)
-    return {"presented": presented, "record": record, "record_error": record_error}
+    return {"presented": presented, "record": record, "record_error": record_error, "risks": risks}
 
 
 # --- review page form (docs/PLAN.md "Routes"): the Technical Lead confirms or edits each criterion ---
