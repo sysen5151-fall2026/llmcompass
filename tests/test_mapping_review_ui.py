@@ -518,3 +518,32 @@ def test_SN_PO_04_result_page_shows_risk_report_for_every_ranked_model(client, r
     for field in ("vendor_dependence", "switching_cost", "deprecation_risk", "answer_consistency",
                   "api_host", "deprecation_date", "output_consistency"):
         assert field not in section, field  # SR 2.1.6: plain language only
+
+
+# SN-TL-09 / 5.1.3.4 (ADR-0022; UC.1.19, SR 1.2.2, SR 2.1.5) -- export the decision record ------
+DOWNLOAD_LINK = re.compile(r'href="([^"]*/records/[^"]+/download)"')
+
+
+def test_5_1_3_4_result_page_downloads_the_stored_record_unchanged(client, runtime):
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep operating cost low.")
+    _, result = confirm(client, pending_of(page))
+    record = stored_record(result)
+    assert record is not None
+    links = DOWNLOAD_LINK.findall(result)
+    assert links, "the result page has no link to download the decision record"
+    resp = client.get(html.unescape(links[0]))
+    assert resp.status_code == 200
+    assert resp.mimetype == "application/json"
+    disposition = resp.headers.get("Content-Disposition", "")
+    assert disposition.startswith("attachment") and record["record_id"] in disposition
+    assert json.loads(resp.get_data(as_text=True)) == record  # the stored record unchanged
+    for item in record["evidence"]:  # SR 2.1.5: every exported figure has a source and date
+        assert item.get("source_id") and item.get("collection_date")
+
+
+@pytest.mark.parametrize("record_id", ["no-such-record", "bad id!"])
+def test_5_1_3_4_unknown_record_gives_no_file(client, record_id):
+    resp = client.get(f"/records/{record_id}/download")
+    assert resp.status_code == 404
+    assert "attachment" not in resp.headers.get("Content-Disposition", "")

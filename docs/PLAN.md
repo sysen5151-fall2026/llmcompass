@@ -1676,3 +1676,18 @@ Reviewed commit 44f8744 against SPEC 5 Q8 and the frozen 14-model pull.
 | 4 | F.1.6 `risk_report` switching cost by `api_host` |
 | 5 | `backend/app.py` + `result.html`: risk report per ranked model (UC.1.16) |
 | 6 | docs/traceability.md |
+
+### Export the decision record (5.1.3.4, UC.1.19; ADR-0022, 2026-12-07)
+
+Team decision: build export rather than drop it, so the OpsCon ("She exports the decision
+record"), `docs/context.md` ("exportable decision record") and SR 2.1.5 ("displays or exports")
+stay true. The IDEF0 already has the Decision record output to the Technical Lead (SR 1.2.2), so
+Innoslate needs only the new StR and that output on UC.1.19. No contract change: the route
+calls `retrieveDecisionRecord` (A21), and the contract covers internal interfaces only.
+
+| Step | Change |
+|---|---|
+| 1 | SPEC: StR 5.1.3.4 under SN-TL-09; §5 Q3 export answered; ADR-0022; Innoslate item 27 |
+| 2 | Tests first, red: the result page links to a download; it returns the stored record unchanged as a JSON attachment; an unknown or malformed ID gives 404 |
+| 3 | `backend/app.py`: GET `/records/<record_id>/download` via `retrieve_decision_record`; `result.html` link |
+| 4 | route-table UC.1.19 built, README status, traceability |

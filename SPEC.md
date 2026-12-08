@@ -115,6 +115,7 @@ months after it was made."
 |---|---|---|---|
 | 5.1.3.2 | Decision record with requirements, mapping, weights, evidence + provenance, ranking, sensitivity | 100% of selections have all 6 / T | Every completed selection produces a record with all 6 sections filled in, and every evidence item has a source and date. |
 | 5.1.3.3 | Store each decision record | see SN-TL-06 | |
+| 5.1.3.4 | Export each stored decision record as a file the Technical Lead can attach to design documentation (OpsCon; UC.1.19; team 2026-12-07, ADR-0022) | 100% of stored records / T | From the result page, the Technical Lead downloads a JSON file that is the stored record unchanged: all 7 sections, and every evidence item has a source and date (SR 2.1.5). An unknown record ID gives no file. |
 | 5.1.6.3 | Report exclusions | see SN-TL-07 | |
 
 ### Product Owner
@@ -456,7 +457,9 @@ Trace gaps:
 3. In the OpsCon but no StR yet: accept/reject/amend the proposed criteria
    (UC.1.6/UC.1.9) and export the decision record. ("Show what changed on a re-run" is
    answered by UC.8 and SR 1.4.1.9, team 2026-12-02: the previous and new rankings side by
-   side, each changed model marked.)
+   side, each changed model marked.) Export is answered by StR 5.1.3.4 (team 2026-12-07,
+   ADR-0022): the stored record downloads as a JSON file from the result page, and UC.1.19
+   uses the existing Decision record output (SR 1.2.2). Accept/reject/amend is still open.
 
 Ambiguities:
 
