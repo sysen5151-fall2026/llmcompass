@@ -10,7 +10,7 @@
       "artificial_analysis_api": {"field": "evaluations.artificial_analysis_intelligence_index", "scale": 1, "missing_values": [null, 0]}
     },
     "aa_omniscience_index": {
-      "unit": "index (-100 to 100)",
+      "unit": "index",
       "range": [-100, 100],
       "stored": ["quality", "aa_omniscience_index"],
       "artificial_analysis_api": null,
