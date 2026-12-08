@@ -1982,3 +1982,91 @@ and no other process killed.
 - Nothing is committed.
 
 ---
+
+## 2026-12-07 — KhaiXin30 — Claude Code
+
+**Prompt:** Asked for open issues and failing tests to work on. The one red test was the SN-PO-04
+`risk_report` (5.2.3.1, SPEC §5 Q8). Answered the scale questions, added output consistency as a
+new StR (Q1), then rebuilt on top of a teammate's `risk_report` that landed on `main` mid-session.
+Then reviewed the Ch. 13 work-package prompt logs (assumptions accepted only on evidence) and
+13 teammate prompt-log entries. Also confirmed the Part 2 integration order and reviewed the
+teammate's `risk_report`. Last, asked to build the fixes (switching cost option A, risk report on
+the result page) and to push.
+
+**Output:**
+- `SPEC.md`:
+  - §1 new StR 5.2.3.2 (output consistency, hand-entered).
+  - §2 `output_consistency` (percent) and `api_host` (string), both report-only.
+  - §4 `risk_report` gains `answer_consistency`.
+  - §5 Q1 answered; Q8 refined (hosted = has an `api_host`, otherwise `unknown`).
+  - §6 trace.
+- `contracts/api-v1.yaml` v1.8.0: A50 (`output_consistency`) and A51 (`api_host`).
+  `contracts/generated/` regenerated.
+- `docs/adr/0013-output-consistency-5-2-3-2.md`,
+  `docs/adr/0014-switching-cost-hosted-api-and-risk-report-on-result-page.md`: new.
+- `backend/provide_benchmark_evidence/__init__.py`:
+  - `output_consistency` is a checked manual field (another unit, or a value outside 0-100, is a
+    gap).
+  - `api_host` is copied from the manual entry's `host`, in file and api mode.
+- `backend/provide_llm_selection_decision_support/report_selection_rationale.py`, `risk_report`:
+  - `answer_consistency` field. Named apart from the field because SPEC 2 field names are
+    restricted terms (SR 2.1.6).
+  - The vendor count includes the candidate (it read "-1 other models").
+  - A past retirement date is no longer stated as "retired".
+  - Switching cost is `medium` only with an `api_host`, otherwise `unknown`.
+- `backend/app.py`, `backend/templates/result.html`: a "Business risks" section shows the report
+  for every ranked model. It is not stored (SR 1.4.1.7) and not downloadable (UC.1.19 not built).
+- `sample_data/manual_entries.json`: an `output_consistency` "not measured yet" gap for all 14
+  models.
+- `tests/fixtures/benchmark_snapshot.json`: `api_host` for the 11 hosted models.
+- Tests, each written first and seen red:
+  - `tests/test_product_owner.py` (5.2.3.2).
+  - `tests/test_risk_report.py`:
+    - review fixes and the hosted rule;
+    - the helper's test models get a hosted API, so the existing assertion is unchanged
+      (deviation log T-12).
+  - `tests/test_data_access_component.py` (`api_host`).
+  - `tests/test_mapping_review_ui.py` (result page).
+  - `tests/test_system_requirements.py` (SR 2.1.6 terms gain the two field names).
+- `docs/deviation-log.md`: T-12 and Innoslate item 26 (StR 5.2.3.2).
+- `docs/PLAN.md`, `docs/traceability.md`: plans, rows, review notes and items done.
+- `docs/ch13/prompt-log-wp1..4.md`: reviewer named, and each assumption dispositioned with its
+  evidence. Merged into this file.
+- This file:
+  - reviewer placeholder on 27 entries;
+  - review notes on Daniel's #1-#9 and Allyanna's #11, #21, #24, #29;
+  - WP3 "integration order" marked done.
+- `docs/ch13/interface-verification.md`, `docs/PLAN.md`: integration order confirmed by the
+  Part 2 owner. "F.8 exercised first" corrected to second.
+- `README.md`, `docs/environment.md`: storage is SQLite (ADR-0005) and hosting is one laptop,
+  with the ADR-0001 picks kept as history.
+- `docs/ch13/demo-uc1.md`: rows 1, 3, 4a, 8 and O1 run live with LM Studio
+  (`qwen2.5-7b-instruct-1m`, file mode, 127.0.0.1:5050) and recorded.
+- Corrections during the session:
+  - The first 5.2.3.1 build clashed with the teammate's pushed version. It was moved to the
+    local branch `backup/risk-report-adr0013` and `main` was reset, so only 5.2.3.2 was added
+    on top.
+  - Three review claims were corrected before commit (inferred-chapter count, an unverified
+    "no unstated promotion", `_failures` resolved).
+- Verified:
+  - `.venv/bin/python -m pytest -q`: 400 passed, 1 xfailed.
+  - `contracts/generate_stubs.py --check` and `check_conformance.py` conform (v1.8.0).
+  - `python -m provide_benchmark_evidence refresh` (from backend/): ok, 14 models; pull 6
+    carries `api_host`.
+
+**Still open:**
+- Measure and enter `output_consistency` per model (source and date). All 14 report `unknown`.
+- Innoslate: enter StR 5.2.3.2 (item 26).
+- Team: the defect distribution comment (`docs/ch13/defects.md`), the hosting entity, and the
+  clean-machine repeat.
+- Still open from the teammate entries:
+  - SPEC §5 Q5 and Q12;
+  - the missing-data sign-off;
+  - the `scenario_criteria.json` weights;
+  - risk owners and cell colours;
+  - ADR-0010 exchanges on IDEF0 A1.
+- My 14 prompt-log entries need a teammate reviewer.
+- Tell the teammate that `risk_report` changed (ADR-0014).
+- `backup/risk-report-adr0013` is local only.
+
+---
