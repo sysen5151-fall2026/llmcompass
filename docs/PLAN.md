@@ -1736,3 +1736,28 @@ already built), traceability. Done 2026-12-07.
 | 3 | stubs list ST-6, README status, traceability |
 
 Done 2026-12-07: steps 1-3.
+
+## Chapter 14: Verification, Validation and Transition, product strand (2026-12-07)
+
+Source: Lab Manual Chapter 14 (pp. 191-197) and the team's report draft "SYSEN 5151
+Verification, Validation, and Transition" (sections 1-4 written: needs SN-TL-01 and SN-TL-09,
+VR-1 to VR-8, methods, success criteria entered in Innoslate on 2026-12-07). This plan executes
+the product side: run VR-1 to VR-8 against the integrated build **as the criteria are written**
+(no criterion is changed after results are known; a miss is a non-conformance with a
+disposition), record results, validate the two needs, and write the handover package. Innoslate
+work (labels, VCRM generation, test suite entities, quality checks, as-built model) is the
+team's; `docs/ch14/innoslate-steps.md` gives the steps.
+
+Integrated build for the live runs: LM Studio on 127.0.0.1:1234, `qwen2.5-7b-instruct-1m`
+(Q4_K_M), `LLM_CONCURRENT_REQUESTS=4` as shipped in `.env.example`, api mode with the seeded
+14-model snapshot.
+
+| WP | Owner (agent) | Output | Depends on |
+|---|---|---|---|
+| WP1 | harness | `tools/measure_uc1.py` gains `--text-file` and per-request token logging (tooling, no product change); `tools/analyze_verification.py` (exact Clopper-Pearson bound, lognormal tail, p95, tokens, per-comparison UC.1.4) | none (fake runtime only) |
+| WP2 | tests | VR-3, VR-4, VR-6, VR-7, VR-8 and the VR-1 reference-set tests run by ID; full suite; contract checks; `docs/ch14/verification-tests.md` and junit evidence | runs first, alone on LM Studio |
+| WP3 | handover | `docs/handover.md`: installation and operation, data dependencies, known limits, support concept, retirement and disposal | none |
+| WP4 | validation | `docs/ch14/validation.md`: SN-TL-01, SN-TL-09 evidence and residual gaps; needs that failed to propagate | WP2, WP5 results slotted in |
+| WP5 | lead | live VR-1/VR-2 run (>= 150 requests: SCENARIO_01-04 + the 4-line reference set per run), analysis, VR-5 demonstration run | WP1, WP2 |
+| WP6 | verifier | independent check of every number against raw data and of every claim against the repo | all |
+| WP7 | lead | `docs/ch14/verification-results.md` (report sections 5-7), `docs/ch14/vcrm.csv`, `docs/ch14/innoslate-steps.md`, traceability, prompt log | all |
