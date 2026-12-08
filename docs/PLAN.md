@@ -1657,13 +1657,13 @@ Reviewed commit 44f8744 against SPEC 5 Q8 and the frozen 14-model pull.
     read "-1 other models" before.
   - A past retirement date is no longer reported as "retired". The date means "not sooner than"
     (SPEC 2).
-- **Open, team rule:** SPEC 5 Q8 sets switching cost to medium for every *hosted API* model, but
+- **Done 2026-12-07 (option A, ADR-0014):** SPEC 5 Q8 sets switching cost to medium for every *hosted API* model, but
   the code returns medium for all models. Its basis tells the Product Owner the model "is used
   through the vendor's hosted service", which is not true for 3 catalog models with no hosted
   API (`gpt-oss-120b`, `gemma-4-26b-a4b`, `muse-spark-open`; `host` empty in
   manual_entries.json). The candidate data has no hosted field. The team decides: `unknown` for
   them, or another rule.
-- **Open, scope:** `risk_report` is not shown on the result page or in the decision record, so
+- **Done 2026-12-07 (ADR-0014, result page "Business risks"):** `risk_report` was not shown on the result page or in the decision record, so
   5.2.3.1's inspection has nothing to inspect in the product (as with `over_capability`).
 
 ### Option A and the risk report on the result page (ADR-0014, 2026-12-07)
