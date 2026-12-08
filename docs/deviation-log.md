@@ -121,7 +121,8 @@ through the rows cited.
 Items 4, 16 and 17 depend on a team decision noted in the item.
 
 **Status 2026-12-07:** the team's Innoslate owner entered items 1-18 and 20-26 in the model. Item 19
-(the walkthrough verification label, T-3) is still to enter.
+(the walkthrough verification label, T-3) is still to enter. Items 27 and 28 were added later on 2026-12-07
+(ADR-0022, ADR-0024) and are still to enter.
 
 1. (under CR 1.1.4; D-01) The Criteria Mapper shall treat each non-blank line of the stated requirements as one stated requirement. **Entered in Innoslate 2026-12-07.**
 2. (under CR 1.4.1; D-03) The Criteria Mapper shall identify each stated requirement as `REQ-<n>`, where n is its position in the stated requirements, unique within one comparison. **Entered in Innoslate 2026-12-07.**

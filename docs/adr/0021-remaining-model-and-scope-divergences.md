@@ -15,7 +15,7 @@ defect.
 | Row | What differs | What we chose |
 |---|---|---|
 | X-07 | The model makes the interpretation request (F.8) and the data request (F.7) controls | Keep: the code follows the model and passes them as keyword-only controls |
-| X-21 | The model has UC.1.19 Export, but no IDEF0 arrow for it | Known gap: export is not built; the record is kept in SQLite and shown on the result page. Mark UC.1.19 "not built" in Innoslate |
+| X-21 | The model has UC.1.19 Export, but no IDEF0 arrow for it | Known gap: export is not built; the record is kept in SQLite and shown on the result page. Mark UC.1.19 "not built" in Innoslate **Superseded 2026-12-07 by ADR-0022:** export is built (StR 5.1.3.4, a JSON download of the stored record). UC.1.19 uses the existing Decision record arrow (F.1 to F.6, SR 1.2.2), so do not mark it "not built" (deviation log item 27). |
 | X-22 | Model tidy-ups: UC.1.16 name, a stray loop on the F.1.3 output, no control on F.1.6 and F.1.7 | Model correction: rename UC.1.16 "Present ranking and sensitivity finding", remove the loop, and note that F.1.6 and F.1.7 have no control |
 | X-23 | SR 1.2.2 says "six sections" but lists seven | Model correction: SR 1.2.2 says seven; the record already has seven |
 | X-24 | Simulated UC.1.4, UC.1.11 and software-action times differ from the measured ones (Lab 10.4) | Model correction: use the measured times; no architecture change |
@@ -25,7 +25,7 @@ defect.
 | D-30 | StR 5.2.4.1 does not define "exceed" | Keep: a model is flagged only when it meets every capability criterion with room to spare; premium is its monthly cost minus the cheapest model that meets all requirements |
 | T-8 | An old test checks the superseded A27 rule | Keep it as a strict expected failure, as a record that A38 replaced A27 |
 | T-9 | The IDEF0 had no arrow for retrieving a stored record | Covered by UC.8: flow 9.1 and SR 1.4.1.9 (ADR-0011), now in the model |
-| SPEC section 5, Q1 to Q12 | Open questions in the specification | Q3 answered by UC.8; Q7 and Q8 answered 2026-12-07; the rest keep the assumptions written in the contract (for example A6 stale figures are kept, A7 weight changes are relative) |
+| SPEC section 5, Q1 to Q12 | Open questions in the specification | Q3 answered by UC.8; Q7 and Q8 answered 2026-12-07; the rest keep the assumptions written in the contract (for example A6 stale figures are kept, A7 weight changes are relative) Later on 2026-12-07: Q2 answered by ADR-0024 (StR 5.2.5.1), Q12 by ADR-0023, and Q3's export part by ADR-0022. |
 
 Model entities affected: UC.1.16; UC.1.19; F.1.3 (output loop); F.1.6 and F.1.7 controls; SR 1.2.2;
 the UC.1 simulation durations (UC.1.4, UC.1.11); F.7 and F.8 ICOM roles; risk R4 (R4.M2); StR
