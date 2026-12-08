@@ -2140,6 +2140,8 @@ entered today.
 - Housekeeping: local branches `backup/risk-report-adr0013` and `backup/before-renumber`
   deleted.
 
+**Reviewed by:** Allyanna Panganiban (2026-12-07).
+
 **Still open:**
 - Tell the teammate:
   - ADR-0021's X-21 and Q2/Q12 rows are superseded;
@@ -2149,5 +2151,63 @@ entered today.
 - Not shown on a page yet: trade-off summaries, monthly cost and over-capability (ST-6).
 - Not built: UC.1.17 select a model (ST-1).
 - Accept/reject/amend still has no StR (SPEC 5 Q3).
+
+---
+
+## 2026-12-07 — Allyanna Panganiban — Claude Code (Opus 5.5)
+
+**Prompt:** Finish the Chapter 13 build before the Implementation and Integration report (Lab
+Manual 13; the Innoslate UC.8 activity diagram, UC.8.1-UC.8.11; the Ch. 13 rubric; Report 1
+section list). Asked to: match UC.8 to the Innoslate diagram; build the two requirements with no
+module or test (SR 2.1.6, StR 5.2.3.1); write the acquisition, stubbed-use-case and I² documents;
+write ADRs from the team's stated choices; give every divergence a decision record; mark the
+Innoslate items the team's modeler entered; assign prompt-log reviewers as the team listed them;
+and check supplier licences and terms. Keep the laptop light (small test files only, full suite
+in CI).
+
+**Output:**
+- `79dd903` UC.8 follows UC.8.1-UC.8.11: `POST /rerun` presents the changes and stores nothing; the
+  Technical Lead confirms or changes the selection, then `POST /rerun/confirm` stores a linked
+  record (409 if the ranking changed, 422 for a selection that is not ranked). `rerun.html`,
+  `docs/use-cases/UC8-re-evaluate-past-selection.md`, route table, SPEC and contract A42 updated.
+  `tests/test_rerun.py` (12 tests).
+- `44f8744` SR 2.1.6 test (restricted term list: every benchmark ID and the SPEC 2 field names,
+  team decision) and `risk_report` for StR 5.2.3.1 (low/medium/high rules, team decision; SPEC 5
+  Q7, Q8). A teammate later refined it (ADR-0013, ADR-0014).
+- `86c31e1` `docs/ch13/acquisition-supply.md` (S1-S8, open issues A1-A3),
+  `docs/ch13/stubs-and-unbuilt.md`, the contract and I² trace in `interface-verification.md`.
+- `624bc8c` four UC.8 walkthroughs with the confirm step (`docs/validation/walkthroughs.csv`);
+  `docs/validation/demo-uc8.md` retimed.
+- `811db20` README and `docs/environment.md` status, toolset and versions (LM Studio / Bionic
+  1.1.10+8).
+- `45e02d8`, `66f3477`, `be58029` ADR-0015 to ADR-0018 from the team's choices (parallel requests,
+  one laptop, known metrics to F.8, evaluation date), renumbered after a teammate's ADR-0014; ADR
+  0006-0008 rewritten shorter and accepted; section signs removed; divergence inventory cites them.
+- `f8e50b9` ADR-0011 updated for the UC.8 confirm step and flow 9.1 below the I² diagonal.
+- `7738634` ADR-0019 (19 Criteria Mapper specification gaps) and ADR-0020 (one comparison at a
+  time, X-12), the team's option A.
+- `2de3490` ADR-0021 (remaining model updates, known gaps, kept assumptions); X-25 and X-26 marked
+  resolved; deviation log items 1-18 and 20-26 marked entered in Innoslate (reported by the team's
+  modeler); traceability row 27a for StR 5.2.3.2.
+- `e1520a8` prompt-log reviewers as the team assigned them (reviewer is never the author; Khai's
+  earlier reviews of entries 1-9 kept); licences read from the installed packages (Jinja2,
+  itsdangerous BSD-3-Clause; blinker MIT); LM Studio App Terms and privacy policy and the
+  Artificial Analysis Data Platform Terms v1.1 quoted; page footer gives the required attribution
+  and a non-endorsement line.
+- Verified: the named small test files only, with `nice` (for example `tests/test_rerun.py`,
+  `tests/test_risk_report.py`, the UI tests: all passed). The full suite runs in CI: on `main` the
+  only failures are the 4 reference-set tests that need LM Studio.
+- Corrections made in the session: an invented LM Studio terms URL was removed; wrong INT
+  references in the I² trace fixed; a test-file abbreviation in the traceability table fixed; an
+  early refusal to draft ADR text was withdrawn after the user reported that the professor allows
+  it.
+
+**Reviewed by:** Khai Xin Kuan (review pending).
+
+**Still open:**
+- A1: Artificial Analysis raw data in the public repository (Data Platform Terms 2.4); team
+  decision.
+- Innoslate item 19 and the ADR-0021 model corrections.
+- Licence pages for the Qwen model (S1) and the OpenAPI validators (S8).
 
 ---
