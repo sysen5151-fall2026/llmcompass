@@ -238,9 +238,11 @@ def analyze(out, sim_uc14_mean_s=None, refset_passed=None, resamples=2000, seed=
             "measured_phase_only_sum_mean_s": float(np.mean([per_run_sum[k] for k in order if phase[k] == "measured"]))
             if any(phase[k] == "measured" for k in order) else None}
     if sim_uc14_mean_s is not None:
-        dev = (sim_uc14_mean_s - uc14["sum_mean_s"]) / uc14["sum_mean_s"]
-        sim = {"simulated_mean_s": sim_uc14_mean_s, "relative_difference": dev, "pass": abs(dev) <= 0.25,
-               "relative_difference_vs_span": (sim_uc14_mean_s - uc14["span_mean_s"]) / uc14["span_mean_s"]}
+        # Basis fixed before the run: docs/ch14/verification-run/PRE-RUN-DECISIONS.md item 3 (elapsed span).
+        dev = (sim_uc14_mean_s - uc14["span_mean_s"]) / uc14["span_mean_s"]
+        sim = {"simulated_mean_s": sim_uc14_mean_s, "basis": "elapsed span", "relative_difference": dev,
+               "pass": abs(dev) <= 0.25,
+               "relative_difference_vs_sum": (sim_uc14_mean_s - uc14["sum_mean_s"]) / uc14["sum_mean_s"]}
     else:
         sim = {"simulated_mean_s": None, "pass": None, "status": "pending: team's Innoslate run"}
 
@@ -447,14 +449,15 @@ def report(res, texts):
           f"| Per request (attempt) | {u['per_request_mean_s']:.2f} | "
           f"{u['per_request_sd_s'] if u['per_request_sd_s'] is None else round(u['per_request_sd_s'], 2)} | - |", "",
           f"Value for the team's Innoslate UC.1.4 duration (measured, per comparison): Normal(mean "
-          f"{u['sum_mean_s']:.2f} s, SD {u['sum_sd_s']:.2f} s) on the sum basis; elapsed-span basis Normal("
-          f"{u['span_mean_s']:.2f} s, {u['span_sd_s']:.2f} s). The comparison below uses the sum basis.", ""]
+          f"{u['span_mean_s']:.2f} s, SD {u['span_sd_s']:.2f} s) on the elapsed-span basis, which the "
+          f"comparison below uses (PRE-RUN-DECISIONS.md item 3, fixed before the run); sum basis Normal("
+          f"{u['sum_mean_s']:.2f} s, {u['sum_sd_s']:.2f} s) for reference.", ""]
     if sim["simulated_mean_s"] is None:
         sim_line = "pending: team's Innoslate run"
     else:
-        sim_line = (f"simulated {sim['simulated_mean_s']:.2f} s vs measured {u['sum_mean_s']:.2f} s: "
-                    f"{sim['relative_difference'] * 100:+.1f}% ({sim['relative_difference_vs_span'] * 100:+.1f}% "
-                    f"against the elapsed span)")
+        sim_line = (f"simulated {sim['simulated_mean_s']:.2f} s vs measured {u['span_mean_s']:.2f} s (elapsed span): "
+                    f"{sim['relative_difference'] * 100:+.1f}% ({sim['relative_difference_vs_sum'] * 100:+.1f}% "
+                    f"against the summed call time)")
     p = v2["parts"]
     L += [f"Criterion (verbatim): {VR2_CRITERION}", "",
           f"- No request over 110 s: **{verdict(p['no_request_over_110s'])}** (max {v2['max_s']:.2f} s, "
@@ -496,8 +499,8 @@ def main(argv=None):
           f"{fmt_pct(v1['upper_bound_95'], 3)}; live part {verdict(v1['live_part_pass'])}, overall {verdict(v1['pass'])}")
     print(f"VR-2: n {v2['n_attempts']}, max {v2['max_s']:.2f} s, p95 {v2['p95_s_linear']:.2f} s, "
           f"P(T>110) {fmt_p(v2['lognormal']['p_over_110s'])}, max tokens {v2['completion_tokens']['max']}, "
-          f"UC.1.4/comparison {v2['uc14_per_comparison']['sum_mean_s']:.2f} s (SD "
-          f"{v2['uc14_per_comparison']['sum_sd_s']:.2f}); overall {verdict(v2['pass'])}")
+          f"UC.1.4/comparison elapsed {v2['uc14_per_comparison']['span_mean_s']:.2f} s (SD "
+          f"{v2['uc14_per_comparison']['span_sd_s']:.2f}); overall {verdict(v2['pass'])}")
     print(f"wrote {args.dir / 'analysis.md'}, analysis.json, response_times.png")
     return 0
 

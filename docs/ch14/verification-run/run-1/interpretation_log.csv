@@ -1,0 +1,181 @@
+run_id,phase,requirement_id,attempt,seconds,outcome,t_entry_utc,http_s,http_status,runtime_error,prompt_tokens,completion_tokens,finish_reason,validation_status,n_criteria,no_suitable_proxy,problem,request_outcome,vr1_failure,response_model
+-1,warmup,REQ-1,1,22.215471,invalid (re-sent),2026-12-08T03:47:09.803276+00:00,22.213944,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-1,2,10.007920,retried: valid or interpretation_failed,2026-12-08T03:47:32.019355+00:00,10.005820,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-2,1,27.046877,valid,2026-12-08T03:47:09.803405+00:00,27.044718,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-3,1,21.287200,valid,2026-12-08T03:47:09.803561+00:00,21.285575,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-4,1,15.760501,valid,2026-12-08T03:47:09.803652+00:00,15.756796,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-5,1,14.732039,valid,2026-12-08T03:47:25.567469+00:00,14.729487,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-6,1,18.249711,valid,2026-12-08T03:47:31.091882+00:00,18.247313,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-7,1,9.262311,valid,2026-12-08T03:47:36.851429+00:00,9.259398,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+-1,warmup,REQ-8,1,6.929631,valid,2026-12-08T03:47:40.300282+00:00,6.927381,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+1,measured,REQ-1,1,15.281537,invalid (re-sent),2026-12-08T03:47:49.404154+00:00,15.279946,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+1,measured,REQ-1,2,9.505026,retried: valid or interpretation_failed,2026-12-08T03:48:04.686405+00:00,9.502614,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+1,measured,REQ-2,1,20.371341,valid,2026-12-08T03:47:49.404260+00:00,20.370380,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+1,measured,REQ-3,1,14.291658,valid,2026-12-08T03:47:49.404367+00:00,14.290709,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+1,measured,REQ-4,1,8.961505,valid,2026-12-08T03:47:49.404539+00:00,8.960302,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+1,measured,REQ-5,1,13.879672,valid,2026-12-08T03:47:58.366580+00:00,13.878433,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+1,measured,REQ-6,1,18.571893,valid,2026-12-08T03:48:03.696585+00:00,18.569959,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+1,measured,REQ-7,1,8.820598,valid,2026-12-08T03:48:09.776318+00:00,8.817985,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+1,measured,REQ-8,1,7.488854,valid,2026-12-08T03:48:12.247148+00:00,7.486847,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+2,measured,REQ-1,1,15.910875,invalid (re-sent),2026-12-08T03:48:22.294587+00:00,15.908554,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+2,measured,REQ-1,2,9.490375,retried: valid or interpretation_failed,2026-12-08T03:48:38.206279+00:00,9.487596,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+2,measured,REQ-2,1,21.001244,valid,2026-12-08T03:48:22.294668+00:00,21.000013,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+2,measured,REQ-3,1,14.831798,valid,2026-12-08T03:48:22.294748+00:00,14.830064,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+2,measured,REQ-4,1,9.014839,valid,2026-12-08T03:48:22.294794+00:00,9.013785,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+2,measured,REQ-5,1,14.325823,valid,2026-12-08T03:48:31.310375+00:00,14.322966,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+2,measured,REQ-6,1,18.410093,valid,2026-12-08T03:48:37.127478+00:00,18.405648,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+2,measured,REQ-7,1,8.788113,valid,2026-12-08T03:48:43.296631+00:00,8.786459,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+2,measured,REQ-8,1,7.594586,valid,2026-12-08T03:48:45.637412+00:00,7.592538,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+3,measured,REQ-1,1,16.163776,invalid (re-sent),2026-12-08T03:48:55.567750+00:00,16.161831,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+3,measured,REQ-1,2,9.085684,retried: valid or interpretation_failed,2026-12-08T03:49:11.732191+00:00,9.083794,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+3,measured,REQ-2,1,20.871757,valid,2026-12-08T03:48:55.567832+00:00,20.870061,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+3,measured,REQ-3,1,15.149206,valid,2026-12-08T03:48:55.567933+00:00,15.147470,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+3,measured,REQ-4,1,9.260028,valid,2026-12-08T03:48:55.568015+00:00,9.258145,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+3,measured,REQ-5,1,14.056660,valid,2026-12-08T03:49:04.829291+00:00,14.052877,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+3,measured,REQ-6,1,18.119126,valid,2026-12-08T03:49:10.718450+00:00,18.115923,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+3,measured,REQ-7,1,8.681546,valid,2026-12-08T03:49:16.440819+00:00,8.677731,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+3,measured,REQ-8,1,7.517309,valid,2026-12-08T03:49:18.886371+00:00,7.515402,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+4,measured,REQ-1,1,15.057279,invalid (re-sent),2026-12-08T03:49:28.991129+00:00,15.052165,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+4,measured,REQ-1,2,9.483932,retried: valid or interpretation_failed,2026-12-08T03:49:44.049182+00:00,9.479276,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+4,measured,REQ-2,1,20.112214,valid,2026-12-08T03:49:28.991289+00:00,20.109421,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+4,measured,REQ-3,1,14.022768,valid,2026-12-08T03:49:28.991363+00:00,14.017090,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+4,measured,REQ-4,1,8.412184,valid,2026-12-08T03:49:28.991423+00:00,8.405625,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+4,measured,REQ-5,1,14.167737,valid,2026-12-08T03:49:37.406522+00:00,14.165797,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+4,measured,REQ-6,1,18.811789,valid,2026-12-08T03:49:43.015738+00:00,18.809801,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+4,measured,REQ-7,1,9.043017,valid,2026-12-08T03:49:49.104062+00:00,9.033113,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+4,measured,REQ-8,1,7.850368,valid,2026-12-08T03:49:51.575239+00:00,7.846158,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+5,measured,REQ-1,1,15.062494,invalid (re-sent),2026-12-08T03:50:01.862520+00:00,15.061240,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+5,measured,REQ-1,2,8.976785,retried: valid or interpretation_failed,2026-12-08T03:50:16.925237+00:00,8.975821,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+5,measured,REQ-2,1,19.645030,valid,2026-12-08T03:50:01.862607+00:00,19.643247,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+5,measured,REQ-3,1,14.154809,valid,2026-12-08T03:50:01.862683+00:00,14.153165,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+5,measured,REQ-4,1,8.788763,valid,2026-12-08T03:50:01.862743+00:00,8.786986,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+5,measured,REQ-5,1,13.289907,valid,2026-12-08T03:50:10.652192+00:00,13.288160,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+5,measured,REQ-6,1,18.127736,valid,2026-12-08T03:50:16.018748+00:00,18.125554,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+5,measured,REQ-7,1,8.725845,valid,2026-12-08T03:50:21.508499+00:00,8.723754,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+5,measured,REQ-8,1,7.648947,valid,2026-12-08T03:50:23.942606+00:00,7.647109,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+6,measured,REQ-1,1,15.022710,invalid (re-sent),2026-12-08T03:50:34.187328+00:00,15.021299,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+6,measured,REQ-1,2,9.467483,retried: valid or interpretation_failed,2026-12-08T03:50:49.210280+00:00,9.466534,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+6,measured,REQ-2,1,20.015245,valid,2026-12-08T03:50:34.187463+00:00,20.012911,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+6,measured,REQ-3,1,14.094225,valid,2026-12-08T03:50:34.187559+00:00,14.092099,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+6,measured,REQ-4,1,8.955018,valid,2026-12-08T03:50:34.187632+00:00,8.952348,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+6,measured,REQ-5,1,13.513743,valid,2026-12-08T03:50:43.144289+00:00,13.512141,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+6,measured,REQ-6,1,17.892143,valid,2026-12-08T03:50:48.282362+00:00,17.890714,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+6,measured,REQ-7,1,8.609794,valid,2026-12-08T03:50:54.203411+00:00,8.608296,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+6,measured,REQ-8,1,7.303551,valid,2026-12-08T03:50:56.658389+00:00,7.302723,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+7,measured,REQ-1,1,14.320007,invalid (re-sent),2026-12-08T03:51:06.204506+00:00,14.318812,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+7,measured,REQ-1,2,8.837820,retried: valid or interpretation_failed,2026-12-08T03:51:20.524834+00:00,8.836347,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+7,measured,REQ-2,1,18.841183,valid,2026-12-08T03:51:06.204610+00:00,18.840286,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+7,measured,REQ-3,1,13.394352,valid,2026-12-08T03:51:06.204796+00:00,13.392873,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+7,measured,REQ-4,1,8.003734,valid,2026-12-08T03:51:06.204937+00:00,8.002733,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+7,measured,REQ-5,1,13.158834,valid,2026-12-08T03:51:14.208902+00:00,13.157464,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+7,measured,REQ-6,1,17.510447,valid,2026-12-08T03:51:19.599841+00:00,17.509500,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+7,measured,REQ-7,1,8.872179,valid,2026-12-08T03:51:25.046263+00:00,8.870718,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+7,measured,REQ-8,1,7.662992,valid,2026-12-08T03:51:27.368488+00:00,7.661265,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+8,measured,REQ-1,1,14.397644,invalid (re-sent),2026-12-08T03:51:37.138037+00:00,14.396731,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+8,measured,REQ-1,2,8.371145,retried: valid or interpretation_failed,2026-12-08T03:51:51.535986+00:00,8.370009,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+8,measured,REQ-2,1,18.822488,valid,2026-12-08T03:51:37.138108+00:00,18.821094,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+8,measured,REQ-3,1,13.517063,valid,2026-12-08T03:51:37.138203+00:00,13.515673,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+8,measured,REQ-4,1,8.297628,valid,2026-12-08T03:51:37.138330+00:00,8.295953,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+8,measured,REQ-5,1,12.681102,valid,2026-12-08T03:51:45.437174+00:00,12.679633,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+8,measured,REQ-6,1,16.320425,valid,2026-12-08T03:51:50.655921+00:00,16.318702,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+8,measured,REQ-7,1,7.909307,valid,2026-12-08T03:51:55.961019+00:00,7.908437,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+8,measured,REQ-8,1,6.842839,valid,2026-12-08T03:51:58.118540+00:00,6.842077,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+9,measured,REQ-1,1,13.739925,invalid (re-sent),2026-12-08T03:52:06.997934+00:00,13.739385,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+9,measured,REQ-1,2,8.378794,retried: valid or interpretation_failed,2026-12-08T03:52:20.738037+00:00,8.377911,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+9,measured,REQ-2,1,18.165952,valid,2026-12-08T03:52:06.998001+00:00,18.164992,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+9,measured,REQ-3,1,12.851364,valid,2026-12-08T03:52:06.998187+00:00,12.850724,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+9,measured,REQ-4,1,7.897301,valid,2026-12-08T03:52:06.998426+00:00,7.896130,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+9,measured,REQ-5,1,12.430399,valid,2026-12-08T03:52:14.896448+00:00,12.428684,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+9,measured,REQ-6,1,16.256828,valid,2026-12-08T03:52:19.849899+00:00,16.255768,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+9,measured,REQ-7,1,7.918843,valid,2026-12-08T03:52:25.164220+00:00,7.918089,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+9,measured,REQ-8,1,6.846501,valid,2026-12-08T03:52:27.327098+00:00,6.845707,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+10,measured,REQ-1,1,13.671022,invalid (re-sent),2026-12-08T03:52:36.128595+00:00,13.670073,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+10,measured,REQ-1,2,8.470444,retried: valid or interpretation_failed,2026-12-08T03:52:49.799961+00:00,8.468760,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+10,measured,REQ-2,1,18.102296,valid,2026-12-08T03:52:36.128668+00:00,18.101206,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+10,measured,REQ-3,1,12.793591,valid,2026-12-08T03:52:36.128911+00:00,12.790159,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+10,measured,REQ-4,1,7.803250,valid,2026-12-08T03:52:36.129517+00:00,7.802530,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+10,measured,REQ-5,1,12.513225,valid,2026-12-08T03:52:43.933340+00:00,12.510939,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+10,measured,REQ-6,1,16.936098,valid,2026-12-08T03:52:48.924806+00:00,16.934445,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+10,measured,REQ-7,1,8.398773,valid,2026-12-08T03:52:54.231700+00:00,8.396206,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+10,measured,REQ-8,1,7.287611,valid,2026-12-08T03:52:56.447644+00:00,7.285697,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+11,measured,REQ-1,1,13.923515,invalid (re-sent),2026-12-08T03:53:05.890344+00:00,13.921840,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+11,measured,REQ-1,2,8.420995,retried: valid or interpretation_failed,2026-12-08T03:53:19.814040+00:00,8.420156,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+11,measured,REQ-2,1,18.321785,valid,2026-12-08T03:53:05.890429+00:00,18.320303,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+11,measured,REQ-3,1,13.042932,valid,2026-12-08T03:53:05.890571+00:00,13.041379,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+11,measured,REQ-4,1,8.087543,valid,2026-12-08T03:53:05.891103+00:00,8.085880,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+11,measured,REQ-5,1,12.387889,valid,2026-12-08T03:53:13.979388+00:00,12.385910,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+11,measured,REQ-6,1,16.286557,valid,2026-12-08T03:53:18.933729+00:00,16.285524,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+11,measured,REQ-7,1,7.990131,valid,2026-12-08T03:53:24.212627+00:00,7.989252,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+11,measured,REQ-8,1,6.917589,valid,2026-12-08T03:53:26.367523+00:00,6.916695,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+12,measured,REQ-1,1,13.708876,invalid (re-sent),2026-12-08T03:53:35.245432+00:00,13.707723,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+12,measured,REQ-1,2,10.332332,retried: valid or interpretation_failed,2026-12-08T03:53:48.954677+00:00,10.331060,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+12,measured,REQ-2,1,19.182570,valid,2026-12-08T03:53:35.245505+00:00,19.172971,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+12,measured,REQ-3,1,12.794216,valid,2026-12-08T03:53:35.245634+00:00,12.792727,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+12,measured,REQ-4,1,7.787313,valid,2026-12-08T03:53:35.245752+00:00,7.786269,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+12,measured,REQ-5,1,14.311217,valid,2026-12-08T03:53:43.033291+00:00,14.308822,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+12,measured,REQ-6,1,18.552735,valid,2026-12-08T03:53:48.041487+00:00,18.550905,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+12,measured,REQ-7,1,9.182203,valid,2026-12-08T03:53:54.435521+00:00,9.173160,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+12,measured,REQ-8,1,7.202181,valid,2026-12-08T03:53:57.346468+00:00,7.198702,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+13,measured,REQ-1,1,14.130175,invalid (re-sent),2026-12-08T03:54:06.622598+00:00,14.129305,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+13,measured,REQ-1,2,8.425661,retried: valid or interpretation_failed,2026-12-08T03:54:20.752955+00:00,8.424763,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+13,measured,REQ-2,1,18.548373,valid,2026-12-08T03:54:06.622730+00:00,18.546865,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+13,measured,REQ-3,1,13.234493,valid,2026-12-08T03:54:06.622925+00:00,13.233513,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+13,measured,REQ-4,1,8.194676,valid,2026-12-08T03:54:06.623051+00:00,8.193022,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+13,measured,REQ-5,1,12.549847,valid,2026-12-08T03:54:14.819794+00:00,12.547592,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+13,measured,REQ-6,1,16.499594,valid,2026-12-08T03:54:19.857767+00:00,16.498734,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+13,measured,REQ-7,1,8.018437,valid,2026-12-08T03:54:25.171368+00:00,8.017562,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+13,measured,REQ-8,1,6.954033,valid,2026-12-08T03:54:27.369981+00:00,6.953234,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+14,measured,REQ-1,1,13.836714,invalid (re-sent),2026-12-08T03:54:36.378784+00:00,13.835765,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+14,measured,REQ-1,2,8.453073,retried: valid or interpretation_failed,2026-12-08T03:54:50.215666+00:00,8.452251,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+14,measured,REQ-2,1,18.280977,valid,2026-12-08T03:54:36.378906+00:00,18.280124,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+14,measured,REQ-3,1,12.944997,valid,2026-12-08T03:54:36.378981+00:00,12.944045,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+14,measured,REQ-4,1,7.984137,valid,2026-12-08T03:54:36.379110+00:00,7.983024,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+14,measured,REQ-5,1,12.514803,valid,2026-12-08T03:54:44.363450+00:00,12.513730,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+14,measured,REQ-6,1,16.337657,valid,2026-12-08T03:54:49.324243+00:00,16.336776,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+14,measured,REQ-7,1,7.972705,valid,2026-12-08T03:54:54.660401+00:00,7.971710,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+14,measured,REQ-8,1,6.843786,valid,2026-12-08T03:54:56.878502+00:00,6.842569,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+15,measured,REQ-1,1,13.799603,invalid (re-sent),2026-12-08T03:55:05.678275+00:00,13.798722,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+15,measured,REQ-1,2,8.423460,retried: valid or interpretation_failed,2026-12-08T03:55:19.478050+00:00,8.422655,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+15,measured,REQ-2,1,18.221123,valid,2026-12-08T03:55:05.678371+00:00,18.219854,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+15,measured,REQ-3,1,12.916537,valid,2026-12-08T03:55:05.678458+00:00,12.915519,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+15,measured,REQ-4,1,7.955772,valid,2026-12-08T03:55:05.678723+00:00,7.954378,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+15,measured,REQ-5,1,12.429036,valid,2026-12-08T03:55:13.635290+00:00,12.427526,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+15,measured,REQ-6,1,16.281467,valid,2026-12-08T03:55:18.595370+00:00,16.280529,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+15,measured,REQ-7,1,7.895430,valid,2026-12-08T03:55:23.899780+00:00,7.894686,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+15,measured,REQ-8,1,6.841837,valid,2026-12-08T03:55:26.064554+00:00,6.840964,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+16,measured,REQ-1,1,13.825692,invalid (re-sent),2026-12-08T03:55:34.897965+00:00,13.824522,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+16,measured,REQ-1,2,8.902305,retried: valid or interpretation_failed,2026-12-08T03:55:48.723854+00:00,8.901162,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+16,measured,REQ-2,1,18.402725,valid,2026-12-08T03:55:34.898104+00:00,18.401407,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+16,measured,REQ-3,1,12.946906,valid,2026-12-08T03:55:34.898226+00:00,12.945812,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+16,measured,REQ-4,1,7.977108,valid,2026-12-08T03:55:34.898419+00:00,7.975671,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+16,measured,REQ-5,1,12.833438,valid,2026-12-08T03:55:42.876234+00:00,12.831840,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+16,measured,REQ-6,1,17.509011,valid,2026-12-08T03:55:47.845484+00:00,17.507642,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+16,measured,REQ-7,1,8.784777,valid,2026-12-08T03:55:53.301222+00:00,8.780591,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+16,measured,REQ-8,1,7.530943,valid,2026-12-08T03:55:55.710178+00:00,7.529499,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+17,measured,REQ-1,1,14.049248,invalid (re-sent),2026-12-08T03:56:05.375874+00:00,14.048269,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+17,measured,REQ-1,2,8.950174,retried: valid or interpretation_failed,2026-12-08T03:56:19.425343+00:00,8.949321,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+17,measured,REQ-2,1,18.811682,valid,2026-12-08T03:56:05.375973+00:00,18.810278,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+17,measured,REQ-3,1,13.100660,valid,2026-12-08T03:56:05.376044+00:00,13.099091,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+17,measured,REQ-4,1,7.976785,valid,2026-12-08T03:56:05.376084+00:00,7.975553,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+17,measured,REQ-5,1,13.143322,valid,2026-12-08T03:56:13.353811+00:00,13.141946,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+17,measured,REQ-6,1,17.310935,valid,2026-12-08T03:56:18.477317+00:00,17.309843,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+17,measured,REQ-7,1,8.483219,valid,2026-12-08T03:56:24.188123+00:00,8.482180,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+17,measured,REQ-8,1,7.283581,valid,2026-12-08T03:56:26.497577+00:00,7.282496,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+18,measured,REQ-1,1,13.681685,invalid (re-sent),2026-12-08T03:56:35.810453+00:00,13.681018,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+18,measured,REQ-1,2,8.639283,retried: valid or interpretation_failed,2026-12-08T03:56:49.492339+00:00,8.638615,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+18,measured,REQ-2,1,18.356378,valid,2026-12-08T03:56:35.810529+00:00,18.355331,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+18,measured,REQ-3,1,12.803260,valid,2026-12-08T03:56:35.810623+00:00,12.801929,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+18,measured,REQ-4,1,7.806855,valid,2026-12-08T03:56:35.810772+00:00,7.806075,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+18,measured,REQ-5,1,12.722208,valid,2026-12-08T03:56:43.617827+00:00,12.720611,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+18,measured,REQ-6,1,16.599864,valid,2026-12-08T03:56:48.614567+00:00,16.596418,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+18,measured,REQ-7,1,7.945688,valid,2026-12-08T03:56:54.167392+00:00,7.944749,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+18,measured,REQ-8,1,6.866260,valid,2026-12-08T03:56:56.340380+00:00,6.864792,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+19,measured,REQ-1,1,14.162589,invalid (re-sent),2026-12-08T03:57:05.235706+00:00,14.161895,200,,517,212,stop,retry,0,0,unit '%' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+19,measured,REQ-1,2,9.185144,retried: valid or interpretation_failed,2026-12-08T03:57:19.398753+00:00,9.183177,200,,564,130,stop,interpretation_failed,0,0,unit 'index' is not the unit of aa_omniscience_index ('index (-100 to 100)'),neither,1,qwen2.5-7b-instruct-1m
+19,measured,REQ-2,1,19.386836,valid,2026-12-08T03:57:05.235793+00:00,19.384422,200,,523,281,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+19,measured,REQ-3,1,13.185195,valid,2026-12-08T03:57:05.235880+00:00,13.183516,200,,514,199,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+19,measured,REQ-4,1,7.888417,valid,2026-12-08T03:57:05.235958+00:00,7.886790,200,,516,119,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+19,measured,REQ-5,1,13.659703,valid,2026-12-08T03:57:13.125344+00:00,13.657646,200,,497,195,stop,proposed,2,0,,criterion,0,qwen2.5-7b-instruct-1m
+19,measured,REQ-6,1,17.526053,valid,2026-12-08T03:57:18.421684+00:00,17.524413,200,,500,290,stop,proposed,3,0,,criterion,0,qwen2.5-7b-instruct-1m
+19,measured,REQ-7,1,8.096512,valid,2026-12-08T03:57:24.624651+00:00,8.094672,200,,492,128,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m
+19,measured,REQ-8,1,7.044804,valid,2026-12-08T03:57:26.785845+00:00,7.043761,200,,496,113,stop,proposed,1,0,,criterion,0,qwen2.5-7b-instruct-1m

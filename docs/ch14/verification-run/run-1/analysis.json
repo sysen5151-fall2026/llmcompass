@@ -1,0 +1,182 @@
+{
+  "generated_utc": "2026-12-08T04:00:41.837591+00:00",
+  "dir": "docs/ch14/verification-run/run-1",
+  "run": {
+    "start_wall": "2026-12-08T03:47:09.732461+00:00",
+    "end_wall": "2026-12-08T03:57:35.973764+00:00",
+    "git_commit": "e2c2c825e2b638176733888d7ec527b45f17afce",
+    "git_dirty_paths": [],
+    "llm_model": "qwen2.5-7b-instruct-1m",
+    "llm_runtime_url": "http://127.0.0.1:1234/v1",
+    "runtime_models": {
+      "models": [
+        "qwen2.5-7b-instruct-1m",
+        "text-embedding-nomic-embed-text-v1.5"
+      ]
+    },
+    "llm_concurrent_requests": "4",
+    "runtime_config": {
+      "base_url": "http://127.0.0.1:1234/v1",
+      "model": "qwen2.5-7b-instruct-1m",
+      "timeout_s": 110.0,
+      "max_tokens": 512,
+      "temperature": 0,
+      "seed": 5151,
+      "concurrent_requests": 4
+    },
+    "text_file": "/Users/kuankhaixin/sysen5151/llmcompass/docs/ch14/verification-run/vr1_requirements.txt",
+    "text_file_sha256": "ad2ae5d8605e30b636b12465d02a29a3c0f7593f9414458c5300bde5fdedb8de",
+    "runs": 19,
+    "warmup": 1,
+    "fake_runtime": false,
+    "benchmark_source": "api",
+    "snapshot_db_mtime": "2026-12-08T03:46:59.015643+00:00"
+  },
+  "vr1": {
+    "n_requests": 160,
+    "outcomes": {
+      "neither": 20,
+      "criterion": 140
+    },
+    "failures": 20,
+    "failed_requests": [
+      "run -1 REQ-1",
+      "run 1 REQ-1",
+      "run 2 REQ-1",
+      "run 3 REQ-1",
+      "run 4 REQ-1",
+      "run 5 REQ-1",
+      "run 6 REQ-1",
+      "run 7 REQ-1",
+      "run 8 REQ-1",
+      "run 9 REQ-1",
+      "run 10 REQ-1",
+      "run 11 REQ-1",
+      "run 12 REQ-1",
+      "run 13 REQ-1",
+      "run 14 REQ-1",
+      "run 15 REQ-1",
+      "run 16 REQ-1",
+      "run 17 REQ-1",
+      "run 18 REQ-1",
+      "run 19 REQ-1"
+    ],
+    "upper_bound_95": 0.17643631082211547,
+    "per_requirement": {
+      "REQ-1": {
+        "neither": 20
+      },
+      "REQ-2": {
+        "criterion": 20
+      },
+      "REQ-3": {
+        "criterion": 20
+      },
+      "REQ-4": {
+        "criterion": 20
+      },
+      "REQ-5": {
+        "criterion": 20
+      },
+      "REQ-6": {
+        "criterion": 20
+      },
+      "REQ-7": {
+        "criterion": 20
+      },
+      "REQ-8": {
+        "criterion": 20
+      }
+    },
+    "strict_per_attempt": {
+      "n_attempts": 180,
+      "rejected": 40,
+      "upper_bound_95": 0.2792393070088217
+    },
+    "live_part_pass": false,
+    "refset_tests_passed": 4,
+    "refset_pass": true,
+    "pass": false
+  },
+  "vr2": {
+    "n_attempts": 180,
+    "mean_s": 12.465087400000003,
+    "median_s": 12.818349,
+    "p95_s_linear": 19.399745699999993,
+    "p95_s_nearest_rank": 19.386836,
+    "max_s": 27.046877,
+    "max_at": {
+      "run_id": "-1",
+      "requirement_id": "REQ-2",
+      "attempt": "1"
+    },
+    "n_over_110s": 0,
+    "n_timeouts": 0,
+    "lognormal": {
+      "mu": 2.46286544996415,
+      "sigma": 0.34758698364693386,
+      "p_over_110s": 6.070138638938115e-11,
+      "p_over_110s_95ci": [
+        3.1609192874692584e-13,
+        3.110412971730726e-09
+      ],
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 5151
+    },
+    "completion_tokens": {
+      "max": 290,
+      "mean": 185.22222222222223,
+      "n_over_512": 0,
+      "n_missing": 0,
+      "n_attempts_without_reply": 0,
+      "n_finish_reason_length": 0
+    },
+    "prompt_tokens_max": 564,
+    "response_models": [
+      "qwen2.5-7b-instruct-1m"
+    ],
+    "http_round_trip_max_s": 27.044718,
+    "first_run": {
+      "run_id": "-1",
+      "phase": "warmup",
+      "n_attempts": 9,
+      "mean_s": 16.16574011111111,
+      "max_s": 27.046877,
+      "other_runs_mean_s": 12.270316204678362
+    },
+    "first_request": {
+      "run_id": "-1",
+      "requirement_id": "REQ-1",
+      "attempt": "1",
+      "seconds": "22.215471",
+      "t_entry_utc": "2026-12-08T03:47:09.803276+00:00",
+      "completion_tokens": "212"
+    },
+    "uc14_per_comparison": {
+      "n_runs": 20,
+      "sum_mean_s": 112.1857866,
+      "sum_sd_s": 9.307908037980013,
+      "sum_min_s": 104.485907,
+      "sum_max_s": 145.491661,
+      "span_mean_s": 31.274350841500006,
+      "span_sd_s": 2.423234556348477,
+      "per_request_mean_s": 12.465087400000003,
+      "per_request_sd_s": 4.331016209702488,
+      "first_run_sum_s": 145.491661,
+      "first_run_span_s": 39.538306333,
+      "measured_phase_only_sum_mean_s": 110.43284584210527
+    },
+    "simulation": {
+      "simulated_mean_s": null,
+      "pass": null,
+      "status": "pending: team's Innoslate run"
+    },
+    "parts": {
+      "no_request_over_110s": true,
+      "p_over_le_0.1pct": true,
+      "no_response_over_512_tokens": true,
+      "simulated_within_25pct": null
+    },
+    "pass": null
+  }
+}

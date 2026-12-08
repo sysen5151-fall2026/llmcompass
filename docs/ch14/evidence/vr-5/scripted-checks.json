@@ -1,0 +1,40 @@
+{
+  "post_status": 200,
+  "post_s": 6.86,
+  "confirm_status": 200,
+  "confirm_s": 0.03,
+  "record_id": "REC-caa71c9094b243b39cd33e7a0c4795b4",
+  "download_link": "/records/REC-caa71c9094b243b39cd33e7a0c4795b4/download",
+  "page_checks": {
+    "stated requirements": true,
+    "criteria mapping": true,
+    "weights": true,
+    "evidence with provenance": true,
+    "ranking": true,
+    "sensitivity": true
+  },
+  "download_status": 200,
+  "download_type": "application/json",
+  "download_disposition": "attachment; filename=\"decision-record-REC-caa71c9094b243b39cd33e7a0c4795b4.json\"",
+  "json_sections_present_nonempty": {
+    "requirements": true,
+    "criteria_mapping": true,
+    "weights": true,
+    "evidence": true,
+    "ranking": true,
+    "sensitivity": true
+  },
+  "json_selected_model": null,
+  "evidence_items": 33,
+  "evidence_with_source_and_date": 33,
+  "ranking": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5",
+    "claude-fable-5-1"
+  ],
+  "n_criteria": 2,
+  "weights": {
+    "REQ-1:CRI-1": 1.0,
+    "REQ-1:CRI-2": 1.0
+  }
+}
