@@ -2072,3 +2072,82 @@ the result page) and to push.
 - `backup/risk-report-adr0013` is local only.
 
 ---
+
+## 2026-12-07 — KhaiXin30 — Claude Code
+
+**Prompt:** Continued after the morning entry. Decided three open items:
+- **Export:** build it, not drop it. It is planned in the OpsCon and `docs/context.md` but had
+  no StR.
+- **SPEC 5 Q2:** option A, price sensitivity.
+- **SPEC 5 Q12:** swap SCENARIO_01 to live metrics and update its expected output.
+
+Then asked to push, for step-by-step Innoslate instructions for the new items, and to mark them
+entered today.
+
+**Output:**
+- **Export (StR 5.1.3.4, SN-TL-09; ADR-0022):**
+  - `SPEC.md`: new StR 5.1.3.4, and the export part of §5 Q3 answered.
+  - `backend/app.py`: GET `/records/<record_id>/download` returns the stored record unchanged as
+    a JSON attachment via `retrieve_decision_record`; unknown or malformed IDs give 404.
+  - `backend/templates/result.html`: a download link by the Record ID.
+  - No contract change: the contract covers internal interfaces only. No new IDEF0 arrow:
+    UC.1.19 uses the existing Decision record output (SR 1.2.2).
+  - `docs/route-table.md`, `README.md`, `docs/ch13/stubs-and-unbuilt.md` (ST-2) updated.
+- **SCENARIO_01 on live metrics (SPEC 5 Q12; ADR-0023):**
+  - `sample_data/scenario_criteria.json`: `factual_reliability` now uses `intelligence_index`,
+    and `long_context_reasoning` uses `context_window`.
+  - `sample_data/expected_outputs.json`: SCENARIO_01 rewritten first, so the tests were red
+    before the swap. The order is now Sonnet, Fable, Haiku, with confidence "moderate" and the
+    stand-in metrics named in its limitations (deviation log T-13).
+  - `sample_data/benchmark_map.json`: notes updated. The two dropped metrics stay on the known
+    list for file mode.
+- **Price sensitivity (StR 5.2.5.1, SN-PO-05; SPEC 5 Q2; ADR-0024):**
+  - `SPEC.md`: new StR 5.2.5.1, and a note that usage volume cannot change the ranking.
+  - `contracts/api-v1.yaml` v1.9.0 A52: the finding gains `price_method` and
+    `price_unstable_pairs`. Stubs regenerated.
+  - `analyze_ranking_sensitivity.py`: multiplies each ranked model's input or output price by
+    the policy factors, one at a time. It re-normalizes with F.1.4's normalization and reports
+    the pairs that flip.
+  - `result.html`: a "Price sensitivity" note (close positions, stable, or not applicable). The
+    stored record keeps the result in its sensitivity section.
+  - On the local 14-model data with a cost-only criterion: no weight flips, 3 price flips.
+- **Tests, written first and seen red:**
+  - `tests/test_mapping_review_ui.py`: download returns the stored record unchanged, 404 cases,
+    price note shown and stored.
+  - `tests/test_product_owner.py`: price pairs match re-ranking by hand on a fixture with one
+    known pair, follow the policy factors, and are empty with no price criterion.
+  - Two slips in my own uncommitted tests were fixed before commit: a wrong key name
+    (`collected_at`, which should be `collection_date`) and a self-comparing assertion.
+- **Push collision:**
+  - The teammate had pushed ADR-0015 to ADR-0021, so mine were renumbered 0022 to 0024 before
+    pushing. My commits were replayed on top as patches, and only my own lines were renumbered
+    (checked).
+  - Conflicts in `docs/deviation-log.md` and `docs/ch13/stubs-and-unbuilt.md` were resolved by
+    keeping her "Entered in Innoslate" marks and her ST-6 row.
+- **Teammate's ADR-0021 and `docs/ch13/divergence-inventory.md`:** "superseded by ADR-0022 to
+  ADR-0024" pointers added on X-21 (export) and the SPEC §5 row. The rows were not rewritten.
+- `docs/deviation-log.md`:
+  - Innoslate items 27 (StR 5.1.3.4; UC.1.19 to the existing Decision record) and 28
+    (StR 5.2.5.1) added;
+  - both marked "Entered in Innoslate 2026-12-07" at the user's word;
+  - T-13 added;
+  - item 15 notes Q12 decided.
+- `docs/PLAN.md`, `docs/traceability.md`: a plan section and rows for each.
+- Verified:
+  - `.venv/bin/python -m pytest -q`: 407 passed, 1 xfailed, after the merge with the teammate's
+    commits.
+  - `contracts/generate_stubs.py --check` and `check_conformance.py` conform (v1.9.0).
+- Housekeeping: local branches `backup/risk-report-adr0013` and `backup/before-renumber`
+  deleted.
+
+**Still open:**
+- Tell the teammate:
+  - ADR-0021's X-21 and Q2/Q12 rows are superseded;
+  - if UC.1.19 was marked "not built" in Innoslate, remove the mark.
+- The price check does not re-apply hard constraints (ADR-0024).
+- SCENARIO_01's stand-in metrics are weak (ADR-0023).
+- Not shown on a page yet: trade-off summaries, monthly cost and over-capability (ST-6).
+- Not built: UC.1.17 select a model (ST-1).
+- Accept/reject/amend still has no StR (SPEC 5 Q3).
+
+---
