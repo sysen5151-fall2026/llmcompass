@@ -316,3 +316,14 @@ def test_SR_2_1_3_reply_without_model_field_is_accepted(recording_runtime):
     # PLAN C.8 adapter / ADR-0009 -- a reply with no `model` field is accepted as before
     recording_runtime["reply_model"] = None
     assert f8.propose_criteria(interpretation_request=_REQUEST) == _PROPOSAL
+
+
+def test_api_host_comes_from_the_manual_entry_host(fake_sources, monkeypatch):
+    # SPEC 2 api_host (ADR-0014, contract A51): the manual entry's host, absent when it has none
+    manual = json.loads((Path(__file__).resolve().parents[1] / "sample_data" / "manual_entries.json").read_text())["models"]
+    assert f7.refresh_model_data()["status"] == "ok"
+    for c in f7.provide_model_data(data_request={"models": "all", "metrics": []}):
+        assert c.get("api_host") == manual.get(c["model_id"], {}).get("host"), c["model_id"]
+    monkeypatch.setenv("BENCHMARK_SOURCE", "file")  # the prototype catalog too
+    for c in f7.provide_model_data(data_request={"models": "all", "metrics": []}):
+        assert c.get("api_host") == manual.get(c["model_id"], {}).get("host"), c["model_id"]

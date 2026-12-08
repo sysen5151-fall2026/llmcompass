@@ -19,9 +19,11 @@ from conftest import candidate, figure, impl
 TODAY = date(2026, 12, 7)
 
 
-def _with_vendor(model_id, vendor, retirement=None):
+def _with_vendor(model_id, vendor, retirement=None, api_host="Example API"):
     c = candidate(model_id, 1.0, 2.0, 100_000, 80.0, ["US"])
     c["vendor"] = vendor
+    if api_host is not None:  # a hosted API model (SPEC 2 api_host; ADR-0014, deviation log T-12)
+        c["api_host"] = api_host
     if retirement is not None:
         c["deprecation_date"] = figure(retirement, "date")
     return c
@@ -101,3 +103,29 @@ def test_5_2_3_1_past_retirement_date_is_not_reported_as_retired():
     assert report["deprecation_risk"] == "high"
     assert "retired this model" not in report["basis"]["deprecation_risk"]
     assert "2026-11-01" in report["basis"]["deprecation_risk"]
+
+
+# ADR-0014 (option A, SPEC 5 Q8): switching cost is medium for a hosted API model (one with an
+# api_host), unknown for a model with none; the basis never claims a hosted service it lacks.
+
+def test_5_2_3_1_switching_cost_follows_the_hosted_api_rule():
+    risk_report = impl("provide_llm_selection_decision_support", "risk_report")
+    hosted = risk_report(_with_vendor("h", "H", api_host="H Cloud API"), today=TODAY)
+    assert hosted["switching_cost"] == "medium"
+    assert "H Cloud API" in hosted["basis"]["switching_cost"]
+    own = risk_report(_with_vendor("o", "O", api_host=None), today=TODAY)
+    assert own["switching_cost"] == "unknown"
+    assert own["basis"]["switching_cost"] and "is used through" not in own["basis"]["switching_cost"]
+
+
+def test_5_2_3_1_frozen_snapshot_switching_cost_matches_each_models_host():
+    import json
+    from pathlib import Path
+    risk_report = impl("provide_llm_selection_decision_support", "risk_report")
+    root = Path(__file__).resolve().parents[1]
+    hosts = {k: v.get("host") for k, v in
+             json.loads((root / "sample_data" / "manual_entries.json").read_text())["models"].items()}
+    models = json.loads((Path(__file__).parent / "fixtures" / "benchmark_snapshot.json").read_text())["candidates"]
+    for c in models:
+        expected = "medium" if hosts.get(c["model_id"]) else "unknown"
+        assert risk_report(c, catalog=models, today=TODAY)["switching_cost"] == expected, c["model_id"]

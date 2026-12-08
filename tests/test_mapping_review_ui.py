@@ -497,3 +497,23 @@ def test_SR_1_1_1_confirm_with_no_criterion_kept_returns_review_page_with_messag
     assert not any(mid in again for mid in CATALOG_IDS), "nothing may be ranked"
     assert EMPTY_MAPPING_MESSAGE.search(text_of(again)), "no message about the empty mapping"
     assert stored_record(again) is None
+
+
+def test_SN_PO_04_result_page_shows_risk_report_for_every_ranked_model(client, runtime):
+    # 5.2.3.1, 5.2.3.2 (I: every ranked candidate), SR 1.4.1.6, SR 2.1.6; ADR-0014
+    runtime["replies"] = [valid(COST)]
+    _, page = review(client, "Keep operating cost low.")
+    resp, result = confirm(client, pending_of(page))
+    assert resp.status_code == 200
+    record = stored_record(result)
+    assert record is not None and record["ranking"], "no ranked models to report on"
+    text = text_of(result)
+    assert "Business risks" in text
+    section = text[text.index("Business risks"):]
+    for model_id in record["ranking"]:
+        assert model_id in section, model_id
+    for label in ("Vendor dependence", "Switching cost", "Deprecation risk", "Answer consistency"):
+        assert label in section, label
+    for field in ("vendor_dependence", "switching_cost", "deprecation_risk", "answer_consistency",
+                  "api_host", "deprecation_date", "output_consistency"):
+        assert field not in section, field  # SR 2.1.6: plain language only
