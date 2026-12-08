@@ -346,15 +346,15 @@ control for every case below. Do not confirm a proposal without reading it.
 
 ### 5.1 Who would maintain it
 
-LLM Compass is a course project. Nobody has been named to maintain it after the course (open item O-5).
-A maintainer needs these skills. The current owners come from the README tool-ownership table and the
-risk register.
+LLM Compass is a course project. Khai Xin Kuan is the product-build and post-course maintenance
+contact, with Allyanna Panganiban as the other product-build contact (O-5). Turkhan Yusifli owns
+operational policy decisions, including the backup policy (O-6). A maintainer needs these skills.
 
 | Skill | Used for | Current owner in the team |
 |---|---|---|
-| Python 3.12, Flask, SQLite, pytest | Code, tests, CI, dependency pins | Build done mainly by two members (risk R10) |
+| Python 3.12, Flask, SQLite, pytest | Code, tests, CI, dependency pins | Khai Xin Kuan; Allyanna Panganiban is the other product-build contact (risk R10) |
 | LM Studio and local GGUF models | Runtime, model pin, timeouts | Turkhan Yusifli (LM Studio, README) |
-| Data stewardship | Artificial Analysis terms, the key, `manual_entries.json`, path maps | Not assigned |
+| Data stewardship | Artificial Analysis terms, the key, `manual_entries.json`, path maps | Turkhan Yusifli for policy and key handling; Khai Xin Kuan for data-file changes |
 | Systems engineering | SPEC, contract and ADR first, then code (CLAUDE.md "Rules"); Innoslate model | Team |
 
 The change rule a maintainer must follow (CLAUDE.md): change `SPEC.md` or `contracts/api-v1.yaml` first.
@@ -369,7 +369,7 @@ test to make code pass.
 | Re-check the manual entries (residency, retention, deprecation) against vendor pages | Every 90 days | Edit `manual_entries.json` with a new `collection_date`, then `refresh` |
 | Review the catalog gap (top-20 models not in the catalog) | Each refresh | `refresh` prints `catalog_gap`. Add models to `model_sources.json` (R4.M2, not built) |
 | Check Artificial Analysis docs and terms (endpoint, fields, rate limit) | Monthly. The endpoint was retired once (2026-11-04) and fields change on 2026-12-10. | `ARTIFICIAL_ANALYSIS_API_URL`, `source_fields.json`, `benchmark_map.json` |
-| Back up the decision records (SR 2.1.4 keeps them at least 6 months; nothing in the product deletes them) | Proposed: after each decision session (open item O-6) | Copy `data/decision_records/decision_records.sqlite3` while the app is stopped |
+| Back up the decision records (SR 2.1.4 keeps them at least 6 months; nothing in the product deletes them) | Proposed: after each decision session (open item O-6; policy owner: Turkhan Yusifli) | Copy `data/decision_records/decision_records.sqlite3` while the app is stopped |
 | Run the full test suite with LM Studio running, including the 4 reference-set tests | After any change to Python, LM Studio, the model or `sample_data/`; CI runs the rest on every push | `.venv/bin/python -m pytest` |
 | Record the LM Studio and llama.cpp versions on the demo or operating machine | On each LM Studio update | `acquisition-supply.md` A3 |
 | Update the pinned Python packages | When a security fix is published; no schedule has been set | `backend/requirements.txt`, then the full suite |
@@ -458,20 +458,23 @@ must be paired with option 1. The decision is the team's (open item O-9).
 
 ---
 
-## 8. Open items for the team
+## 8. Open items and assigned follow-ups
 
-| ID | Item |
-|---|---|
-| O-1 | Minimum hardware (memory, CPU or GPU) for LM Studio with the pinned model is not measured. Only the M2 Pro, 16 GB laptop is recorded. |
-| O-2 | Nobody outside the team has followed section 1.2 on a machine that has never seen the project, and Windows and Linux have never been run. The assessment criterion depends on this. |
-| O-3 | The Artificial Analysis rate limit: 100 per 24 h (`acquisition-supply.md` S3) or 1,000 a day (`__init__.py:234`, `PLAN.md:548`)? |
-| O-4 | What to do about the 2026-12-10 `performance.*` change: drop or replace the latency and speed metrics, enter them by hand, or freeze a pre-12-10 snapshot. A2 also names only latency, while three fields are affected. |
-| O-5 | Who maintains the product after the course, if anyone |
-| O-6 | Backup frequency and place for decision records (risk R11 has no control) |
-| O-7 | How to obtain and revoke an Artificial Analysis key (not documented in the repository) |
-| O-8 | Where LM Studio keeps its model files and server logs on each OS, and how long it keeps the logs |
-| O-9 | Disposition of the public repository at course end (decision A1 revisit) |
-| O-10 | `LLM_CONCURRENT_REQUESTS`: ADR-0015 keeps the default at 1 for consistency, but `.env.example` ships 4, so every copied `.env` runs at 4. Confirm the intended setting. |
+The named owner is responsible for resolving the item; an owner assignment does not establish an
+unmeasured value or an undecided policy.
+
+| ID | Item | Owner | Status |
+|---|---|---|---|
+| O-1 | Minimum hardware (memory, CPU or GPU) for LM Studio with the pinned model is not measured. Only the M2 Pro, 16 GB laptop is recorded. | Allyanna Panganiban (product build) | Open |
+| O-2 | Nobody outside the team has followed section 1.2 on a machine that has never seen the project, and Windows and Linux have never been run. The assessment criterion depends on this. | Team | Open |
+| O-3 | The Artificial Analysis rate limit: 100 per 24 h (`acquisition-supply.md` S3) or 1,000 a day (`__init__.py:234`, `PLAN.md:548`)? | Khai Xin Kuan (product build) | Open |
+| O-4 | What to do about the 2026-12-10 `performance.*` change: drop or replace the latency and speed metrics, enter them by hand, or freeze a pre-12-10 snapshot. A2 also names only latency, while three fields are affected. | Team | Open |
+| O-5 | Product maintenance after the course | Khai Xin Kuan (product build); Allyanna Panganiban is the other build contact | Assigned |
+| O-6 | Decide the backup frequency and place for decision records (risk R11 has no control). | Turkhan Yusifli (policy) | Open |
+| O-7 | Document how to obtain and revoke an Artificial Analysis key. | Turkhan Yusifli (key policy) | Open |
+| O-8 | Find where LM Studio keeps its model files and server logs on each OS, and decide how long to keep the logs. | Turkhan Yusifli (LM Studio and log policy) | Open |
+| O-9 | Decide what to do with the public repository at course end (decision A1 revisit). | Turkhan Yusifli (policy) | Open |
+| O-10 | `LLM_CONCURRENT_REQUESTS`: ADR-0015 keeps the default at 1 for consistency, but `.env.example` ships 4, so every copied `.env` runs at 4. Confirm the intended setting. | Allyanna Panganiban (product build) | Open |
 
 Documentation that disagrees with the code (found while writing this file). D-1, D-3, D-4, D-6 and D-7 were corrected on 2026-12-07 (D-6: the route list and a `PORT` row); D-2 and D-5 are left for the team:
 
