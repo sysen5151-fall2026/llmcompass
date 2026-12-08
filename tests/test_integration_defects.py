@@ -337,3 +337,26 @@ def test_INT_03_blank_unit_means_the_metric_unit_and_is_filled_in():
                                               "criteria": [crit]}, rs)
     assert result["status"] == "proposed"
     assert result["criteria"][0]["unit"] == "ISO 3166-1 alpha-2"
+
+
+def test_NC_1_StR_5_1_1_2_metric_units_in_the_prompt_are_the_units_the_validator_accepts():
+    # Ch. 14 NC-1 (docs/ch14/verification-results.md, ADR-0027): in the VR-1 live run, SCENARIO_01's
+    # first sentence failed 20 of 20 times. The prompt listed "aa_omniscience_index (index (-100 to 100))";
+    # the pinned model answered unit "index", which C.1.1.2 rejected (CR 1.4.2, contract A44), so the
+    # request ended interpretation_failed (StR 5.1.1.2: a criterion or no_suitable_proxy for 100%).
+    # Each unit the model is shown must be a plain unit code it can copy, and that code must be valid.
+    import importlib
+    import re
+
+    adapter = importlib.import_module("provide_requirement_interpretation")
+    c112 = importlib.import_module(
+        "provide_llm_selection_decision_support.propose_criteria_mapping.validate_proposed_criteria")
+    from provide_benchmark_evidence import METRIC_UNITS
+
+    lines = [l for l in adapter._metric_list().splitlines() if l.startswith("- ")]
+    assert len(lines) == len(METRIC_UNITS)
+    for line in lines:
+        name, unit = re.fullmatch(r"- (\S+) \((.*?)\)(?: -- benchmark)?", line).groups()
+        assert "(" not in unit and ")" not in unit, line  # no range or note inside the unit
+        assert unit == METRIC_UNITS[name], line
+    assert c112.unit_problem("aa_omniscience_index", "index", 50) is None
