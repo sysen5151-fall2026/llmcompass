@@ -3,8 +3,8 @@
 Draft, 2026-12-07. Facts were read from the laptop build (package metadata, the model file's own
 GGUF header, `lms`), from the repository's ADRs, and from the supplier pages named in each row.
 **Licence and terms checks (2026-12-07):** every entry below was read from its source on that date;
-none is inferred from memory. One open decision remains: A1 (Artificial Analysis data in a public
-repository).
+none is inferred from memory. A1 (Artificial Analysis data in a public repository) was decided on
+2026-12-07: keep the files and accept the risk.
 
 Make = written by the team (with AI assistance, see the prompt log). Buy = obtained from a supplier
 as a product or service, used as supplied. Reuse = existing open-source or open-weight work, used
@@ -32,7 +32,7 @@ requirement it implements and its test. AI-generated work is in the prompt log (
 
 ## 3. Open issues for the team
 
-- **A1. Artificial Analysis data in a public repository (team decision open).** The repository
+- **A1. Artificial Analysis data in a public repository (decided 2026-12-07: keep, risk accepted).** The repository
   `sysen5151-fall2026/llmcompass` is **public** (checked 2026-12-07), and it commits raw pulled data
   as JSON (`tests/fixtures/benchmark_snapshot.json`, `sample_data/benchmark.json`). The Data
   Platform Terms v1.1 (read 2026-12-07), which cover the free API tier, say:
@@ -49,6 +49,15 @@ requirement it implements and its test. AI-generated work is in the prompt log (
   instructor, since graders need access); (2) replace the committed raw data with made-up or
   hand-entered figures (deleting files does not remove them from git history, so this goes with
   option 1 or a history rewrite); (3) ask Artificial Analysis for academic permission.
+  **Decision (Khai Xin Kuan for the team, 2026-12-07): keep the files public and accept the
+  risk.** Reasons: the build is a course project run by the team (internal use), every page
+  credits Artificial Analysis and says it does not endorse the tool (footer, sections 5.1 and
+  5.2), and the alternatives cost more than the risk. A private repository needs the instructor's
+  approval because graders need access, and made-up data means a git history rewrite and new
+  expected outputs for every test. **Accepted risk:** the committed JSON files
+  (`tests/fixtures/benchmark_snapshot.json`, `sample_data/benchmark.json`) still conflict with
+  section 2.4. **Revisit if** Artificial Analysis objects, the project is used outside the
+  course, or the repository is kept public after the course ends.
 - **A2. API change on 2026-12-10.** The Artificial Analysis docs (read 2026-12-07) say performance
   fields return null from 10 December 2026. Latency figures come from `performance.` fields
   (`sample_data/source_fields.json`). A `refresh` after that date will record latency as a gap. The
