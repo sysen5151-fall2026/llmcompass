@@ -215,7 +215,7 @@ and non-conformances: `docs/ch14/verification-results.md`.
 | VR-2 | SR 1.3.2 | SN-TL-01 | M&S; Analysis | `docs/ch14/verification-run/run-2/` | measured part pass; simulation pending |
 | VR-3 | SR 2.3.1 | SN-TL-01 | Test | test_SR_2_3_1_* (4); contract checks | pass |
 | VR-4 | CR 1.4.2 | SN-TL-01 | Test | test_CR_1_4_2_* (3), test_INT_11_CR_1_4_2_out_of_range_threshold_invalid | pass |
-| VR-5 | StR 5.1.3.2 | SN-TL-09 | Demonstration | `docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py` | rehearsal pass; demonstration pending |
+| VR-5 | StR 5.1.3.2 | SN-TL-09 | Demonstration | `docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py`; NC-2 regression test_NC_2_StR_5_1_3_2_result_page_shows_the_stated_requirements (ADR-0028) | pass (observer confirmation pending) |
 | VR-6 | SR 1.4.1.7 | SN-TL-09 | Test | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | VR-7 | SR 2.1.3 | SN-TL-09 | Test | test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking; `tools/vr7_score_check.py` | pass |
 | VR-8 | CR 2.1.2 | SN-TL-09 | Test | test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping, test_CR_2_1_2_receivers_hold_the_confirmed_mapping_unmodified | pass |

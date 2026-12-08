@@ -1,0 +1,397 @@
+{
+  "requirements": [
+    {
+      "requirement_id": "REQ-1",
+      "text": "This is a high-volume customer assistant handling relatively straightforward requests. Keeping cost low and responding quickly are more important than having the strongest reasoning model."
+    }
+  ],
+  "criteria_mapping": [
+    {
+      "criterion_id": "REQ-1:CRI-1",
+      "metric": "input_price",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "USD per 1M input tokens",
+      "proxy_strength": "strong",
+      "category": "cost",
+      "rationale": "Lower input price helps keep costs low.",
+      "requirement_id": "REQ-1",
+      "designation": "weighted",
+      "weight": 1.0
+    },
+    {
+      "criterion_id": "REQ-1:CRI-2",
+      "metric": "time_to_first_answer_token_seconds",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "seconds",
+      "proxy_strength": "strong",
+      "category": "capability",
+      "rationale": "Faster response time is crucial for handling high-volume requests.",
+      "requirement_id": "REQ-1",
+      "designation": "weighted",
+      "weight": 1.0
+    }
+  ],
+  "weights": {
+    "REQ-1:CRI-1": 1.0,
+    "REQ-1:CRI-2": 1.0
+  },
+  "evidence": [
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "input_price",
+      "value": 0.1,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "output_price",
+      "value": 0.5,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "context_window",
+      "value": 1000000,
+      "unit": "tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "data_residency",
+      "value": [
+        "US"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "deprecation_date",
+      "value": "2027-10-07",
+      "unit": "date",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "intelligence_index",
+      "value": 36.2,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "aa_omniscience_index",
+      "value": 12,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "aa_lcr_v1_1_percent",
+      "value": 82.7,
+      "unit": "%",
+      "source_id": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 227.19,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "output_speed_tokens_per_second",
+      "value": 235.6,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "input_price",
+      "value": 10.0,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "output_price",
+      "value": 50.0,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "context_window",
+      "value": 1000000,
+      "unit": "tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "data_residency",
+      "value": [
+        "US"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "deprecation_date",
+      "value": "2027-09-01",
+      "unit": "date",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "intelligence_index",
+      "value": 49,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/models/claude-fable-5-1",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "aa_omniscience_index",
+      "value": 46,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/models/claude-fable-5-1",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "aa_lcr_v1_1_percent",
+      "value": 85.3,
+      "unit": "%",
+      "source_id": "https://artificialanalysis.ai/models/claude-fable-5-1",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 155.72,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/models/claude-fable-5-1",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "output_speed_tokens_per_second",
+      "value": 67.8,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/models/claude-fable-5-1",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "input_price",
+      "value": 2.0,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "output_price",
+      "value": 10.0,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "context_window",
+      "value": 1000000,
+      "unit": "tokens",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "data_residency",
+      "value": [
+        "US"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "deprecation_date",
+      "value": "2027-09-28",
+      "unit": "date",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "intelligence_index",
+      "value": 54.2,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "aa_omniscience_index",
+      "value": 30,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "aa_lcr_v1_1_percent",
+      "value": 82.7,
+      "unit": "%",
+      "source_id": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 308.06,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "output_speed_tokens_per_second",
+      "value": 136.2,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+      "collection_date": "2026-10-28",
+      "stale": false
+    }
+  ],
+  "ranking": [
+    "claude-haiku-5-5",
+    "claude-fable-5-1",
+    "claude-sonnet-5-5"
+  ],
+  "sensitivity": {
+    "method": "Each weight varied by -10% and +10% (relative), one at a time",
+    "factors": [
+      0.9,
+      1.1
+    ],
+    "ranking_is_stable": true,
+    "unstable_pairs": [],
+    "price_method": "Each model's input and output price varied by -10% and +10% (relative), one at a time",
+    "price_unstable_pairs": []
+  },
+  "score_breakdown": [
+    {
+      "model_id": "claude-haiku-5-5",
+      "score": 1.5308520414861495,
+      "contributions": {
+        "REQ-1:CRI-1": 1.0,
+        "REQ-1:CRI-2": 0.5308520414861494
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "score": 1.0,
+      "contributions": {
+        "REQ-1:CRI-1": 0.0,
+        "REQ-1:CRI-2": 1.0
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "score": 0.8080808080808081,
+      "contributions": {
+        "REQ-1:CRI-1": 0.8080808080808081,
+        "REQ-1:CRI-2": 0.0
+      },
+      "missing_data": []
+    }
+  ],
+  "excluded": [],
+  "requested_models": {
+    "catalog_check": "ran",
+    "requested_not_compared": []
+  },
+  "selected_model": null,
+  "record_id": "REC-7ef0552ce1774c4186b0c0c18b44b042"
+}

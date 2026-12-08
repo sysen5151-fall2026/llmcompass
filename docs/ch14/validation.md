@@ -184,7 +184,11 @@ original laptop session or on anyone's memory.
 > **VR-5 (StR 5.1.3.2), filled by the lead 2026-12-07.** Scripted rehearsal, not yet the
 > demonstration the criterion asks for: 2026-12-07, commit `e2c2c82`, run by Claude Code for Khai Xin
 > Kuan with `tools/vr5_demo_check.py`; Record ID `REC-caa71c9094b243b39cd33e7a0c4795b4`. Six contents
-> on the page: 5 of 6 (the stated requirements appear only as IDs; NC-2). Six contents in the downloaded JSON: 6 of 6. Evidence items with source and
+> on the page: 5 of 6 (the stated requirements appear only as IDs; NC-2). Six contents in the downloaded JSON: 6 of 6.
+> After the NC-2 fix (ADR-0028), the demonstration on 2026-12-07 (commit `9ba80ce`, Record
+> `REC-7ef0552ce1774c4186b0c0c18b44b042`; Technical Lead Khai Xin Kuan, actions executed by Claude Code;
+> observer Allyanna Panganiban, confirmation pending): 6 of 6 on the page, 6 of 6 in the JSON, 33 of 33
+> evidence items. Evidence items with source and
 > date: 33 of 33. The demonstration by a Technical Lead proxy and an observer is
 > pending (`docs/ch14/demo-vr5.md` Part B).
 >

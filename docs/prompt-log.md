@@ -2728,3 +2728,36 @@ the user, and what exactly the VR-5 demonstration needs. The team will do the In
 **Still open:** NC-2 disposition; VR-2 Monte Carlo and VR-5 demonstration by the team.
 
 ---
+
+## 2026-12-07 — KhaiXin30 — Claude Code
+
+**Prompt:** Fix NC-2. For the VR-5 demonstration, Khai Xin Kuan is the Technical Lead, with Claude
+Code running the steps for them, and Allyanna Panganiban is the observer, with her part filled in on
+her behalf. Also push the results committed before.
+
+**Output:**
+- Pushed `bcf5171` and `b21db66` (results, VCRM, validation, Innoslate steps; DEV-1 accepted, NC-2
+  opened).
+- NC-2:
+  - Red test `test_NC_2_StR_5_1_3_2_result_page_shows_the_stated_requirements` (`17b11dc`).
+  - `backend/templates/result.html` "Stated requirements" section, with each requirement's ID and
+    text (`9ba80ce`, ADR-0028).
+  - Suite 411 passed, 1 xfailed; contract conformance OK.
+- `tools/vr5_demo_check.py`: the page check now requires the full requirement text, not only its ID,
+  and saves the page.
+- VR-5 demonstration on `9ba80ce`, 2026-12-07 23:32 EST (Record `REC-7ef0552c…`): 6/6 on the page,
+  6/6 in the JSON, 33/33 evidence items.
+  - Evidence in `docs/ch14/evidence/vr-5/demonstration/`: page, two screenshots (headless Chrome),
+    JSON, checks.
+  - The Technical Lead's actions were scripted at Khai Xin Kuan's direction: DEV-2, accepted.
+- Allyanna Panganiban is recorded as the observer. Her confirmation row in `docs/ch14/demo-vr5.md`
+  Part B is left for her to sign, because an observation she did not make cannot be entered for her.
+- The mapping differs from the rehearsal (`time_to_first_answer_token_seconds` instead of
+  `latency_p50`), explained in `demo-vr5.md`: the NC-1 change altered the prompt's metric list.
+- `verification-results.md`, `vcrm.csv`, `validation.md`, `innoslate-steps.md`, `traceability.md`,
+  README and PLAN: VR-5 passed after NC-2; NC-2 closed; DEV-2 recorded.
+
+**Still open:** Allyanna's confirmation; the VR-2 Innoslate Monte Carlo; the Innoslate items (team).
+
+---
+

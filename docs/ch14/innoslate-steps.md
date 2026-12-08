@@ -33,7 +33,7 @@ attach to Test Cases."
 | TC-VR2 Interpretation response time and length | Modeling and Simulation; Analysis | SR 1.3.2 | `docs/ch14/verification-run/run-2/analysis.md`, `response_times.png`; the Innoslate UC.1 simulation run (step 2) |
 | TC-VR3 Model contract conformance | Test | SR 2.3.1 | `docs/ch14/evidence/pinned/vr-3.xml`, `contract-*.txt` |
 | TC-VR4 Validate proposed criteria | Test | CR 1.4.2 | `docs/ch14/evidence/pinned/vr-4.xml` |
-| TC-VR5 Decision record demonstration | Demonstration | StR 5.1.3.2 | `docs/ch14/demo-vr5.md` |
+| TC-VR5 Decision record demonstration | Demonstration | StR 5.1.3.2 | `docs/ch14/demo-vr5.md` Part B, `docs/ch14/evidence/vr-5/demonstration/` (screenshots, page, JSON) |
 | TC-VR6 Generate and store decision record | Test | SR 1.4.1.7 | `docs/ch14/evidence/pinned/vr-6.xml` |
 | TC-VR7 Result consistency, 5 runs per scenario | Test | SR 2.1.3 | `docs/ch14/evidence/pinned/vr-7.xml`, `vr-7-supplementary-scores.txt` |
 | TC-VR8 Mapping consistency | Test | CR 2.1.2 | `docs/ch14/evidence/pinned/vr-8.xml` |
@@ -96,6 +96,7 @@ list what changed. Items added since the Chapter 13 report:
 | Price sensitivity in F.1.5 | StR 5.2.5.1 (done, item 28); F.1.5's output 7.5 unchanged | ADR-0024 |
 | Accept, reject or amend criteria | StR 5.1.1.4 (done, item 29) | ADR-0025 |
 | NC-1: AA-Omniscience unit code `index` | none (data file; SPEC 2 defers to `benchmark_map.json`) | ADR-0027 |
+| NC-2: stated requirements on the result page | none (UC.1.16 presents what the record already holds) | ADR-0028 |
 | Risk report and trade-offs on the result page | none: shown from existing F.1.6 outputs | ADR-0014, ADR-0026 |
 | UC.8 confirm step | UC.8.10-UC.8.11 | ADR-0011 |
 | Known metrics list sent to F.8 | control on F.8 (done per ADR-0017) | ADR-0017 |
@@ -105,4 +106,4 @@ list what changed. Items added since the Chapter 13 report:
 
 On TC-VR1, record run 1 as Failed (NC-1, 20 of 160) and run 2 as Passed (0 of 160, bound 1.85%),
 with the disposition "fix and re-verify, ADR-0027". Record DEV-1 (LM Studio 0.4.28+2 used instead of
-1.1.10; accepted, use as is) on TC-VR1 and TC-VR2, and NC-2 on TC-VR5 (`docs/ch14/verification-results.md` 7.2).
+1.1.10; accepted, use as is) on TC-VR1 and TC-VR2, and NC-2 (closed by fix, ADR-0028) and DEV-2 (accepted) on TC-VR5 (`docs/ch14/verification-results.md` 7.2).

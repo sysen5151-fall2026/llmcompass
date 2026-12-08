@@ -1,6 +1,6 @@
 """VR-5 (StR 5.1.3.2) scripted demonstration rehearsal against the running app on 127.0.0.1:5050.
 
-Usage: python tools/vr5_demo_check.py sample_data/user_inputs.json OUT_RECORD.json
+Usage: python tools/vr5_demo_check.py sample_data/user_inputs.json OUT_RECORD.json [OUT_PAGE.html]
 (Ch. 14 WP5, docs/ch14/demo-vr5.md. Tooling only; it does not replace the human Technical Lead and observer.)
 
 Follows docs/ch13/demo-uc1.md path: POST / with SCENARIO_03's text, accept the review page's
@@ -80,14 +80,17 @@ m = re.search(r"Record ID\s+([A-Za-z0-9_-]+)", txt)
 out["record_id"] = m.group(1) if m else None
 link = re.search(r'href="([^"]*/records/[^"]+/download)"', result)
 out["download_link"] = html.unescape(link.group(1)) if link else None
+# Strict since NC-2 (ADR-0028): the requirement text itself, not only its ID, must be on the page.
 page_checks = {
-    "stated requirements": SCEN[:60] in txt or "REQ-1" in txt,
+    "stated requirements": "Stated requirements" in txt and SCEN in txt,
     "criteria mapping": "Criteria applied" in txt,
-    "weights": "weight" in txt.lower(),
-    "evidence with provenance": "Evidence" in txt and bool(re.search(r"\d{4}-\d{2}-\d{2}", txt)),
-    "ranking": "Ranked models" in txt or "Rank" in txt,
-    "sensitivity": "Sensitivity" in txt,
+    "weights": "Weight" in txt,
+    "evidence with provenance": "Evidence (" in txt and bool(re.search(r"\d{4}-\d{2}-\d{2}", txt)),
+    "ranking": "Ranking" in txt and "Models ranked" in txt,
+    "sensitivity": "Sensitivity:" in txt,
 }
+if len(sys.argv) > 3:
+    open(sys.argv[3], "w").write(result)  # the result page as served, for the observer
 out["page_checks"] = page_checks
 with urllib.request.urlopen(BASE + out["download_link"], timeout=30) as r:
     out["download_status"] = r.status
