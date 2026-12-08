@@ -1,19 +1,15 @@
-# ADR-0018: Today's date is an input to ranking and re-evaluation
+# ADR-0018: Today's date is passed in to ranking and re-evaluation
 
 Status: Accepted (team, 2026-12-07)
 
-Context: `rerun_decision(record_id, candidates, today, ...)` and `rank(candidates, criteria, today,
-...)` take today's date as a positional input, and the web routes pass `date.today()`. The date
-decides which figures are stale (SR 1.4.1.2). Contract A5 says "no 'today' flow on the IDEF0", and
-docs/PLAN.md:1483 planned it as keyword-only (a control), not an input. ADR-0011 lists the
-`rerun_decision` signature but does not name the missing flow. Divergence inventory X-08.
+Context: `rank` and `rerun_decision` take today's date as an input and use it to decide which
+figures are too old (SR 1.4.1.2). The model had no date flow (contract A5), and the plan had made
+the date a control, not an input (divergence inventory X-08).
 
-Decision: The ranking and re-evaluation functions receive today's date as an input, and they use it
-to check whether each data value is too old to trust. We pass the date in rather than reading the
-computer's clock inside the code, so that tests can use a fixed date and give the same result every
-time they run. The UC.1 web path still reads the clock inside F.1.2. The record's save time shows
-when the check ran, so a reviewer can see why a model was or was not flagged as stale. Because the
-model had no date flow, we added an "Evaluation Date" control in Innoslate.
+Decision: We pass the date in instead of reading the clock inside these functions, so tests can use
+a fixed date and get the same result every time. The UC.1 web path still reads the clock inside
+F.1.2. The record's save time shows when the check ran, so a reviewer can see why a model was or was
+not flagged as stale. We added an "Evaluation Date" control in Innoslate.
 
-Model entities affected: F.1's top-level ICOMs (IDEF0 A-0 of F.1), with the new control Evaluation
-Date; contract A5.
+Model entities affected: F.1 ICOMs (IDEF0 A-0 of F.1), with the new control Evaluation Date;
+contract A5.
