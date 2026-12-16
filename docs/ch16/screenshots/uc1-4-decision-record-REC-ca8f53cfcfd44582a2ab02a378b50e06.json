@@ -1,0 +1,1224 @@
+{
+  "requirements": [
+    {
+      "requirement_id": "REQ-1",
+      "text": "This is a high-volume customer assistant handling relatively straightforward requests. Keeping cost low and responding quickly are more important than having the strongest reasoning model."
+    }
+  ],
+  "criteria_mapping": [
+    {
+      "criterion_id": "REQ-1:CRI-1",
+      "metric": "input_price",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "USD per 1M input tokens",
+      "proxy_strength": "strong",
+      "category": "cost",
+      "rationale": "Lower input price helps keep costs low for high-volume operations.",
+      "requirement_id": "REQ-1",
+      "designation": "weighted",
+      "weight": 1.0
+    },
+    {
+      "criterion_id": "REQ-1:CRI-2",
+      "metric": "time_to_first_answer_token_seconds",
+      "operator": "<=",
+      "threshold": null,
+      "unit": "seconds",
+      "proxy_strength": "strong",
+      "category": "capability",
+      "rationale": "Faster response time is crucial for handling straightforward requests quickly.",
+      "requirement_id": "REQ-1",
+      "designation": "weighted",
+      "weight": 1.0
+    }
+  ],
+  "weights": {
+    "REQ-1:CRI-1": 1.0,
+    "REQ-1:CRI-2": 1.0
+  },
+  "evidence": [
+    {
+      "model_id": "sarvam-105b",
+      "metric": "input_price",
+      "value": 0.042,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "sarvam-105b",
+      "metric": "output_price",
+      "value": 0.17,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "sarvam-105b",
+      "metric": "context_window",
+      "value": 131072,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "sarvam-105b",
+      "metric": "latency_p50",
+      "value": 1.61,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "sarvam-105b",
+      "metric": "data_residency",
+      "value": [
+        "IN"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://www.sarvam.ai/terms-of-service",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "sarvam-105b",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 12.44,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "sarvam-105b",
+      "metric": "output_speed_tokens_per_second",
+      "value": 184.76,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "metric": "input_price",
+      "value": 0.15,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "metric": "output_price",
+      "value": 0.6,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "metric": "context_window",
+      "value": 131072,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "metric": "latency_p50",
+      "value": 0.82,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "metric": "intelligence_index",
+      "value": 3.8,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 10.66,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "metric": "output_speed_tokens_per_second",
+      "value": 203.22,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "metric": "input_price",
+      "value": 0.1,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "metric": "output_price",
+      "value": 0.34,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "metric": "context_window",
+      "value": 262144,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "metric": "latency_p50",
+      "value": 0.92,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 19.39,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "metric": "output_speed_tokens_per_second",
+      "value": 108.26,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "input_price",
+      "value": 0.3,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "output_price",
+      "value": 1.2,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "context_window",
+      "value": 1048576,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "latency_p50",
+      "value": 1.13,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "data_residency",
+      "value": [
+        "CN"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://chat.deepseek.com/downloads/DeepSeek%20Open%20Platform%20Privacy%20Policy.html",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "intelligence_index",
+      "value": 32.6,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 13.99,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "metric": "output_speed_tokens_per_second",
+      "value": 155.52,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "solar-pro4",
+      "metric": "input_price",
+      "value": 0.3,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "solar-pro4",
+      "metric": "output_price",
+      "value": 1.2,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "solar-pro4",
+      "metric": "context_window",
+      "value": 524288,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "solar-pro4",
+      "metric": "latency_p50",
+      "value": 1.9,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "solar-pro4",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 23.43,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "solar-pro4",
+      "metric": "output_speed_tokens_per_second",
+      "value": 92.87,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "input_price",
+      "value": 0.7,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "output_price",
+      "value": 2.1,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "context_window",
+      "value": 1048576,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "latency_p50",
+      "value": 1.64,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "data_residency",
+      "value": [
+        "EU"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://help.mistral.ai/en/articles/347629-where-do-you-store-my-data-or-my-organization-s-data",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://legal.mistral.ai/terms/privacy-policy/",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "intelligence_index",
+      "value": 25.3,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 15.74,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "mistral-large-4",
+      "metric": "output_speed_tokens_per_second",
+      "value": 141.77,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "muse-spark-open",
+      "metric": "input_price",
+      "value": 1.25,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "muse-spark-open",
+      "metric": "output_price",
+      "value": 4.25,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "muse-spark-open",
+      "metric": "context_window",
+      "value": 1048576,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "muse-spark-open",
+      "metric": "latency_p50",
+      "value": 0.78,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "muse-spark-open",
+      "metric": "intelligence_index",
+      "value": 24.9,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "muse-spark-open",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 9.47,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "muse-spark-open",
+      "metric": "output_speed_tokens_per_second",
+      "value": 230.17,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "input_price",
+      "value": 2,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "output_price",
+      "value": 6,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "context_window",
+      "value": 1000000,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "latency_p50",
+      "value": 2.96,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "data_residency",
+      "value": [
+        "SG"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://www.alibabacloud.com/help/en/model-studio/regions",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "intelligence_index",
+      "value": 33.7,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 52.88,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "metric": "output_speed_tokens_per_second",
+      "value": 40.06,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "kimi-k3",
+      "metric": "input_price",
+      "value": 3,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "kimi-k3",
+      "metric": "output_price",
+      "value": 15,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "kimi-k3",
+      "metric": "context_window",
+      "value": 1048576,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "kimi-k3",
+      "metric": "latency_p50",
+      "value": 4.32,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "kimi-k3",
+      "metric": "data_residency",
+      "value": [
+        "SG"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://platform.kimi.ai/docs/agreement/userprivacy",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "kimi-k3",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 47.01,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "kimi-k3",
+      "metric": "output_speed_tokens_per_second",
+      "value": 46.86,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "input_price",
+      "value": 4,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "output_price",
+      "value": 20,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "context_window",
+      "value": 1048576,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "latency_p50",
+      "value": 50.35,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "data_retention",
+      "value": 55,
+      "unit": "days",
+      "source_id": "https://ai.google.dev/gemini-api/docs/usage-policies",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "intelligence_index",
+      "value": 50.4,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 50.35,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "metric": "output_speed_tokens_per_second",
+      "value": 94.63,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "input_price",
+      "value": 0.1,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "output_price",
+      "value": 0.5,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "context_window",
+      "value": 1000000,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "latency_p50",
+      "value": 346.39,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "data_residency",
+      "value": [
+        "US"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "deprecation_date",
+      "value": "2027-10-07",
+      "unit": "date",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "intelligence_index",
+      "value": 36.5,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 346.39,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "metric": "output_speed_tokens_per_second",
+      "value": 231.98,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "input_price",
+      "value": 2,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "output_price",
+      "value": 10,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "context_window",
+      "value": 1000000,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "latency_p50",
+      "value": 478.28,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "data_residency",
+      "value": [
+        "US"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "deprecation_date",
+      "value": "2027-09-28",
+      "unit": "date",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "intelligence_index",
+      "value": 54.5,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 478.28,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "metric": "output_speed_tokens_per_second",
+      "value": 128.96,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "input_price",
+      "value": 10,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "output_price",
+      "value": 50,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "context_window",
+      "value": 1000000,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "latency_p50",
+      "value": 320.78,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "data_residency",
+      "value": [
+        "US"
+      ],
+      "unit": "ISO 3166-1 alpha-2",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996890-where-are-your-servers-located-do-you-host-your-models-on-eu-servers",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://privacy.anthropic.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+      "collection_date": "2026-10-05",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "deprecation_date",
+      "value": "2027-09-01",
+      "unit": "date",
+      "source_id": "https://platform.claude.com/docs/en/models/overview",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "intelligence_index",
+      "value": 49.2,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 320.78,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "metric": "output_speed_tokens_per_second",
+      "value": 67.88,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "input_price",
+      "value": 10,
+      "unit": "USD per 1M input tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "output_price",
+      "value": 50,
+      "unit": "USD per 1M output tokens",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "context_window",
+      "value": 1050000,
+      "unit": "tokens",
+      "source_id": "https://models.dev/api.json",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "latency_p50",
+      "value": 332.56,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "data_retention",
+      "value": 30,
+      "unit": "days",
+      "source_id": "https://developers.openai.com/api/docs/guides/your-data",
+      "collection_date": "2026-10-28",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "intelligence_index",
+      "value": 56.9,
+      "unit": "index",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "time_to_first_answer_token_seconds",
+      "value": 332.56,
+      "unit": "seconds",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "metric": "output_speed_tokens_per_second",
+      "value": 53.18,
+      "unit": "tokens per second",
+      "source_id": "https://artificialanalysis.ai/api/v2/language/models/free",
+      "collection_date": "2026-11-10",
+      "stale": false
+    }
+  ],
+  "ranking": [
+    "sarvam-105b",
+    "gpt-oss-120b",
+    "gemma-4-26b-a4b",
+    "deepseek-v4-1-flash-1017",
+    "solar-pro4",
+    "mistral-large-4",
+    "muse-spark-open",
+    "qwen3-8-max",
+    "kimi-k3",
+    "gemini-4-argon",
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5",
+    "claude-fable-5-1",
+    "gpt-6-astra"
+  ],
+  "sensitivity": {
+    "method": "Each weight varied by -10% and +10% (relative), one at a time",
+    "factors": [
+      0.9,
+      1.1
+    ],
+    "ranking_is_stable": true,
+    "unstable_pairs": [],
+    "price_method": "Each model's input and output price varied by -10% and +10% (relative), one at a time",
+    "price_unstable_pairs": [
+      [
+        "claude-fable-5-1",
+        "gpt-6-astra"
+      ]
+    ]
+  },
+  "score_breakdown": [
+    {
+      "model_id": "sarvam-105b",
+      "score": 1.9936648109042043,
+      "contributions": {
+        "REQ-1:CRI-1": 1.0,
+        "REQ-1:CRI-2": 0.9936648109042043
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "gpt-oss-120b",
+      "score": 1.9866161069255532,
+      "contributions": {
+        "REQ-1:CRI-1": 0.9891544486844748,
+        "REQ-1:CRI-2": 0.9974616582410785
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "gemma-4-26b-a4b",
+      "score": 1.9730155790644592,
+      "contributions": {
+        "REQ-1:CRI-1": 0.9941755372564772,
+        "REQ-1:CRI-2": 0.978840041807982
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "deepseek-v4-1-flash-1017",
+      "score": 1.964449750405169,
+      "contributions": {
+        "REQ-1:CRI-1": 0.9740911829684675,
+        "REQ-1:CRI-2": 0.9903585674367015
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "solar-pro4",
+      "score": 1.944313661157926,
+      "contributions": {
+        "REQ-1:CRI-1": 0.9740911829684675,
+        "REQ-1:CRI-2": 0.9702224781894585
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "mistral-large-4",
+      "score": 1.920548186301324,
+      "contributions": {
+        "REQ-1:CRI-1": 0.9339224743924484,
+        "REQ-1:CRI-2": 0.9866257119088757
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "muse-spark-open",
+      "score": 1.8786905001004217,
+      "contributions": {
+        "REQ-1:CRI-1": 0.8786905001004217,
+        "REQ-1:CRI-2": 1.0
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "qwen3-8-max",
+      "score": 1.7107780238272903,
+      "contributions": {
+        "REQ-1:CRI-1": 0.8033741715203856,
+        "REQ-1:CRI-2": 0.9074038523069048
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "kimi-k3",
+      "score": 1.6228773163577208,
+      "contributions": {
+        "REQ-1:CRI-1": 0.7029524000803374,
+        "REQ-1:CRI-2": 0.9199249162773833
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "score": 1.515331123510279,
+      "contributions": {
+        "REQ-1:CRI-1": 0.6025306286402892,
+        "REQ-1:CRI-2": 0.9128004948699899
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "score": 1.2755048604364436,
+      "contributions": {
+        "REQ-1:CRI-1": 0.9941755372564772,
+        "REQ-1:CRI-2": 0.2813293231799663
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "claude-sonnet-5-5",
+      "score": 0.8033741715203856,
+      "contributions": {
+        "REQ-1:CRI-1": 0.8033741715203856,
+        "REQ-1:CRI-2": 0.0
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "score": 0.3359569975043195,
+      "contributions": {
+        "REQ-1:CRI-1": 0.0,
+        "REQ-1:CRI-2": 0.3359569975043195
+      },
+      "missing_data": []
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "score": 0.31082954715129796,
+      "contributions": {
+        "REQ-1:CRI-1": 0.0,
+        "REQ-1:CRI-2": 0.31082954715129796
+      },
+      "missing_data": []
+    }
+  ],
+  "excluded": [],
+  "requested_models": {
+    "catalog_check": "ran",
+    "requested_not_compared": []
+  },
+  "selected_model": null,
+  "record_id": "REC-ca8f53cfcfd44582a2ab02a378b50e06"
+}

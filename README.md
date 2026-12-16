@@ -6,9 +6,10 @@ LLM Compass runs end to end on one machine: UC.1 (compare models for stated requ
 with the local language model and the 14-model benchmark snapshot, and UC.8 (re-evaluate a
 stored decision). Chapter 13 implementation and integration is done (status updated 2026-12-07);
 Chapter 14 verification (2026-12-07): seven of the eight verification requirements pass, VR-1 and VR-5
-after non-conformances NC-1 and NC-2 were fixed and re-verified (VR-5's observer confirmation pending).
+after non-conformances NC-1 and NC-2 were fixed and re-verified (VR-5 confirmed by the observer, 2026-12-07).
 VR-2 passes its measured part, with the Innoslate simulation pending (`docs/ch14/verification-results.md`).
-The handover package is `docs/handover.md`.
+The handover package is `docs/handover.md`. Chapter 16 product realization (2026-12-16): `docs/ch16/`;
+Chapter 17 repository consistency check: `docs/ch17/repo-consistency-check.md`.
 
 ## Operational Concept
 
@@ -212,7 +213,7 @@ interact with LLM Compass directly.)
 
 ## Status
 
-As of 2026-12-07 (Chapter 13, implementation and integration):
+As of 2026-12-08 (Chapters 13-14; Chapter 16 adds no product change):
 
 - **UC.1 built end to end.** The Technical Lead types requirements; the local model (LM Studio,
   `qwen2.5-7b-instruct-1m` Q4_K_M, ADR-0009) proposes criteria; the Technical Lead reviews and
@@ -244,7 +245,7 @@ ADR-0001; where the build changed them, the later decision is named.
 | Version control & CI | Git + GitHub, GitHub Actions (`.github/workflows/tests.yml`, Python 3.12) | same |
 | Web framework | Flask 3.1.2 (`backend/requirements.txt`) | not chosen then |
 | Data storage | SQLite through Python's `sqlite3`, files in `data/` (ADR-0005, 2026-11-03) | PostgreSQL (Supabase); replaced because the product runs on one team laptop |
-| Hosting / deployment | One team laptop, nothing deployed; app on `127.0.0.1:5050` (`docs/deployment.md`) | Netlify (DigitalOcean considered); not used, because a hosted app can't reach the local runtime (Form report §2.3) |
+| Hosting / deployment | One team laptop, nothing deployed; app on `127.0.0.1:5050` (`docs/deployment.md`) | Netlify (DigitalOcean considered); not used, because a hosted app can't reach the local runtime (Form report §2.3; ADR-0016) |
 | Language model | LM Studio on `127.0.0.1:1234` with `qwen2.5-7b-instruct-1m` Q4_K_M (ADR-0009) | LM Studio |
 | Benchmark data | Artificial Analysis free API v2 (ADR-0007) plus vendor documentation | not chosen then |
 
@@ -268,9 +269,12 @@ build (see Toolset above).
 ```
 .
 ├── .github/workflows/tests.yml # runs every test with pytest + Flask; red while any requirement is unmet
+├── .github/workflows/clean-machine-windows.yml # Ch. 13 clean-machine run on new Windows VMs (PowerShell 5.1, cmd)
+├── .env.example               # settings, copied to .env (git-ignored)
+├── .python-version            # 3.12
 ├── .claude/commands/          # /log and the explorer / spec-tracer agents
 ├── backend/
-│   ├── app.py                 # Flask UI: POST / runs C.1.1 live (review page), POST /confirm is UC.1.9, POST /rerun and /rerun/confirm are UC.8 (docs/route-table.md)
+│   ├── app.py                 # Flask UI: POST / runs C.1.1 live (review page), POST /confirm is UC.1.9, POST /rerun and /rerun/confirm are UC.8, GET /records/<id>/download is UC.1.19 (ADR-0022) (docs/route-table.md)
 │   ├── templates/             # base.html layout; index.html form; review.html mapping review (UC.1.6-1.9); result.html ranking + record; rerun.html UC.8
 │   ├── provide_llm_selection_decision_support/  # F.1, the system itself: one module per sub-function F.1.1-F.1.7 (IDEF0 A1); the ICOM defs compose them; F.1.1 is the package propose_criteria_mapping/ (C.1.1.1-C.1.1.4, Lab 9.4); UC.1.17 select is not built
 │   ├── define_application_technical_needs/  # F.2 (docstring only: no system requirement)
@@ -280,7 +284,8 @@ build (see Toolset above).
 │   ├── provide_technical_decision_oversight/  # F.6 (stub, signatures only)
 │   ├── provide_requirement_interpretation/  # F.8, C.8 adapter: LM Studio on localhost (Lab Manual 8.5, ADR-0009); the UI calls it live
 │   ├── provide_benchmark_evidence/  # F.7, C.7 data access: stored catalog (file mode) or the on-demand pull's SQLite snapshot (api mode)
-│   └── requirements.txt       # pinned runtime deps (Flask); requirements-dev.txt adds the test set
+│   └── requirements.txt       # pinned runtime deps (Flask)
+├── requirements-dev.txt       # runtime deps plus the pinned test set (CI)
 ├── sample_data/               # 4 UC.1 scenarios (user_inputs, expected_outputs, scenario_criteria) and model data
 ├── hello.txt                  # initial pipeline smoke test
 ├── CLAUDE.md                  # project rules for the coding assistant
@@ -292,7 +297,7 @@ build (see Toolset above).
 │   └── check_conformance.py   # checks the F.1.x modules against the contract (CI)
 ├── tests/                     # one test per acceptance criterion; test_system_requirements.py has one per system requirement (SR 1.1.1-2.4.1)
 ├── prompts/                   # generation prompts
-├── tools/                     # Lab 10.4 measurement (not product code): measure_uc1.py times every UC.1 boundary; compare_measured_simulated.py, export_submission.py
+├── tools/                     # enabling tools, not product code: Lab 10.4 measurement (measure_uc1.py, compare_measured_simulated.py, export_submission.py), trade study (swing_weight_analysis.py), Ch. 14 verification (analyze_verification.py, vr5_demo_check.py, vr7_score_check.py), Ch. 16 screenshots (capture_walkthrough.py)
 ├── pytest.ini
 ├── docs/
 │   ├── context.md             # external assets, and which of them hold an interface
@@ -305,10 +310,17 @@ build (see Toolset above).
 │   ├── prompt-log.md
 │   ├── validation/walkthroughs.csv  # timed runs for the operator-effort requirements
 │   ├── validation/measured-behavior.md  # Lab 10.4: Modeling report Section 6 (measured vs simulated); data and plots in measured-behavior/
+│   ├── validation/trade-study/, risk-register/  # runtime trade study and R4 fallback check (System Analysis and Risk report, Lab 12.3)
+│   ├── validation/demo-uc8.md, demo-milestone-2.md  # demonstration scripts
 │   ├── deviation-log.md       # Lab 9.4: every difference between the C.1.1 spec and its one-pass generation
 │   ├── use-cases/             # UC.8 steps (UC.8.1-UC.8.11, mirrors Innoslate)
 │   ├── ch13/                  # Chapter 13 records: consolidated traceability, provenance, divergences, interface verification, defects, acquisition and supply, clean-machine setup, demo script
-│   └── adr/                   # 0001 toolchain; 0002-0004 divergences the interface contract forced; 0005 SQLite; 0006 C.1.1 runtime send/retry; 0007 api mode default; 0008 criterion ids unique per comparison; 0009 pinned local model; 0010 R4 fallback; 0011 UC.8; 0012 Ch. 13 defect fixes
+│   ├── ch14/                  # Chapter 14 verification and validation: results, VCRM, VR-5 demonstration, evidence
+│   ├── ch16/                  # Chapter 16 product realization: realized system (screenshots), function-to-implementation map, realizing the design, AI assistant, configuration management
+│   ├── ch17/                  # Chapter 17: repository consistency check
+│   ├── handover.md            # Ch. 14 handover package: installation, operation, support, retirement, open items
+│   ├── risks.md               # risk register R1-R11
+│   └── adr/                   # ADR-0001 to ADR-0028, one per decision or model/code divergence (titles in the file names)
 └── README.md
 ```
 
@@ -397,7 +409,8 @@ needed). Type requirements, one per line:
   fails twice, the requirement shows `interpretation_failed` and you enter its criteria by hand.
 - **Confirm and rank** (UC.1.9) after keeping, editing, removing or adding criteria and setting
   each one to **Must pass** or **Scored** with its weight. The result page shows the ranking, contributions, exclusions,
-  sensitivity, sourced and dated evidence, and the stored decision record's ID.
+  sensitivity, trade-offs, business risks, the stated requirements, sourced and dated evidence, the
+  stored decision record's ID and a **Download decision record (JSON)** link (UC.1.19).
 - **Re-evaluate** (UC.8) a past decision: enter its Record ID on the first page, or use the button
   on the result page. Review what changed, keep or change the selected model, and select
   **Confirm selection and store record** to save the new decision record.
@@ -422,8 +435,9 @@ there and do not make CI red. An unexpected pass in that job fails because the m
 
 Following the course's SE-to-build progression. Submitted so far: the Business Analysis
 Report, the Stakeholder Needs and Requirements Definition, the system requirements, the
-function and form (physical) architecture reports, and the modeling report. Chapter 13
-(implementation and integration) is being written up.
+function and form (physical) architecture reports, and the modeling report. Chapters 13
+(implementation and integration) and 14 (verification and validation) are written up; Chapters 16
+(product realization) and 17 (report integration) are in progress (`docs/ch16/`, `docs/ch17/`).
 
 - [x] Toolset justification
 - [x] Stakeholder needs / personas — personas and empathy maps for both Players,
@@ -438,14 +452,14 @@ function and form (physical) architecture reports, and the modeling report. Chap
 - [x] Architecture (Innoslate model → repo skeleton) — F.1 decomposed into F.1.1-F.1.7
       (IDEF0 A1), physical architecture C.1.1-C.1.7 with asset and I² diagrams (Form report),
       internal interface contract `contracts/api-v1.yaml`
-- [x] Detailed design & working build — every UC.1 step except UC.1.17 select and UC.1.19
-      export; UC.8 built
+- [x] Detailed design & working build — every UC.1 step except UC.1.17 select (built in UC.8);
+      UC.1.19 export and UC.8 built
 - [x] Integration (end-to-end flow) — Chapter 13: the data source, the local language model,
       the REST routes and the front end integrated; INT-01 to INT-11 fixed (`docs/ch13/`)
 - [ ] Verification & Validation — Chapter 14 (Report 2), product strand done 2026-12-07: results,
       VCRM and non-conformances in `docs/ch14/verification-results.md` and `vcrm.csv`, validation in
-      `docs/ch14/validation.md`, handover in `docs/handover.md`. Still open for the team: the VR-2
-      Innoslate simulation, the VR-5 observer's confirmation, and the Innoslate steps in
+      `docs/ch14/validation.md`, handover in `docs/handover.md`. VR-5 confirmed by the observer
+      2026-12-07. Still open for the team: the VR-2 Innoslate simulation and the Innoslate steps in
       `docs/ch14/innoslate-steps.md`
 - [ ] Final delivery (demo + known-limitations writeup). The build runs locally from the
       repository (README "Getting started"); it is not hosted

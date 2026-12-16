@@ -1,0 +1,95 @@
+{
+  "read_at": "2026-12-16T21:08:40+00:00",
+  "source": "https://api.github.com/repos/sysen5151-fall2026/llmcompass (unauthenticated, public)",
+  "branch_main": {
+    "name": "main",
+    "protected": false,
+    "head": "63086db"
+  },
+  "pull_requests": [
+    {
+      "number": 1,
+      "title": "Sensitivity analysis and decision record for UC.1 (SN-TL-05, SN-TL-09)",
+      "author": "allyannap",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-10-07T14:02:55Z",
+      "merged_by": "KhaiXin30",
+      "head": "allyanna",
+      "reviews": 0,
+      "review_comments": 0
+    },
+    {
+      "number": 2,
+      "title": "Lab 8.5 adapters, Lab 9.4 C.1.1 Criteria Mapper, Milestone 2 live UI",
+      "author": "allyannap",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-11-04T00:40:52Z",
+      "merged_by": "allyannap",
+      "head": "allyanna",
+      "reviews": 0,
+      "review_comments": 0
+    },
+    {
+      "number": 3,
+      "title": "Milestone 2 rubric: tests.yml, test_functional_requirements.py, F.1.1 CI job, mapping-review walkthroughs, traceability columns",
+      "author": "allyannap",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-11-10T16:31:56Z",
+      "merged_by": "allyannap",
+      "head": "allyanna",
+      "reviews": 0,
+      "review_comments": 0
+    },
+    {
+      "number": 4,
+      "title": "Lab 12.3 product risk register and R4 fallback (SR 1.4.1.8, ADR-0010)",
+      "author": "allyannap",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-11-23T04:52:55Z",
+      "merged_by": "allyannap",
+      "head": "allyanna",
+      "reviews": 0,
+      "review_comments": 0
+    },
+    {
+      "number": 5,
+      "title": "SN-PO-01, SN-PO-03 / 5.2.2.1: trade-off summaries (for team review)",
+      "author": "DanielDistor",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "merged_by": null,
+      "head": "tradeoff-summaries",
+      "reviews": 0,
+      "review_comments": 0
+    },
+    {
+      "number": 6,
+      "title": "UC.8 re-evaluate a stored decision (SR 1.4.1.9)",
+      "author": "allyannap",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-07T13:38:12Z",
+      "merged_by": "KhaiXin30",
+      "head": "allyanna",
+      "reviews": 0,
+      "review_comments": 0
+    },
+    {
+      "number": 7,
+      "title": "Ch. 13 10.1: clean-machine run on new Windows VM + README Windows fixes",
+      "author": "DanielDistor",
+      "state": "closed",
+      "merged": true,
+      "merged_at": "2026-12-08T04:00:03Z",
+      "merged_by": "DanielDistor",
+      "head": "clean-machine-windows",
+      "reviews": 0,
+      "review_comments": 0
+    }
+  ]
+}

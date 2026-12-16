@@ -5,6 +5,13 @@ failed to propagate). Every claim cites a file as `path:line`. Results from the 
 were filled in by the lead on 2026-12-07 from `docs/ch14/verification-results.md`. The
 VR-5 demonstration by team members is still pending, so the SN-TL-09 verdict stays provisional on it.
 
+> **Status update 2026-12-16 (Ch. 17 consistency check, D-18).** Both results this draft waited for are in:
+> VR-1 passed in run 2 after NC-1, and the VR-5 demonstration passed with the observer, Allyanna Panganiban,
+> confirming on 2026-12-07 (`docs/ch14/verification-results.md` §5; `docs/ch14/demo-vr5.md`). The
+> "provisional until VR-1/VR-5", "pending" and "to come" wording below, and the §6 to-do list, predate
+> that. The team restates the verdicts in report section 9. The `README.md:N` citations refer to
+> README as of 2026-12-07; its lines have since moved (D-19).
+
 The manual asks for validation "against the integrated set of needs ... not against the
 requirements you derived from them" (Lab Manual 14.4). So each need below is judged against what
 its holder is trying to do, as the OpsCon describes it. A requirement can pass while the need is

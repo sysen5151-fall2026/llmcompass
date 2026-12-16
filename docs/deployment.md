@@ -1,15 +1,13 @@
 # Deployment view (Lab Manual 8.5)
 
-What runs where and what talks to what in increment 2. The components are the
+What runs where and what talks to what (updated 2026-12-16). The components are the
 physical elements of the Design Definition: Form report (form_architecture_definition.pdf,
-Tables 1, 3, 5 and 6). The runtime choice is the provisional baseline from its Pugh chart
-(Table 8, Option 1) and ADR-0001. Storage is ADR-0005.
+Tables 1, 3, 5 and 6). The runtime was selected by the Week 12 trade study and the model pinned (ADR-0009). Storage is ADR-0005.
 
 ## Where each part runs
 
-Everything runs on one team laptop. Nothing is deployed to Netlify yet: a local
-runtime can't be reached from a hosted app (Form report §2.3, ADR-0001 revisit
-condition).
+Everything runs on one team laptop. Not hosting it is a decision (ADR-0016): a local
+runtime can't be reached from a hosted app (Form report §2.3).
 
 | Process | What it is | Started by | Listens on |
 |---|---|---|---|
@@ -32,8 +30,8 @@ condition).
    │                                  LM Studio, 127.0.0.1:1234           conduit "Interpretation request
    │                                                                       and proposed criteria"
    │ C.1.2 Evidence Retriever ───────► backend/provide_benchmark_evidence (C.7 data access)
-   │                                     │ file mode: sample_data/*.json (default; tests)
-   │                                     │ api mode:  data/benchmark_snapshots.sqlite3
+   │                                     │ file mode: sample_data/*.json (prototype catalog; tests)
+   │                                     │ api mode:  data/benchmark_snapshots.sqlite3 (default, ADR-0007)
    │                                     │ refresh:   HTTPS GET, on demand only:     conduit "Data request and
    │                                     │   artificialanalysis.ai  (API key, .env)  model data with provenance"
    │                                     │   models.dev/api.json    (public)

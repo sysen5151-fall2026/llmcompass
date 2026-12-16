@@ -10,7 +10,7 @@ rationale behind each choice.
 | Editor / IDE | VS Code, Cursor | — |
 | Version control & CI | Git + GitHub, GitHub Actions | — |
 | Backend / data storage | SQLite (ADR-0005, 2026-11-03) | PostgreSQL (Supabase), the ADR-0001 pick, replaced |
-| Hosting / deployment | One team laptop, nothing deployed (docs/deployment.md) | Netlify, the ADR-0001 pick, not used; DigitalOcean |
+| Hosting / deployment | One team laptop, nothing deployed (docs/deployment.md) | Netlify, the ADR-0001 pick, not used (ADR-0016); DigitalOcean |
 | LLM API | LM Studio | — |
 
 **Status 2026-12-07.** The table shows the build as it is; the two rows that changed from the

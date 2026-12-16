@@ -545,7 +545,8 @@ weight the catalog further toward US or China).
   and staleness is flagged as usual (SPEC §2 "Source unavailable", SR 1.3.3).
   With no snapshot, it returns "no model data available".
 - **Attribution.** The UI credits artificialanalysis.ai (free-tier term).
-- **Rate limit.** Artificial Analysis allows 1,000 requests a day, and one pull
+- **Rate limit.** (Superseded 2026-12-16: the free tier allows 100 requests per 24 hours,
+  `docs/ch13/acquisition-supply.md` S3; handover O-3.) Artificial Analysis allows 1,000 requests a day, and one pull
   is one request. Refresh cadence: on demand (team, 2026-10-28; SPEC §2). The
   operator asks for a pull; otherwise F.7 serves the last snapshot.
 
@@ -1765,5 +1766,48 @@ Integrated build for the live runs: LM Studio on 127.0.0.1:1234, `qwen2.5-7b-ins
 **Status 2026-12-07 (done, local):** WP1-WP7 complete. VR-1 run 1 failed (NC-1: unit code
 `index (-100 to 100)`); fixed (ADR-0027) and re-verified in run 2 (0 of 160, bound 1.85%). VR-3, 4,
 6, 7, 8 pass in a clean pinned venv. Open for the team: the VR-2 Innoslate simulation (UC.1.4 =
-Normal(30.39 s, 1.54 s)), the VR-5 observer's confirmation (NC-2 fixed, ADR-0028; DEV-1 and DEV-2 accepted 2026-12-07), the
+Normal(30.39 s, 1.54 s)), the VR-5 observer's confirmation (NC-2 fixed, ADR-0028; DEV-1 and DEV-2 accepted 2026-12-07) (update 2026-12-16: the observer confirmed on 2026-12-07, `11c166e`, so this item is closed), the
 Innoslate steps (`docs/ch14/innoslate-steps.md`), and handover open items O-1 to O-10.
+
+## Chapters 16-17: Product Realization; Report Integration and Review, product strand (2026-12-16)
+
+Source: Lab Manual Ch. 16 (pp. 200-207) and Ch. 17 (pp. 208-213). Both are final-report sections;
+the repository supplies their evidence. Ch. 16 product strand: shared repository, function-to-
+implementation mapping, protected main with reviewed pull requests, prompt log. Ch. 17 product
+strand: repository links, README and product names consistent with the final report. Nothing here
+adds a requirement; product code changes only where a requirement already asks for them.
+
+| WP | Owner | Output | Depends on |
+|---|---|---|---|
+| WP1 | mapping agent | `docs/ch16/function-implementation-map.md`: Table 16-1 for F.1-F.8 and F.1.1-F.1.7 with repository locations and where each shows in the product, unimplemented functions justified; Table 16-3 ICOMs of one function | none |
+| WP2 | realization agent | `docs/ch16/realizing-the-design.md` (16.3.1 model-to-code loop for one component, 16.3.3 iterations both ways) and `docs/ch16/ai-assistant.md` (16.4), from the prompt log, git history and ADRs | none |
+| WP3 | consistency agent | `docs/ch17/repo-consistency-check.md`: links, names, identifiers and statuses across README and docs against SPEC.md, context.md and the code (Table 17-1, repository side) | none |
+| WP4 | lead | `docs/ch16/realized-system.md` with screenshots: UC.1 and UC.8 walkthroughs, one boundary case, realized architecture from the asset diagram | LM Studio |
+| WP5 | lead | `docs/ch16/configuration-management.md`: repository structure to model assets, configuration items, baseline and change control (GitHub facts); a requirement-linked change on a branch for the team's reviewed pull request | none |
+| WP6 | lead | README and doc fixes from WP3; handover open items O-1, O-3, O-8, O-10 settled on evidence (owners as assigned) | WP3 |
+| WP7 | verifier agent | independent check of every path, identifier, commit and claim in the new documents | all |
+| WP8 | lead | traceability, prompt log, list of what the team writes and does | all |
+
+**Status 2026-12-16 (done, local; nothing pushed):** WP1-WP8 complete. WP7 found 24 defects in the
+drafts and the WP6 edits; all were fixed or are listed below for the team (prompt log, 2026-12-16). Suite on `main` 411 passed, 1 xfailed; contract checks pass. Branch
+`sr-2-1-3-score-equality` (local, `9d5d2c2`) holds the requirement-linked change for the reviewed
+pull request (415 passed, 1 xfailed there).
+
+What the team writes and does (product strand; the report text is the team's):
+- **16.5:** an organization admin protects `main` (pull request with 1 approval, CI `test` check
+  required, no force pushes); push `sr-2-1-3-score-equality`, open the pull request, and a member
+  who did not write it reviews and approves it citing SR 2.1.3; screenshot both
+  (`docs/ch16/configuration-management.md` §3).
+- **16.1:** 1-2 sentences per phase; figure numbers for the screenshots in `docs/ch16/screenshots/`;
+  the asset diagram and the UC.1 / UC.8 action diagrams exported from the final model.
+- **16.2:** confirm the final model's function list and names against Table 16-1, including whether
+  to list F.1.1.1-F.1.1.4 (`function-implementation-map.md` T-1 to T-7).
+- **16.3:** Innoslate before/after screenshots for both iteration examples; who entered deviation-log
+  items 1-29 and when; Allyanna's verbatim prompt for `44f8744` (`realizing-the-design.md` TEAM items).
+- **16.4:** confirm which assistants each member used (Cursor, Codex) and the models
+  (`ai-assistant.md`).
+- **17:** a reviewer per chapter and the internal review statement; the cross-chapter consistency
+  table (repository side: `docs/ch17/repo-consistency-check.md`, its style findings R-12 to R-21 and
+  D-06, D-13, D-14, D-17, D-19 left for the team); consolidation summary; revision log; diagrams
+  exported from the final model.
+- Still open from Ch. 14: the VR-2 Innoslate Monte Carlo (UC.1.4 = Normal(30.39 s, 1.54 s)).

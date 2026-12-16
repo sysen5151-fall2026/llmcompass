@@ -231,7 +231,7 @@ def _read(record, spec: dict):
 
 def _pull_sources() -> dict:
     # One request per source per pull, plus one per further Artificial Analysis page
-    # (1,000 requests a day allowed; docs/PLAN.md).
+    # (free tier: 100 requests per 24 hours, docs/ch13/acquisition-supply.md S3, read 2026-12-07).
     key = os.environ.get("ARTIFICIAL_ANALYSIS_API_KEY")
     if not key:
         raise SourceUnavailable("ARTIFICIAL_ANALYSIS_API_KEY is not set (.env)")

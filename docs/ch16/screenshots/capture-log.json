@@ -1,0 +1,48 @@
+{
+  "started": "2026-12-16 12:50:22 PST",
+  "uc1_propose": {
+    "status": 200,
+    "seconds": 10.32
+  },
+  "uc1_confirm": {
+    "status": 200,
+    "seconds": 0.02,
+    "record_id": "REC-ca8f53cfcfd44582a2ab02a378b50e06"
+  },
+  "uc1_download": {
+    "status": 200
+  },
+  "uc1_data_pull": [
+    7,
+    "2026-11-10T20:47:01+00:00"
+  ],
+  "uc8_data_pull": [
+    6,
+    "2026-12-08T00:19:41+00:00"
+  ],
+  "uc8_rerun": {
+    "status": 200,
+    "seconds": 0.01
+  },
+  "uc8_confirm": {
+    "status": 200,
+    "seconds": 0.02,
+    "selection": "sarvam-105b",
+    "record_ids_on_page": [
+      "REC-33f90ed66d1e4e819dbdeff2dedada11",
+      "REC-ca8f53cfcfd44582a2ab02a378b50e06"
+    ]
+  },
+  "boundary_no_proxy": {
+    "status": 200,
+    "seconds": 1.82,
+    "no_suitable_metric_shown": true
+  },
+  "boundary_out_of_range": {
+    "status": 422,
+    "field": "threshold_0",
+    "value": "-5",
+    "error_text": " The criteria could not be confirmed criterion REQ-1:CRI-1: threshold -5 is outside the valid range of input_price (0 to inf) REQ-1 This is a high-volume customer assistant handling relatively straightforward requests."
+  },
+  "finished": "2026-12-16 12:50:43 PST"
+}

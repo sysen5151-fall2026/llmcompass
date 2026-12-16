@@ -10,12 +10,12 @@ SPEC.md §1), and the test that verifies them (tests/test_system_requirements.py
 | Function ID | Function Name | Mechanism | Module | Body |
 |---|---|---|---|---|
 | F.1 | Provide LLM Selection Decision Support | C.1 LLM Compass | backend/provide_llm_selection_decision_support/ | Chapter 5 |
-| F.2 | Define Application Technical Needs | C.2 Application Developer | backend/define_application_technical_needs/ | none: no system requirement (stub removed 2026-10-25) |
-| F.3 | Define Budget Constraints | C.3 Budget Owner | backend/define_budget_constraints/ | none: no system requirement (stub removed 2026-10-25) |
-| F.4 | Define Compliance Constraints | C.4 Compliance Officer | backend/define_compliance_constraints/ | none: no system requirement (stub removed 2026-10-25) |
-| F.5 | Define Product Needs and Priorities | C.5 Product Owner | backend/define_product_needs_and_priorities/ | none: no system requirement (stub removed 2026-10-25) |
-| F.6 | Provide Technical Decision Oversight | C.6 Technical Lead | backend/provide_technical_decision_oversight/ | pending (human mechanism) |
-| F.7 | Provide Benchmark Evidence | C.7 Benchmark Data Sources | backend/provide_benchmark_evidence/ | Chapter 5 (stored catalog) |
+| F.2 | Define Application Technical Needs | C.2 Application Developer | backend/define_application_technical_needs/ | none: docstring-only package, no system requirement (code stub removed 2026-10-25) |
+| F.3 | Define Budget Constraints | C.3 Budget Owner | backend/define_budget_constraints/ | none: docstring-only package, no system requirement (code stub removed 2026-10-25) |
+| F.4 | Define Compliance Constraints | C.4 Compliance Officer | backend/define_compliance_constraints/ | none: docstring-only package, no system requirement (code stub removed 2026-10-25) |
+| F.5 | Define Product Needs and Priorities | C.5 Product Owner | backend/define_product_needs_and_priorities/ | none: docstring-only package, no system requirement (code stub removed 2026-10-25) |
+| F.6 | Provide Technical Decision Oversight | C.6 Technical Lead | backend/provide_technical_decision_oversight/ | stub: signatures only, called by no route (human mechanism; `docs/ch16/function-implementation-map.md`) |
+| F.7 | Provide Benchmark Evidence | C.7 Benchmark Data Sources | backend/provide_benchmark_evidence/ | Chapter 5 (stored catalog); api-mode snapshot the default since ADR-0007 |
 | F.8 | Provide Requirement Interpretation | C.8 Language model runtime | backend/provide_requirement_interpretation/ | Lab Manual 8.5 adapter; mechanism selected by the Week 12 trade study and model pinned (Lab Manual 11.2, ADR-0009) |
 
 F.1 is decomposed into F.1.1-F.1.7 (IDEF0 A1, 2026-10-26; docs/PLAN.md "F.1
@@ -47,7 +47,7 @@ team's flow 5.4 Decision basis to F.1.7 (ADR-0002).
 
 Every requirement is satisfied by F.1 (SRD Fig. 6). An input or output
 requirement is also satisfied by the function at the other end of its arrow,
-shown in the second column. "Status" is the state of the test in this build (2026-10-22: 11 of 14 pass).
+shown in the second column. "Status" is the state of the test in this build (all pass, 2026-12-16).
 
 | Requirement | Functions (def) | StR | Need | Test | Status |
 |---|---|---|---|---|---|
@@ -115,7 +115,7 @@ Each is satisfied by C.1; the "Element" column is the Form report Table 4 alloca
 |---|---|---|---|---|
 | 5.3.2.1 | Interpret requirements whenever a comparison is run, without depending on a specific team member's machine | The runtime trade study selected the local runtime (C.8 on one team machine; EC.5 Availability = 0). SR 2.2.1 requires a locally hosted runtime, and the adapter accepts loopback hosts only | Team, 2026-11-22 (ADR-0009; risk R2) | If the team adopts a shared team server (trade study: A rises to 87.2), SR 2.2.1's "locally hosted" has to be confirmed to include it first |
 | 5.2.2.1 | Trade-off summaries for the top 3 candidates in business terms, with no benchmark names or metric IDs (SN-PO-01, -03, -07) | Built 2026-11-30 (commit `ee99f52`): `tradeoff_summaries` in the F.1.6 module; its 2 tests pass (checked 2026-12-06). SR 2.1.6 test added 2026-12-07 after the team adopted the restricted term list (SPEC §5 Q7). | Team decision, 2026-11-28; built 2026-11-30 | When the team defines the restricted term list (SR 2.1.6 only) |
-| 5.2.3.1 | Vendor dependence, switching cost and deprecation risk per candidate (SN-PO-04) | Built 2026-12-07: `risk_report` in the F.1.6 module, low/medium/high rules chosen by the team (SPEC §5 Q8). Switching cost is an assumed "medium" for every hosted API model (one with an `api_host`, ADR-0014) and "unknown" for the 3 with none; no data source. Shown on the result page for every ranked model (ADR-0014); not stored in the record (SR 1.4.1.7) and not downloadable (UC.1.19 Export not built). | Team decision, 2026-12-07; review, ADR-0014 | When a data source for switching cost exists |
+| 5.2.3.1 | Vendor dependence, switching cost and deprecation risk per candidate (SN-PO-04) | Built 2026-12-07: `risk_report` in the F.1.6 module, low/medium/high rules chosen by the team (SPEC §5 Q8). Switching cost is an assumed "medium" for every hosted API model (one with an `api_host`, ADR-0014) and "unknown" for the 3 with none; no data source. Shown on the result page for every ranked model (ADR-0014); not stored in the record (SR 1.4.1.7), so not in the downloaded JSON either (UC.1.19, ADR-0022). | Team decision, 2026-12-07; review, ADR-0014 | When a data source for switching cost exists |
 | 5.2.3.2 | Output consistency per ranked candidate (SN-PO-04) | Built 2026-12-07 (ADR-0013): `risk_report` reports `answer_consistency`; its 2 tests pass. Still open: no catalog model has been measured, so every model reports `unknown` (a recorded gap in sample_data/manual_entries.json) until the team runs a repeated-run check and enters the percentage with a source and date. | Team decision, 2026-12-07 | When the team enters measured figures |
 
 ## C.1.1 Criteria Mapper component requirements (SPEC §7, Lab Manual 9.4)
@@ -187,9 +187,6 @@ decision-record arrow, which has no output end on the IDEF0.
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_uses_current_data | SR 1.4.1.9 (UC.8, 2026-12-02) | pass (marker removed, T-10) |
 | 5.1.5.2 | test_SN_TL_06_5_1_5_2_rerun_walkthrough_within_10_minutes | SR 1.4.1.9, SR 2.1.2 | pass (4 rerun walkthroughs logged 2026-12-06; marker removed, T-10) |
 
-The xfail markers come off when the retrieval/re-run arrow is modeled and the
-next SRD export generates its system requirement. Strict means an unexpected
-pass fails the run, so a marker can't outlive the gap.
 
 ## Measured behavior (Lab Manual 10.4, 2026-11-15)
 
@@ -215,7 +212,7 @@ and non-conformances: `docs/ch14/verification-results.md`.
 | VR-2 | SR 1.3.2 | SN-TL-01 | M&S; Analysis | `docs/ch14/verification-run/run-2/` | measured part pass; simulation pending |
 | VR-3 | SR 2.3.1 | SN-TL-01 | Test | test_SR_2_3_1_* (4); contract checks | pass |
 | VR-4 | CR 1.4.2 | SN-TL-01 | Test | test_CR_1_4_2_* (3), test_INT_11_CR_1_4_2_out_of_range_threshold_invalid | pass |
-| VR-5 | StR 5.1.3.2 | SN-TL-09 | Demonstration | `docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py`; NC-2 regression test_NC_2_StR_5_1_3_2_result_page_shows_the_stated_requirements (ADR-0028) | pass (observer confirmation pending) |
+| VR-5 | StR 5.1.3.2 | SN-TL-09 | Demonstration | `docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py`; NC-2 regression test_NC_2_StR_5_1_3_2_result_page_shows_the_stated_requirements (ADR-0028) | pass (observer confirmed 2026-12-07, Allyanna Panganiban) |
 | VR-6 | SR 1.4.1.7 | SN-TL-09 | Test | test_SR_1_4_1_7_record_has_seven_sections_and_is_retrievable_after_restart | pass |
 | VR-7 | SR 2.1.3 | SN-TL-09 | Test | test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking; `tools/vr7_score_check.py` | pass |
 | VR-8 | CR 2.1.2 | SN-TL-09 | Test | test_CR_2_1_2_distributed_copies_identical_to_confirmed_mapping, test_CR_2_1_2_receivers_hold_the_confirmed_mapping_unmodified | pass |

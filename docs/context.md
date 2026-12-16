@@ -57,7 +57,7 @@ Language model runtime (C.8) — external service
            caller on both sides of this interface.
   Selected: kept local by the Week 12 runtime trade study over a hosted
            commercial API (the alternative C.9 in Innoslate, UC.1A); model
-           pinned to qwen2.5-7b-instruct-1m Q4_K_M (docs/adr/0009).
+           pinned to qwen2.5-7b-instruct-1m Q4_K_M (ADR-0009).
 
 ## Contributing stakeholders
 
@@ -111,6 +111,12 @@ Product Owner (C.5)
                        to be carried within the existing Technical Lead conduit
                        rather than through a new interface. Tracked for the
                        next increment.
+  Update 2026-12-16:   built in code. 5.2.2.1 trade-offs and 5.2.3.1 risks are
+                       on the result page, through the Technical Lead conduit
+                       (ADR-0014, ADR-0026); 5.2.1.1 monthly cost and 5.2.4.1
+                       over-capability are built and tested but not shown on a
+                       page (docs/ch13/stubs-and-unbuilt.md ST-6). Whether the
+                       model now has their Input/Outputs is for the team to check.
 
 ## Not in the model
 

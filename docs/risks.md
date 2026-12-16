@@ -115,4 +115,4 @@ Each rating applies the scales above to these points:
   `main` (2026-11-22) are by three of the five members: DanielDistor 29, KhaiXin30 18, Allyanna Panganiban 17,
   turkhan1 3, none from Charlie Liu.
 - **R11:** records are stored in `data/decision_records/decision_records.sqlite3`, which is gitignored.
-  There is no backup or export command.
+  There is no backup command; single records can be downloaded as JSON (UC.1.19, ADR-0022) (handover O-6).

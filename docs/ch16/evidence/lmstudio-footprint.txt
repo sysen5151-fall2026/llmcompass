@@ -1,0 +1,22 @@
+# LM Studio footprint, team laptop, 2026-12-16 13:08 PST (handover O-1)
+$ sysctl -n machdep.cpu.brand_string hw.memsize
+Apple M2 Pro
+17179869184
+
+$ lms ps
+
+IDENTIFIER                MODEL                     STATUS    SIZE       CONTEXT    PARALLEL    LOAD CONFIG    DEVICE    TTL     
+qwen2.5-7b-instruct-1m    qwen2.5-7b-instruct-1m    IDLE      4.68 GB    8192       4           LM Studio      Local     50m / 1h
+
+
+$ lms load qwen2.5-7b-instruct-1m --estimate-only -c 8192 --parallel 4
+
+Model: qwen2.5-7b-instruct-1m
+Context Length: 8,192
+Estimated GPU Memory:   4.91 GiB
+Estimated Total Memory: 4.91 GiB
+
+Estimate: This model may be loaded based on your resource guardrails settings.
+
+$ ps -axo pid,rss,comm | grep llama-server   (rss in KiB)
+77515 4575760 /Users/kuankhaixin/.lmstudio/extensions/backends/llama.cpp-mac-arm64-apple-metal-advsimd-2.83.0/llama-server

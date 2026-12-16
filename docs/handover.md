@@ -32,7 +32,10 @@ Contents: 1 Installation · 2 Operation · 3 Data dependencies · 4 Known limits
 | Artificial Analysis API key | **Optional.** Only for pulling fresh data (`refresh`). Without a key, `seed` loads a frozen 14-model pull. | `.env.example`, `backend/provide_benchmark_evidence/__main__.py` |
 
 Hardware: the team ran everything on an Apple M2 Pro laptop with 16 GB of memory
-(`docs/validation/concurrent-interpretation.txt`). No minimum hardware has been measured (open item O-1).
+(`docs/validation/concurrent-interpretation.txt`). Measured there on 2026-12-16 with the shipped settings
+(context 8192, 4 parallel requests): LM Studio estimates 4.91 GiB for the model, and its server process
+(`llama-server`) held 4.36 GiB resident while loaded (`docs/ch16/evidence/lmstudio-footprint.txt`). A Ch. 14 run of 160 requests took at most 31 s per request
+(`docs/ch14/verification-run/run-2/analysis.md`). A smaller machine has not been tried (open item O-1).
 
 ### 1.2 Steps (macOS and Linux; Windows in brackets)
 
@@ -66,7 +69,7 @@ are. Section 2.5 explains each setting.
 **Step 4. Load model data (once).**
 ```
 cd backend && ../.venv/bin/python -m provide_benchmark_evidence seed && cd ..
-                                                      # [cd backend && ..\.venv\Scripts\python -m provide_benchmark_evidence seed && cd ..]
+                                                      # [cd backend, then ..\.venv\Scripts\python -m provide_benchmark_evidence seed, then cd ..]
 ```
 This stores the frozen 14-model pull (`tests/fixtures/benchmark_snapshot.json`, pulled
 2026-11-10T20:47:01Z) as the current snapshot. No key is needed. It prints JSON with `"status": "ok"`,
@@ -94,7 +97,7 @@ then `lms load qwen2.5-7b-instruct-1m`, then `lms server start`. On macOS the CL
 
 **Step 6. Start the app.**
 ```
-cd backend && ../.venv/bin/python app.py              # [cd backend && ..\.venv\Scripts\python app.py]
+cd backend && ../.venv/bin/python app.py              # [cd backend, then ..\.venv\Scripts\python app.py]
 ```
 Open **http://127.0.0.1:5050**. Use `127.0.0.1`, not `localhost`. Port 5000 is avoided because macOS
 AirPlay Receiver holds it (defect INT-01, `docs/ch13/defects.md`). The app reads `.env` only at start, so
@@ -114,8 +117,8 @@ The live-model results are recorded in `docs/ch14/verification-tests.md`.
 | Check | Result | Source |
 |---|---|---|
 | Clean clone, macOS arm64, install, start, UC.1 end to end without LM Studio | Passed 2026-12-06, but on the build **before** the Chapter 13 fixes. That run found grader-blocking problems B1-B12. B1-B5 are now fixed: the `seed` command, a 503 page instead of HTTP 500 when there is no data, port 5050, 7 pinned packages, and the Python 3.12 statement. | `docs/ch13/clean-machine-setup.md` status box, §6 |
-| Steps 1-7 exactly as written above, on a machine that has never seen the project | **Not done.** Recorded as still open in `clean-machine-setup.md` (status box) and `docs/prompt-log.md` (2026-12-07 review). | open item O-2 |
-| Windows | **Never run.** The bracketed commands are translations, not tested. Wheels for the dev pins exist for win_amd64 on Python 3.12 and 3.13 (checked with `pip download`, not installed). | `clean-machine-setup.md` §9 |
+| README "Getting started" exactly as written, on a machine that has never seen the project | **Passed 2026-12-07 on Windows** (new GitHub-hosted VMs, PowerShell 5.1 and Command Prompt; LM Studio not on the runner). The live-model path was run on macOS. Nobody outside the team has run it. | `docs/ch13/clean-machine-setup.md` Part A; open item O-2 |
+| Windows | **Passed 2026-12-07** without LM Studio: the README's bracketed commands run as written in PowerShell 5.1 and Command Prompt on new VMs (`.github/workflows/clean-machine-windows.yml`). LM Studio on Windows not tried. | `clean-machine-setup.md` A1 |
 | Linux | CI runs the tests on Ubuntu with Python 3.12. Nobody has started the app or LM Studio on Linux. | `.github/workflows/tests.yml`; `clean-machine-setup.md` §9 |
 | Python 3.10 or 3.11 | Runtime pins install from 3.10, but the app refuses anything below 3.12. The dev pins fail on 3.10 and 3.11 (`rpds-py`). | `clean-machine-setup.md` §9; `backend/app.py:18` |
 | LM Studio path | UC.1 verified live on the team laptop on 2026-12-06 and 2026-12-07 | `docs/ch13/demo-uc1.md` |
@@ -261,9 +264,10 @@ is 90 days (`retrieve_model_data.py:12`).
 ### 3.2 Artificial Analysis: terms and the 2026-12-10 change
 
 Terms (read by the team on 2026-12-07; `docs/ch13/acquisition-supply.md` S3 and A1):
-- Free tier. The rate limit is stated differently in two places. The documentation read on 2026-12-07
-  says 100 requests per 24-hour window (`acquisition-supply.md` S3). The code comment
-  (`__init__.py:234`) and `docs/PLAN.md:548` say 1,000 a day. Use 100 until it is checked again.
+- Free tier: 100 requests per 24-hour window (Artificial Analysis documentation, read 2026-12-07,
+  `acquisition-supply.md` S3). An earlier figure of 1,000 a day (`docs/PLAN.md`) is superseded, and the
+  code comment was corrected on 2026-12-16 (O-3). One `refresh` makes one request per page of the
+  model list, a few requests in all.
 - Attribution is required wherever the data is shown. Data Platform Terms v1.1 §5.2 also requires a
   non-endorsement statement. Both are in the footer of every page (`backend/templates/base.html:208-214`).
   Keep that footer.
@@ -396,8 +400,8 @@ goes stale on 2027-02-09.
 | `data/decision_records/decision_records.sqlite3`, or `$DECISION_RECORD_DIR` | Every decision record: the typed requirement text (may be confidential), the confirmed criteria **including the model's rationale and Fit rating**, weights, evidence, ranking, sensitivity, selection | SR 2.1.4 requires keeping each record at least 6 months. First give the owners their records: download each as JSON (section 2.3) or hand over a copy of the file. Then delete the file and any backups. It is git-ignored, so it is not in the repository. |
 | `data/benchmark_snapshots.sqlite3`, or `$BENCHMARK_SNAPSHOT_DB` | Every pull (refresh and seed) with Artificial Analysis figures, and the known-models list (about 720 names per refresh) | Delete. Do not pass it on: it is raw Artificial Analysis data (Terms §2.4). |
 | `.env` | The Artificial Analysis API key | Revoke the key at Artificial Analysis (how is not recorded in the repository: open item O-7). Then delete `.env`. It is git-ignored. |
-| LM Studio: the model file (about 4.7 GB) | Open weights, Apache-2.0. No user data. | Delete it from LM Studio's model library. The on-disk path is not recorded in the repository (open item O-8). |
-| LM Studio server logs | The tail of each prompt (the requirement text) and the **full model reply** (see `docs/ch14/evidence/vr-1-lmstudio-server-log-excerpt.log`) | Delete them, then uninstall LM Studio (`/Applications/Bionic.app` on the team laptop) if it is not used for anything else. The log location and retention setting are not recorded (open item O-8). |
+| LM Studio: the model file (about 4.7 GB) | Open weights, Apache-2.0. No user data. | Delete it from LM Studio's model library. On the team's macOS laptop it is under `~/.lmstudio/models/lmstudio-community/Qwen2.5-7B-Instruct-1M-GGUF/` (checked 2026-12-16); other systems are not checked (O-8). |
+| LM Studio server logs | The tail of each prompt (the requirement text) and the **full model reply** (see `docs/ch14/evidence/vr-1-lmstudio-server-log-excerpt.log`) | Delete them, then uninstall LM Studio (`/Applications/Bionic.app` on the team laptop) if it is not used for anything else. On macOS the logs are in `~/.lmstudio/server-logs/`, one folder per month (5.2 MB for November-December 2026, checked 2026-12-16). How long to keep them is open item O-8. |
 | The app's terminal | Werkzeug request lines and tracebacks. LLM Compass writes **no log file**: there is no logging configuration in `backend/`. | Nothing, unless someone redirected it to a file |
 | System temp folder: `uc1_records_*` folders | Decision records made by `tools/measure_uc1.py`, which creates them with `tempfile.mkdtemp` and never deletes them (`tools/measure_uc1.py:350`) | Delete them. `contracts/check_conformance.py` uses a temporary folder that is removed. Pytest's `tmp_path` folders are managed and pruned by pytest. |
 | Measurement outputs under `docs/` | `docs/validation/measured-behavior/` (timings, token counts, outcomes, no reply text), `docs/validation/*.txt`, `docs/validation/trade-study/`, `docs/ch14/evidence/` (reference-set requirement text and full model replies) | Keep them as verification evidence. They hold only sample and reference requirements, not user data. They are or will be in the repository, so 6.3 applies. |
@@ -450,6 +454,8 @@ must be paired with option 1. The decision is the team's (open item O-9).
 | Supplied elements, versions, licences, terms, decision A1 | `docs/ch13/acquisition-supply.md` |
 | Stubbed and unbuilt steps | `docs/ch13/stubs-and-unbuilt.md` |
 | Risk register (R1-R11) | `docs/risks.md` |
+| Verification and validation (Ch. 14) | `docs/ch14/` |
+| Product realization (Ch. 16) | `docs/ch16/` |
 | Decisions | `docs/adr/` (0005 SQLite, 0007 data source, 0009 model pin, 0011 UC.8, 0013/0014 risk report, 0015 concurrency, 0016 one laptop, 0020 one comparison at a time, 0022 export, 0023 SCENARIO_01, 0024 price sensitivity, 0026 trade-offs) |
 | Traceability | `docs/traceability.md`, `docs/ch13/traceability-consolidated.md` |
 | Internal interface contract | `contracts/api-v1.yaml` |
@@ -465,18 +471,18 @@ unmeasured value or an undecided policy.
 
 | ID | Item | Owner | Status |
 |---|---|---|---|
-| O-1 | Minimum hardware (memory, CPU or GPU) for LM Studio with the pinned model is not measured. Only the M2 Pro, 16 GB laptop is recorded. | Allyanna Panganiban (product build) | Open |
-| O-2 | Nobody outside the team has followed section 1.2 on a machine that has never seen the project, and Windows and Linux have never been run. The assessment criterion depends on this. | Team | Open |
-| O-3 | The Artificial Analysis rate limit: 100 per 24 h (`acquisition-supply.md` S3) or 1,000 a day (`__init__.py:234`, `PLAN.md:548`)? | Khai Xin Kuan (product build) | Open |
+| O-1 | Minimum hardware for LM Studio with the pinned model. Measured on the M2 Pro, 16 GB laptop (2026-12-16, `docs/ch16/evidence/lmstudio-footprint.txt`): 4.91 GiB estimated, 4.36 GiB resident while loaded, 4 parallel requests at most 31 s each (§1.1). No smaller machine has been tried. | Allyanna Panganiban (product build) | Partly resolved: the footprint is measured; the smallest working machine is untested |
+| O-2 | Nobody outside the team has followed the setup on a machine that has never seen the project. Windows passed on new VMs without LM Studio (2026-12-07, `clean-machine-setup.md` A1); Linux has only run the tests in CI. | Team | Open |
+| O-3 | The Artificial Analysis rate limit: 100 per 24 h (`acquisition-supply.md` S3, read 2026-12-07) or 1,000 a day (older)? | Khai Xin Kuan (product build) | **Resolved 2026-12-16:** 100 per 24 h, the latest reading of the provider's documentation. The code comment (`backend/provide_benchmark_evidence/__init__.py`) and `docs/PLAN.md` were corrected. |
 | O-4 | What to do about the 2026-12-10 `performance.*` change: drop or replace the latency and speed metrics, enter them by hand, or freeze a pre-12-10 snapshot. A2 also names only latency, while three fields are affected. | Team | Open |
 | O-5 | Product maintenance after the course | Khai Xin Kuan (product build); Allyanna Panganiban is the other build contact | Assigned |
-| O-6 | Decide the backup frequency and place for decision records (risk R11 has no control). | Turkhan Yusifli (policy) | Open |
-| O-7 | Document how to obtain and revoke an Artificial Analysis key. | Turkhan Yusifli (key policy) | Open |
-| O-8 | Find where LM Studio keeps its model files and server logs on each OS, and decide how long to keep the logs. | Turkhan Yusifli (LM Studio and log policy) | Open |
-| O-9 | Decide what to do with the public repository at course end (decision A1 revisit). | Turkhan Yusifli (policy) | Open |
-| O-10 | `LLM_CONCURRENT_REQUESTS`: ADR-0015 keeps the default at 1 for consistency, but `.env.example` ships 4, so every copied `.env` runs at 4. Confirm the intended setting. | Allyanna Panganiban (product build) | Open |
+| O-6 | Decide the backup frequency and place for decision records (risk R11 has no control). | Turkhan Yusifli (policy) | Open. Proposal for Turkhan: copy `data/decision_records/decision_records.sqlite3` to the team's shared drive after each decision session, and keep copies for at least 6 months (SR 2.1.4). |
+| O-7 | Document how to obtain and revoke an Artificial Analysis key. | Turkhan Yusifli (key policy) | Open. Facts for Turkhan: the key goes in `.env` as `ARTIFICIAL_ANALYSIS_API_KEY` (git-ignored), and only `python -m provide_benchmark_evidence refresh` reads it; `seed` and every comparison work without it. The account steps at Artificial Analysis are not recorded in the repository. |
+| O-8 | Where LM Studio keeps its model files and server logs, and how long to keep the logs. | Turkhan Yusifli (LM Studio and log policy) | Partly resolved: on macOS, `~/.lmstudio/models/` and `~/.lmstudio/server-logs/` (checked 2026-12-16); Windows and Linux not checked. The retention period is open. The logs hold requirement text and model replies (§6), so a short period, e.g. delete at course end, is proposed. |
+| O-9 | Decide what to do with the public repository at course end (decision A1 revisit). | Turkhan Yusifli (policy) | Open. The options recorded in A1 are in §6: make it private or archive it (check with the instructor first), replace the raw data, or ask Artificial Analysis. |
+| O-10 | `LLM_CONCURRENT_REQUESTS`: ADR-0015 keeps the code default at 1, but `.env.example` ships 4, so every copied `.env` runs at 4. | Allyanna Panganiban (product build) | **Resolved on evidence, owner to confirm:** keep 4 in `.env.example`. Ch. 14 verified the product at 4: 0 failures in 160 live requests, at most 31 s each (`docs/ch14/verification-results.md`). The code default of 1 stays for a `.env` without the line (ADR-0015). |
 
-Documentation that disagrees with the code (found while writing this file). D-1, D-3, D-4, D-6 and D-7 were corrected on 2026-12-07 (D-6: the route list and a `PORT` row); D-2 and D-5 are left for the team:
+Documentation that disagrees with the code (found while writing this file). D-1, D-3, D-4, D-6 and D-7 were corrected on 2026-12-07 (D-6: the route list and a `PORT` row); D-2 and D-5 were corrected on 2026-12-16 (`.env.example`; `acquisition-supply.md` S5):
 
 | ID | Where | What |
 |---|---|---|
