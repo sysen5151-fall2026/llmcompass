@@ -162,8 +162,9 @@ def present_mapping_for_review(interpretation: dict) -> dict:
 
 def confirm_mapping(mapping: dict) -> dict:
     # UC.1.9 (SN-TL-07 / 5.1.6.1)
-    # STUB: Technical Lead confirmation -- the UI has no confirm step, so the
-    # criteria and weights come from sample_data/scenario_criteria.json.
+    # STUB: Technical Lead confirmation -- walking-skeleton path (run_uc1, tests) only: the
+    # criteria and weights come from sample_data/scenario_criteria.json. The web UI's
+    # confirm step is POST /confirm (docs/route-table.md).
     all_criteria = json.loads(SCENARIO_CRITERIA.read_text())
     return {**mapping, "criteria": all_criteria[mapping["scenario_id"]]}
 
@@ -225,8 +226,9 @@ def present_sensitivity_finding(model_data: dict, confirmed: dict, requirements:
 
 def select_model(finding: dict) -> dict:
     # UC.1.17
-    # STUB: Technical Lead selection -- the UI has no select step, so the
-    # scenario's expected recommendation is taken as the selection.
+    # STUB: Technical Lead selection -- walking-skeleton path (run_uc1, tests) only: the
+    # scenario's expected recommendation is taken as the selection. The web UI selects
+    # in UC.8 (UC.8.10, POST /rerun/confirm); UC.1 records store no selection.
     scenarios = json.loads(EXPECTED_OUTPUTS.read_text())
     scenario = next(s for s in scenarios if s["scenario_id"] == finding["scenario_id"])
     selection_result = scenario["selection_result"]
@@ -246,8 +248,8 @@ def generate_decision_record(selection: dict) -> dict:
     if "excluded" in selection:
         record["excluded"] = selection["excluded"]  # SN-TL-07 / 5.1.6.3
     if "scenario_id" in selection:
-        # STUB: written narrative -- summary, limitations and next action are still
-        # the scenario's expected output.
+        # STUB: written narrative -- walking-skeleton path (run_uc1, tests) only: summary,
+        # limitations and next action are the scenario's expected output.
         scenarios = json.loads(EXPECTED_OUTPUTS.read_text())
         scenario = next(s for s in scenarios if s["scenario_id"] == selection["scenario_id"])
         record.update(scenario["decision_record"])
