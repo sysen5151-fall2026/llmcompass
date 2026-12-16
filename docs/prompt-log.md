@@ -3020,3 +3020,45 @@ output, and log it here. `git pull` first (main was already up to date, `63086db
 - Human review of this entry and of the three agent entries above.
 
 ---
+
+## 2026-12-16 — KhaiXin30 — Claude Code
+
+**Prompt:** Before pushing, check whether the repository is clean and current. Propose changes and
+wait for approval. Approved: housekeeping (A), the recommendation for each remote branch (B),
+rewording the stale stub comments (C), and the recommended README/doc items from the Ch. 17 check
+(D). V&V and Final delivery are marked done in the README Roadmap (team, 2026-12-16).
+
+**Output:**
+- `e6eb451`: two stale comments fixed.
+  - The F.1.2-F.1.7 docstrings name their components C.1.2-C.1.7 (SPEC.md §7).
+  - The `risk_report` comment cites `manual_entries.json` instead of "SPEC 2".
+- `300833a` (comments only, no behavior change):
+  - `.gitignore` covers the root PDFs/DOCX and `.impeccable/`.
+  - `hello.txt` is removed.
+  - The unused `NO_RETRIEVAL_ARROW` marker is removed.
+  - The four walking-skeleton STUB comments are reworded.
+- `ff48fa8` covers findings R-12 to R-20, D-06 and D-17 from `docs/ch17/repo-consistency-check.md`.
+  - README:
+    - Intro cut to one paragraph.
+    - Status is the one place for build state, using the Innoslate UC names.
+    - Roadmap shows ticks only.
+    - The product is called a decision-support tool.
+    - Role names are in Title Case.
+  - `environment.md` points to README.
+  - `traceability.md` has a Mechanism column.
+  - `.env.example` has a `DECISION_RECORD_DIR` line.
+  - The UC names in `handover.md` and `realized-system.md` now match.
+- Branches:
+  - 5 merged local branches deleted.
+  - `origin/ch13-integration` and `origin/ui-redesign-concurrent-interpretation` deleted (both merged
+    into `main`).
+  - Kept `origin/allyanna` (Allyanna to decide), `origin/clean-machine-windows` (the workflow
+    trigger, cited in Ch. 13) and `origin/ch9-raw-generation` (Lab 9.4 raw generation, cited in the
+    deviation log).
+- Not changed: R-21 (the handover keeps its own setup steps) and D-14 (the handover's "draft"
+  status, the team's call).
+- Checks: 411 passed, 1 xfailed; both contract checks pass.
+
+**Still open:** branch protection (`docs/environment.md`: no team member had admin at the last check).
+
+---
