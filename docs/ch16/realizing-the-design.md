@@ -173,7 +173,8 @@ draft edits no existing file:
 - The module docstring names its mechanism as "C.1 LLM Compass" (`report_selection_rationale.py:1`).
   `SPEC.md:669` allocates SR 2.1.6 to C.1.6 Rationale Reporter.
 
-**TEAM:** fix these two, or accept them.
+Both were fixed on 2026-12-16: the comment now cites `manual_entries.json`, and the F.1.2-F.1.7
+docstrings name their components C.1.2-C.1.7.
 
 ## 2. How the model and the product evolved together (16.3.3)
 

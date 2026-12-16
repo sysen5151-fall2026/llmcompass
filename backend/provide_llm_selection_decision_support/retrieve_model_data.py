@@ -1,4 +1,4 @@
-"""Implements F.1.2 -- Retrieve Model Data. Mechanism: C.1 LLM Compass."""
+"""Implements F.1.2 -- Retrieve Model Data. Mechanism: C.1.2 Evidence Retriever (component of C.1 LLM Compass; SPEC.md §7)."""
 
 # SR 1.4.1.2 (SN-TL-02 / 5.1.2.1, SN-TL-03 / 5.1.2.2, SN-TL-08 / 5.3.1.1). IDEF0 A1 of F.1, 2026-10-26.
 # SR 1.4.1.8 (R4 fallback, ADR-0010). Sits behind contracts/api-v1.yaml: requestModelData,

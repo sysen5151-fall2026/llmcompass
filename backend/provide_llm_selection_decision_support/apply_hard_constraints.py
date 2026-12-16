@@ -1,4 +1,4 @@
-"""Implements F.1.3 -- Apply Hard Constraints. Mechanism: C.1 LLM Compass."""
+"""Implements F.1.3 -- Apply Hard Constraints. Mechanism: C.1.3 Constraint Filter (component of C.1 LLM Compass; SPEC.md §7)."""
 
 # SR 1.4.1.3 (SN-TL-07 / 5.1.6.2, 5.1.6.3). IDEF0 A1 of F.1, 2026-10-26.
 # Sits behind contracts/api-v1.yaml: applyHardConstraints.

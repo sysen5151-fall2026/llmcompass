@@ -1,4 +1,4 @@
-"""Implements F.1.7 -- Generate and Store Decision Record. Mechanism: C.1 LLM Compass."""
+"""Implements F.1.7 -- Generate and Store Decision Record. Mechanism: C.1.7 Decision Recorder (component of C.1 LLM Compass; SPEC.md §7)."""
 
 # SR 1.4.1.7 (SN-TL-09 / 5.1.3.2, SN-TL-06 / 5.1.3.3). IDEF0 A1 of F.1, 2026-10-26.
 # SR 1.4.1.9 (UC.8): a re-evaluation's record carries rerun_of and changes (ADR-0011, A42).
