@@ -262,7 +262,8 @@ Supplied elements with versions and terms of use: `docs/ch13/acquisition-supply.
 | Turkhan Yusifli | LM Studio, Claude Code |
 
 Ownership as assigned in the Toolset Justification. PostgreSQL and Netlify are no longer in the
-build (see Toolset above).
+build (see Toolset above). In use (confirmed 2026-12-16): Claude Code by the team, and Cursor
+by Allyanna Panganiban; Codex was not used.
 
 ## Repo layout
 

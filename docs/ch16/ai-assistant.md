@@ -30,10 +30,12 @@ diagram. Its prompts are in the prompt log and in `prompts/`.
 | Claude Code, model not recorded | not recorded | Khai (2026-10-06, line 267), Allyanna (2026-10-07, line 315; 2026-11-25, line 1394), Khai (2026-12-07, lines 1986, 2076, 2659, 2714, 2732), Daniel (2026-12-07, line 2238) | As in the row above | as listed | The headings name no model. The commits from those sessions carry the Opus 5.5 trailer (for example `2acc2a1`, `5d1329a`, `106d13c`, `f829c5a`), except Khai's `00fb54d` (2026-10-06), which has no trailer. |
 | Claude Code subagents | Claude Opus 5.5 | Started by Allyanna (Ch. 13) and Khai (Ch. 14, Ch. 16) | Bounded work packages: an inventory, a harness, an analysis, a draft. Each was limited to named files, with no commits. | 2026-12-06, 2026-12-07, 2026-12-16 | Prompt log 1673, 1726, 1806, 1889 (Ch. 13 WP1-WP4); 2277, 2396, 2484, 2577 (Ch. 14 WP1-WP4); `docs/ch14/prompt-log-wp1..4.md`; this draft |
 | Project agents `spec-tracer` and `explorer` | Claude Code agent definitions | Added by Khai | Traceability check and read-only research | Added 2026-10-05 (`bec9c88`) | `.claude/commands/agents/spec_tracer.md:1-6`. No prompt-log entry records a run of `spec-tracer`. |
-| Cursor, Codex | not recorded | Listed for Daniel and Allyanna (Cursor) and Charlie Liu (Codex) in the team table | not recorded | not recorded | `README.md:257-260`. ADR-0001 rejected both as the team's assistant (`docs/adr/0001-initial-toolchain.md:13`). No prompt-log entry or commit trailer shows them producing committed work. Charlie Liu has no commits. |
+| Cursor | not recorded | Allyanna Panganiban, alongside Claude Code (team, 2026-12-16) | not recorded | not recorded | Confirmed by the team on 2026-12-16. Cursor leaves no commit trailer, so the repository cannot show which of her commits it helped with, and no prompt-log heading names it. |
+| Codex | n/a | Nobody (team, 2026-12-16) | none | n/a | Listed for Charlie Liu in the README team table but not used. ADR-0001 rejected Cursor and Codex as the team's main assistant (`docs/adr/0001-initial-toolchain.md:13`). |
 
-**TEAM:** confirm whether Cursor or Codex produced any committed work. If none did, the report can
-say Claude Code was the only coding assistant.
+The team used Claude Code; Allyanna Panganiban also used Cursor; nobody used Codex (confirmed
+2026-12-16). Cursor sessions were not logged by assistant name, so the report can say who used it but
+not which commits it produced.
 
 **TEAM:** say whether `spec-tracer` was ever run. If it was, add a prompt-log line; if not, do
 not cite it as a review mechanism.
