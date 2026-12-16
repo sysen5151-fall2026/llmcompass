@@ -190,7 +190,7 @@ Innoslate (2026-12-02)"). For deviation-log items 1-18 and 20-26, it says only "
 Innoslate owner" (`docs/deviation-log.md:123-125`) or "the team's modeler"
 (`docs/prompt-log.md:2190-2191`).
 
-**TEAM:** name the person who entered items 1-29, and the dates if they differ from 2026-12-07.
+Turkhan Yusifli entered the deviation-log items in Innoslate (team, 2026-12-16).
 
 ### 2.2 Model to product: the UC.8 confirm step
 
