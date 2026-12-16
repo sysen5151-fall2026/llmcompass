@@ -1810,4 +1810,5 @@ What the team writes and does (product strand; the report text is the team's):
   table (repository side: `docs/ch17/repo-consistency-check.md`, its style findings R-12 to R-21 and
   D-06, D-13, D-14, D-17, D-19 left for the team); consolidation summary; revision log; diagrams
   exported from the final model.
-- Still open from Ch. 14: the VR-2 Innoslate Monte Carlo (UC.1.4 = Normal(30.39 s, 1.54 s)).
+- ~~Still open from Ch. 14: the VR-2 Innoslate Monte Carlo~~: done; simulated 35.38 s vs 30.39 s, +16.4%,
+  pass (recorded 2026-12-16, `docs/ch14/verification-results.md`).

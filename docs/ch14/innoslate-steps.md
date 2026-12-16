@@ -41,6 +41,10 @@ attach to Test Cases."
 
 ## 2. The UC.1 simulation for VR-2 (Modeling and Simulation)
 
+> **Done 2026-12-07** (recorded 2026-12-16). The team kept UC.1.4 at the model's held value,
+> norm.dist(35, 7.3) s from Lab 10.4, instead of step 1 below, to avoid a circular comparison.
+> Result: simulated 35.38 s vs measured 30.39 s, +16.4%, pass (`verification-results.md`, VR-2).
+
 VR-2's criterion compares the simulated mean UC.1.4 time per comparison with the measured one
 ("simulated mean within ±25% of measured mean"; 100 Monte Carlo runs, "UC.1.4 at its measured
 duration").

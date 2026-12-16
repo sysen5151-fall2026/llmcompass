@@ -209,7 +209,7 @@ and non-conformances: `docs/ch14/verification-results.md`.
 | VR | Requirement | Need | Method | Evidence | Status |
 |---|---|---|---|---|---|
 | VR-1 | StR 5.1.1.2 | SN-TL-01 | Analysis | `docs/ch14/verification-run/run-2/`; test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy; NC-1 regression test_NC_1_StR_5_1_1_2_metric_units_in_the_prompt_are_the_units_the_validator_accepts (ADR-0027) | pass (run 2) |
-| VR-2 | SR 1.3.2 | SN-TL-01 | M&S; Analysis | `docs/ch14/verification-run/run-2/` | measured part pass; simulation pending |
+| VR-2 | SR 1.3.2 | SN-TL-01 | M&S; Analysis | `docs/ch14/verification-run/run-2/` | pass (simulation +16.4%, recorded 2026-12-16) |
 | VR-3 | SR 2.3.1 | SN-TL-01 | Test | test_SR_2_3_1_* (4); contract checks | pass |
 | VR-4 | CR 1.4.2 | SN-TL-01 | Test | test_CR_1_4_2_* (3), test_INT_11_CR_1_4_2_out_of_range_threshold_invalid | pass |
 | VR-5 | StR 5.1.3.2 | SN-TL-09 | Demonstration | `docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py`; NC-2 regression test_NC_2_StR_5_1_3_2_result_page_shows_the_stated_requirements (ADR-0028) | pass (observer confirmed 2026-12-07, Allyanna Panganiban) |

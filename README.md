@@ -225,9 +225,9 @@ As of 2026-12-16 (final configuration):
 - **Data:** a 14-model snapshot from the Artificial Analysis free API plus hand-entered vendor
   figures, every figure with its source and date (ADR-0007). `seed` loads it without an API key.
 - **Integration (Ch. 13):** defects INT-01 to INT-11 fixed (`docs/ch13/defects.md`, ADR-0012).
-- **Verification and validation (Ch. 14):** seven of the eight verification requirements pass, VR-1
-  and VR-5 after non-conformances NC-1 and NC-2 were fixed and re-verified; VR-2 passes its measured
-  part, and its simulation comparison is run by the team in Innoslate (`docs/ch14/verification-results.md`,
+- **Verification and validation (Ch. 14):** all eight verification requirements pass, VR-1 and
+  VR-5 after non-conformances NC-1 and NC-2 were fixed and re-verified, and VR-2 with its Innoslate
+  simulation within 16.4% of the measured time (`docs/ch14/verification-results.md`,
   `docs/ch14/vcrm.csv`, `docs/ch14/validation.md`). Handover package: `docs/handover.md`.
 - **Product realization and report integration (Ch. 16-17):** `docs/ch16/` (realized system with
   screenshots, function-to-implementation map, configuration management) and
