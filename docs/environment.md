@@ -9,6 +9,6 @@ README "Toolset" and "Team & tool ownership" (updated 2026-12-16). Versions and 
 - GitHub org: `sysen5151-fall2026`
 - Repo: `llmcompass`
 - Collaborators: allyannap, DanielDistor, KhaiXin30, charlie111801-lyc, turkhan1
-- Branch protection on `main`: **not set** as of 2026-12-16 (GitHub API;
-  `docs/ch16/configuration-management.md` §3). It needs admin access; at the last check no team
-  member had it (all Write/Triage), so it may need the instructor or the org admin.
+- Branch protection on `main`: **on** since 2026-12-16. A branch ruleset requires a pull request with 1
+  approval and a passing `test` check, and blocks force pushes and deletion
+  (`docs/ch16/configuration-management.md` §3).
