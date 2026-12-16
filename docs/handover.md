@@ -173,7 +173,7 @@ There is one user, the Technical Lead, working in a browser on the same machine 
 
 Full walk-through with expected values: `docs/ch13/demo-uc1.md`.
 
-### 2.2 UC.8: re-run a past decision
+### 2.2 UC.8: re-evaluate a past selection
 
 1. On the first page, paste a Record ID into **Re-evaluate a stored decision** and select
    **Re-evaluate**. Or select **Re-evaluate with current data** on a result page.

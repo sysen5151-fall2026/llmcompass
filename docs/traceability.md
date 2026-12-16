@@ -24,15 +24,15 @@ satisfied-by links aren't in the spider diagram yet.
 All seven have their modules (F.1.7 on 2026-10-26, the rest on 2026-10-28). F.1's
 `__init__` keeps the boundary ICOM defs, which compose them.
 
-| Function ID | Function Name | Requirement | Module (in backend/provide_llm_selection_decision_support/) |
-|---|---|---|---|
-| F.1.1 | Propose Criteria Mapping | 1.4.1.1 | propose_criteria_mapping (built 2026-10-28) |
-| F.1.2 | Retrieve Model Data | 1.4.1.2, 1.4.1.8 | retrieve_model_data (built 2026-10-28; R4 check `check_requested_models` 2026-11-22, ADR-0010) |
-| F.1.3 | Apply Hard Constraints | 1.4.1.3 | apply_hard_constraints (built 2026-10-28) |
-| F.1.4 | Score and Rank Candidates | 1.4.1.4 | score_and_rank_candidates (built 2026-10-28) |
-| F.1.5 | Analyze Ranking Sensitivity | 1.4.1.5 | analyze_ranking_sensitivity (built 2026-10-28) |
-| F.1.6 | Report Selection Rationale | 1.4.1.6, 1.4.1.9 | report_selection_rationale (built 2026-10-28; re-run changes `_ranking_changes` 2026-12-02, ADR-0011) |
-| F.1.7 | Generate and Store Decision Record | 1.4.1.7, 1.4.1.9 | generate_and_store_decision_record (built 2026-10-26; `rerun_of` link 2026-12-02, ADR-0011) |
+| Function ID | Function Name | Mechanism (SPEC.md §7) | Requirement | Module (in backend/provide_llm_selection_decision_support/) |
+|---|---|---|---|---|
+| F.1.1 | Propose Criteria Mapping | C.1.1 Criteria Mapper | 1.4.1.1 | propose_criteria_mapping (built 2026-10-28) |
+| F.1.2 | Retrieve Model Data | C.1.2 Evidence Retriever | 1.4.1.2, 1.4.1.8 | retrieve_model_data (built 2026-10-28; R4 check `check_requested_models` 2026-11-22, ADR-0010) |
+| F.1.3 | Apply Hard Constraints | C.1.3 Constraint Filter | 1.4.1.3 | apply_hard_constraints (built 2026-10-28) |
+| F.1.4 | Score and Rank Candidates | C.1.4 Ranking Engine | 1.4.1.4 | score_and_rank_candidates (built 2026-10-28) |
+| F.1.5 | Analyze Ranking Sensitivity | C.1.5 Sensitivity Analyzer | 1.4.1.5 | analyze_ranking_sensitivity (built 2026-10-28) |
+| F.1.6 | Report Selection Rationale | C.1.6 Rationale Reporter | 1.4.1.6, 1.4.1.9 | report_selection_rationale (built 2026-10-28; re-run changes `_ranking_changes` 2026-12-02, ADR-0011) |
+| F.1.7 | Generate and Store Decision Record | C.1.7 Decision Recorder | 1.4.1.7, 1.4.1.9 | generate_and_store_decision_record (built 2026-10-26; `rerun_of` link 2026-12-02, ADR-0011) |
 
 Entry points (routes, launcher) are mapped to use cases in docs/route-table.md.
 `backend/app.py` has no row. It isn't a function on the IDEF0: it calls the
