@@ -17,7 +17,7 @@ Model-side steps for the team: `docs/ch14/innoslate-steps.md`.
 | VR | Requirement | Need | Method | Result | Status |
 |---|---|---|---|---|---|
 | VR-1 | StR 5.1.1.2 Identify criteria | SN-TL-01 | Analysis (statistical) | Run 2: 0 failures in 160 live requests, upper bound 1.85%; reference set 4 of 4 | **Passed** after NC-1 (run 1 failed) (DEV-1 accepted) |
-| VR-2 | SR 1.3.2 Interpretation | SN-TL-01 | M&S; Analysis (statistical) | Max 30.95 s, P(T > 110 s) 1.7e-7, max 382 tokens | **Partly passed** (DEV-1 accepted): the simulation comparison waits for the team's Innoslate run |
+| VR-2 | SR 1.3.2 Interpretation | SN-TL-01 | M&S; Analysis (statistical) | Max 30.95 s, P(T > 110 s) 1.7e-7, max 382 tokens; simulated UC.1.4 35.38 s vs measured 30.39 s (+16.4%) | **Passed** (DEV-1 accepted; simulation recorded 2026-12-16) |
 | VR-3 | SR 2.3.1 Model contract | SN-TL-01 | Test | 9 of 9 cases; both contract checks exit 0 | **Passed** |
 | VR-4 | CR 1.4.2 Validate proposed criteria | SN-TL-01 | Test | 25 of 25 cases | **Passed** |
 | VR-5 | StR 5.1.3.2 Generate decision record | SN-TL-09 | Demonstration | After the NC-2 fix: 6/6 page, 6/6 JSON, 33/33 evidence (rehearsal before the fix: 5/6 page) | **Passed** after NC-2, confirmed by the observer (Allyanna Panganiban, 2026-12-07) |
@@ -67,11 +67,22 @@ the model was loaded (PRE-RUN-DECISIONS item 2). Run 2:
 | p95 (linear interpolation) | 24.95 s | (reported) | |
 | P(T > 110 s), lognormal MLE (mu 2.5435, sigma 0.4227) | 1.68e-7; 95% bootstrap interval 4.2e-9 to 2.5e-6 | at most 0.1% | **Pass** (point estimate and the interval's upper end both under 0.1%; the analyzer decides on the point estimate, a choice not in PRE-RUN-DECISIONS, which makes no difference here) |
 | Maximum completion tokens | 382 (0 cut at max_tokens) | none over 512 | **Pass** |
-| UC.1.4 time per comparison | 30.39 s, SD 1.54 (elapsed; the summed call time is 111.27 s) | simulated mean within ±25% | **Pending**: team's 100-run Innoslate Monte Carlo with UC.1.4 = Normal(30.39 s, 1.54 s) |
+| UC.1.4 time per comparison | 30.39 s, SD 1.54 (elapsed; the summed call time is 111.27 s) | simulated mean within ±25% | **Pass**: Innoslate Monte Carlo, 100 runs, 2026-12-07: simulated 35.38 s (SD 7.34), +16.4% |
 
-The simulation check is weak evidence: UC.1.4's input in the model is the measured distribution, so
-the ±25% comparison of the UC.1.4 mean is close to circular. It does test that the model carries the
-measured duration through to the simulated comparison as intended.
+**Simulation (recorded 2026-12-16 from the team's report, Table 14 and Figure 8).** The team ran the UC.1
+action diagram as a 100-iteration Monte Carlo in Innoslate on 2026-12-07. UC.1.4 kept the duration the
+model already held, norm.dist(35, 7.3) s, rather than the Normal(30.39 s, 1.54 s) that
+`innoslate-steps.md` step 1 proposed. That held value is the Lab 10.4 measurement of UC.1.4, 35.05 s
+(SD 7.26), from 2026-11-16 (`docs/validation/measured-behavior.md:100`), entered under ADR-0021
+(X-24). The team kept it so that the comparison would not be circular, which the earlier draft of
+this section had warned about. The two measurements are independent:
+- Lab 10.4 sent the requests one at a time, before parallel requests existed (`a642c5d`, 2026-11-28).
+- Run 2 sent them four at a time.
+
+The simulated UC.1.4 mean was 35.38 s (SD 7.34) against the measured elapsed 30.39 s (SD 1.54, 20
+comparisons): +16.4%, inside ±25%. The model is therefore slightly conservative.
+`tools/analyze_verification.py --sim-uc14-mean-s 35.38` confirms it (`run-2/analysis.md`: VR-2 overall
+PASS).
 
 Run 1 also met the three measured VR-2 lines (max 27.05 s, P 6.1e-11, max 290 tokens). VR-2 is
 reported from run 2 because it is the build that passed VR-1.
@@ -137,9 +148,8 @@ drops the token and validation columns.
 
 ## Still to do (team)
 
-1. VR-2: run the Innoslate UC.1 Monte Carlo (100 runs) with UC.1.4 = Normal(30.39 s, 1.54 s), then
-   rerun the analyzer with `--sim-uc14-mean-s` (`docs/ch14/innoslate-steps.md` step 2).
-2. VR-5: Allyanna Panganiban checks the evidence and adds her confirmation (`docs/ch14/demo-vr5.md` Part B, last row).
+1. ~~VR-2 Innoslate Monte Carlo~~: done 2026-12-07, recorded 2026-12-16 (see VR-2 above).
+2. ~~VR-5 observer confirmation~~: done 2026-12-07 (`11c166e`).
 4. Innoslate: Test Suite and Test Cases, VCRM document, quality checks, as-built model
    (`docs/ch14/innoslate-steps.md`).
 

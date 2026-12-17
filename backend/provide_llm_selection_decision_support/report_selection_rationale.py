@@ -1,4 +1,4 @@
-"""Implements F.1.6 -- Report Selection Rationale. Mechanism: C.1 LLM Compass."""
+"""Implements F.1.6 -- Report Selection Rationale. Mechanism: C.1.6 Rationale Reporter (component of C.1 LLM Compass; SPEC.md §7)."""
 
 # SR 1.4.1.6 (SN-TL-02 / 5.1.2.1, SN-TL-04 / 5.1.3.1, SN-TL-05 / 5.1.4.1, SN-TL-07 / 5.1.6.3).
 # SR 1.4.1.8 (requested models report, flow 7.6; ADR-0010).
@@ -212,7 +212,8 @@ def _deprecation_risk(candidate: dict, today):
     retires = value if isinstance(value, date) else date.fromisoformat(str(value)[:10])
     days = (retires - today).days
     if days < 0:
-        # The date is the earliest announced retirement ("not sooner than", SPEC 2), so it may already be retired
+        # The date is the earliest announced retirement ("not sooner than", sample_data/manual_entries.json
+        # note; SPEC section 2 gives only the type "date"), so the model may already be retired
         return "high", (f"The vendor announced retirement no sooner than {retires.isoformat()}, a date that has "
                         "passed, so the model may already be retired.")
     level = "high" if days < HIGH_WITHIN_DAYS else "medium" if days < MEDIUM_WITHIN_DAYS else "low"

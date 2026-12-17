@@ -2,29 +2,25 @@
 
 SYSEN 5151 — Foundations of Systems Engineering: AI-Assisted Product Build
 
-LLM Compass runs end to end on one machine: UC.1 (compare models for stated requirements)
-with the local language model and the 14-model benchmark snapshot, and UC.8 (re-evaluate a
-stored decision). Chapter 13 implementation and integration is done (status updated 2026-12-07);
-Chapter 14 verification (2026-12-07): seven of the eight verification requirements pass, VR-1 and VR-5
-after non-conformances NC-1 and NC-2 were fixed and re-verified (VR-5 confirmed by the observer, 2026-12-07).
-VR-2 passes its measured part, with the Innoslate simulation pending (`docs/ch14/verification-results.md`).
-The handover package is `docs/handover.md`. Chapter 16 product realization (2026-12-16): `docs/ch16/`;
-Chapter 17 repository consistency check: `docs/ch17/repo-consistency-check.md`.
+LLM Compass helps a Technical Lead select a language model for an application: it proposes
+measurable criteria from plain-language requirements, ranks candidate models on sourced benchmark
+data, and stores a decision record that can be re-evaluated later. It runs end to end on one
+machine. Build and verification state: [Status](#status). Setup: [Getting started](#getting-started).
 
 ## Operational Concept
 
 A team is building an application and has to choose a model. Today someone spends a
 day reading leaderboards and vendor pages, picks something, and the reasoning lives
-in a Slack thread. With LLM Compass, the technical lead enters the application's
+in a Slack thread. With LLM Compass, the Technical Lead enters the application's
 requirements, reviews the criteria the system proposes, adjusts the weights to
 reflect what the team actually cares about, and gets a ranked shortlist with the
 reasoning attached. They export the decision record into their design
-documentation. When a new model appears six months later, they reopen it and re-run
+documentation. When a new model appears months later, they reopen it and re-run
 rather than starting over.
 
 ### 1. Scope
 
-This document describes what LLM Compass will do and why, from the point of view of
+This section (the Operational Concept) describes what LLM Compass will do and why, from the point of view of
 the people who will use it. It does not describe how the system is built. It covers
 the selection of a language model for a software application under development; it
 does not cover model hosting, inference, or the operation of the application once a
@@ -39,7 +35,7 @@ application. The right choice depends on that application's requirements: accura
 on the task at hand, cost at the volume the application expects, response latency,
 context length, and where the data is permitted to go.
 
-Today this choice is made informally. A developer or technical lead reads published
+Today this choice is made informally. A developer or Technical Lead reads published
 leaderboards, skims vendor documentation, asks colleagues, and forms a judgement. The
 process typically takes a day or more and is repeated, from scratch, by each team
 facing the same decision.
@@ -85,7 +81,7 @@ the user's behalf.
 
 **4.2 Operational scenario**
 
-A technical lead at a small software company is starting work on an application that
+A Technical Lead at a small software company is starting work on an application that
 summarizes technical documents for its users. The team has agreed on rough
 constraints but has not chosen a model.
 
@@ -131,29 +127,29 @@ resulting record shows what changed and why.
 
 **4.3 Users and contributors**
 
-Only the technical lead uses LLM Compass. The others shape the selection without
+Only the Technical Lead uses LLM Compass. The others shape the selection without
 operating the system: their requirements and constraints reach it as values the
-technical lead states, and they see the result through the technical lead rather
+Technical Lead states, and they see the result through the Technical Lead rather
 than from the system. This is a deliberate boundary decision — see docs/context.md.
 
-The technical lead owns the decision and must justify it to others. They are the
+The Technical Lead owns the decision and must justify it to others. They are the
 sole operator of the system, and are concerned with the reasoning being visible and
 with the cost of switching later.
 
-The application developer builds the AI application that will use the selected
+The Application Developer builds the AI application that will use the selected
 model. Concerned with capability fit for the specific task. Supplies the
-application's functional requirements to the technical lead, but does not own the
+application's functional requirements to the Technical Lead, but does not own the
 selection decision.
 
-The budget owner sets the cost ceiling the selection must respect, and is concerned
+The Budget Owner sets the cost ceiling the selection must respect, and is concerned
 with cost per token and total spend at projected volume — in direct tension with the
 developer's preference for the most capable model available.
 
-The compliance officer is concerned with data residency, retention, and whether a
+The Compliance Officer is concerned with data residency, retention, and whether a
 vendor is contractually acceptable. Their concerns act as hard constraints: a model
 that fails them is excluded regardless of how well it scores.
 
-The product owner is accountable for the application's outcomes and priorities.
+The Product Owner is accountable for the application's outcomes and priorities.
 Sets the relative importance of capability, cost, and speed, which the technical
 lead applies as weights during selection.
 
@@ -181,8 +177,8 @@ reject, or amend before it is used.
 
 ## Product
 
-**LLM Compass** — an LLM Selection and Evaluation Agent that helps organizations pick
-the right language model for their AI product. Team: Daniel Distor (dd745), Khai Xin
+**LLM Compass** — a decision-support tool that helps a Technical Lead select a language model
+for an application under development. Team: Daniel Distor (dd745), Khai Xin
 Kuan (kk996), Charlie Liu (yl4432), Allyanna Panganiban (amp388), Turkhan Yusifli
 (ty456).
 
@@ -213,25 +209,32 @@ interact with LLM Compass directly.)
 
 ## Status
 
-As of 2026-12-08 (Chapters 13-14; Chapter 16 adds no product change):
+As of 2026-12-16 (final configuration):
 
-- **UC.1 built end to end.** The Technical Lead types requirements; the local model (LM Studio,
-  `qwen2.5-7b-instruct-1m` Q4_K_M, ADR-0009) proposes criteria; the Technical Lead reviews and
-  confirms them; the system filters, ranks, analyzes sensitivity and stores a decision record
-  (SQLite, ADR-0005). Verified live with the product's own model on 2026-12-06.
-- **UC.8 built** (re-evaluate a stored decision, UC.8.1-UC.8.11, ADR-0011): the ranking changes
+- **UC.1 Technical Lead selects a model for an application: built end to end.** The Technical
+  Lead types requirements; the local model (LM Studio, `qwen2.5-7b-instruct-1m` Q4_K_M, ADR-0009)
+  proposes criteria; the Technical Lead reviews and confirms them; the system filters, ranks,
+  analyzes sensitivity and stores a decision record (SQLite, ADR-0005), which can be downloaded as
+  JSON (UC.1.19, ADR-0022). The result page also shows trade-offs (ADR-0026) and business risks
+  (ADR-0014).
+- **UC.8 Re-evaluate a past selection: built** (UC.8.1-UC.8.11, ADR-0011). The ranking changes
   are shown, the Technical Lead confirms or changes the selection, then a linked record is stored.
+- **Not built:** UC.1.17 select a model inside UC.1 (UC.1 records store no selection; UC.8 has the
+  step). Monthly cost and over-capability are built and tested but not shown on a page (they need
+  usage figures). See `docs/ch13/stubs-and-unbuilt.md`.
 - **Data:** a 14-model snapshot from the Artificial Analysis free API plus hand-entered vendor
   figures, every figure with its source and date (ADR-0007). `seed` loads it without an API key.
-- **Integration defects INT-01 to INT-11 fixed** (`docs/ch13/defects.md`, ADR-0012).
-- **Tests:** one per acceptance criterion and system requirement; every requirement has a module
-  and a test (`docs/ch13/traceability-consolidated.md`). The four reference-set cases need LM
-  Studio, so the GitHub CI job marks them as expected failures; they pass in the documented
-  live-model run.
-- **Not built:** UC.1.17 select a model (UC.1 records store no selection; UC.8 has the step).
-  UC.1.19 export is built (download the record as JSON, ADR-0022), and the risk report is on the
-  result page (ADR-0014), with the top-3 trade-off summaries (ADR-0026). Monthly cost and
-  over-capability are built and tested but not shown on a page (they need usage figures). See `docs/ch13/stubs-and-unbuilt.md`.
+- **Integration (Ch. 13):** defects INT-01 to INT-11 fixed (`docs/ch13/defects.md`, ADR-0012).
+- **Verification and validation (Ch. 14):** all eight verification requirements pass, VR-1 and
+  VR-5 after non-conformances NC-1 and NC-2 were fixed and re-verified, and VR-2 with its Innoslate
+  simulation within 16.4% of the measured time (`docs/ch14/verification-results.md`,
+  `docs/ch14/vcrm.csv`, `docs/ch14/validation.md`). Handover package: `docs/handover.md`.
+- **Product realization and report integration (Ch. 16-17):** `docs/ch16/` (realized system with
+  screenshots, function-to-implementation map, configuration management) and
+  `docs/ch17/repo-consistency-check.md`.
+- **Tests:** one per acceptance criterion and system requirement
+  (`docs/ch13/traceability-consolidated.md`); how to run them and what to expect without LM Studio:
+  Getting started, step 7.
 
 ## Toolset
 
@@ -277,7 +280,7 @@ by Allyanna Panganiban; Codex was not used.
 ├── backend/
 │   ├── app.py                 # Flask UI: POST / runs C.1.1 live (review page), POST /confirm is UC.1.9, POST /rerun and /rerun/confirm are UC.8, GET /records/<id>/download is UC.1.19 (ADR-0022) (docs/route-table.md)
 │   ├── templates/             # base.html layout; index.html form; review.html mapping review (UC.1.6-1.9); result.html ranking + record; rerun.html UC.8
-│   ├── provide_llm_selection_decision_support/  # F.1, the system itself: one module per sub-function F.1.1-F.1.7 (IDEF0 A1); the ICOM defs compose them; F.1.1 is the package propose_criteria_mapping/ (C.1.1.1-C.1.1.4, Lab 9.4); UC.1.17 select is not built
+│   ├── provide_llm_selection_decision_support/  # F.1, the system itself: one module per sub-function F.1.1-F.1.7 (IDEF0 A1); the ICOM defs compose them; F.1.1 is the package propose_criteria_mapping/ (C.1.1.1-C.1.1.4, Lab 9.4)
 │   ├── define_application_technical_needs/  # F.2 (docstring only: no system requirement)
 │   ├── define_budget_constraints/  # F.3 (docstring only: no system requirement)
 │   ├── define_compliance_constraints/  # F.4 (docstring only: no system requirement)
@@ -288,7 +291,6 @@ by Allyanna Panganiban; Codex was not used.
 │   └── requirements.txt       # pinned runtime deps (Flask)
 ├── requirements-dev.txt       # runtime deps plus the pinned test set (CI)
 ├── sample_data/               # 4 UC.1 scenarios (user_inputs, expected_outputs, scenario_criteria) and model data
-├── hello.txt                  # initial pipeline smoke test
 ├── CLAUDE.md                  # project rules for the coding assistant
 ├── SPEC.md                    # needs, acceptance criteria, data + model contracts, system requirements (§6)
 ├── contracts/                 # internal interface contract (Lab Manual 7.4)
@@ -434,11 +436,7 @@ there and do not make CI red. An unexpected pass in that job fails because the m
 
 ## Roadmap
 
-Following the course's SE-to-build progression. Submitted so far: the Business Analysis
-Report, the Stakeholder Needs and Requirements Definition, the system requirements, the
-function and form (physical) architecture reports, and the modeling report. Chapters 13
-(implementation and integration) and 14 (verification and validation) are written up; Chapters 16
-(product realization) and 17 (report integration) are in progress (`docs/ch16/`, `docs/ch17/`).
+Following the course's SE-to-build progression. All items are complete (2026-12-16).
 
 - [x] Toolset justification
 - [x] Stakeholder needs / personas — personas and empathy maps for both Players,
@@ -457,10 +455,6 @@ function and form (physical) architecture reports, and the modeling report. Chap
       UC.1.19 export and UC.8 built
 - [x] Integration (end-to-end flow) — Chapter 13: the data source, the local language model,
       the REST routes and the front end integrated; INT-01 to INT-11 fixed (`docs/ch13/`)
-- [ ] Verification & Validation — Chapter 14 (Report 2), product strand done 2026-12-07: results,
-      VCRM and non-conformances in `docs/ch14/verification-results.md` and `vcrm.csv`, validation in
-      `docs/ch14/validation.md`, handover in `docs/handover.md`. VR-5 confirmed by the observer
-      2026-12-07. Still open for the team: the VR-2 Innoslate simulation and the Innoslate steps in
-      `docs/ch14/innoslate-steps.md`
-- [ ] Final delivery (demo + known-limitations writeup). The build runs locally from the
-      repository (README "Getting started"); it is not hosted
+- [x] Verification & Validation — Chapter 14: `docs/ch14/`, handover in `docs/handover.md`
+- [x] Final delivery — Chapters 16-17 (`docs/ch16/`, `docs/ch17/`); the build runs locally from
+      the repository (Getting started) and is not hosted (ADR-0016)

@@ -42,41 +42,40 @@ the two the system calls (C.7, C.8) have adapter modules.
 
 ## 3. Baseline and change control
 
-The baseline is `main`. What the repository shows on 2026-12-16:
+The baseline is `main`.
+
+**Before 2026-12-16 (read 2026-12-16):**
 
 | Fact | Evidence |
 |---|---|
-| `main` is **not protected** | `GET /repos/sysen5151-fall2026/llmcompass/branches/main` returns `"protected": false`; `evidence/github-pulls-2026-12-16.json` |
+| `main` was **not protected** | `GET /repos/sysen5151-fall2026/llmcompass/branches/main` returned `"protected": false`; `evidence/github-pulls-2026-12-16.json` |
 | 7 pull requests. Six merged; #5 closed because "the same change went straight to main" (`ee99f52`) | `GET .../pulls?state=all`; `evidence/github-pulls-2026-12-16.json` |
-| No pull request has a formal GitHub review (approve or request changes), or any review comment | `GET .../pulls/{n}/reviews` and `/comments` for #1-#7; `evidence/github-pulls-2026-12-16.json` |
+| No pull request had a formal GitHub review (approve or request changes), or any review comment | `GET .../pulls/{n}/reviews` and `/comments` for #1-#7; `evidence/github-pulls-2026-12-16.json` |
 | Two were merged by someone other than their author: #1 (Allyanna Panganiban, SN-TL-05, SN-TL-09, sensitivity analysis and decision record) and #6 (Allyanna Panganiban, SR 1.4.1.9, UC.8) were merged by Khai Xin Kuan | `merged_by` on #1 and #6; `evidence/github-pulls-2026-12-16.json` |
-| Most changes went straight to `main`: 126 first-parent commits, 10 of them merges | `git log --first-parent main` |
+| Most changes went straight to `main`: 126 first-parent commits, 10 of them merges (at `63086db`) | `git log --first-parent main` |
 | CI runs on every push and pull request, and fails on any failing test or contract drift | `.github/workflows/tests.yml` |
 
-In practice, change control so far has rested on these checks rather than on pull-request review:
+Until then, change control rested on these checks rather than on pull-request review:
 - the contract-first and test-first rules;
 - CI;
 - ADRs for every divergence;
 - a second member reviewing prompt-log entries: 38 of the 48 entries at `63086db` have a "Reviewed by"
   line (e.g. `802b547`, Khai Xin Kuan's review of Allyanna Panganiban's 2026-12-07 entry).
 
-That does not meet Lab Manual 16.5 ("Show that main is protected and requires review before merge").
+That did not meet Lab Manual 16.5 ("Show that main is protected and requires review before merge").
 
-### What the team does to meet 16.5
+**From 2026-12-16: `main` is protected** by a branch ruleset (`evidence/github-main-ruleset-2026-12-16.json`):
+- a pull request is required, with 1 approval, and stale approvals are dismissed when new commits are pushed;
+- the `test` status check (`.github/workflows/tests.yml`) must pass;
+- force pushes (`non_fast_forward`) and deletion are blocked.
 
-1. **Protect `main`**. An admin of the organization does this in GitHub: Settings → Branches → Add
-   branch ruleset (or "Add rule") for `main`.
-   - Require a pull request before merging, with 1 approval.
-   - Require status checks to pass: the `test` job from `tests.yml`.
-   - Block force pushes.
+Every change since then goes through a reviewed pull request.
 
-   Screenshot the rule for the report.
-2. **One reviewed pull request linked to a requirement.** The branch `sr-2-1-3-score-equality` holds
-   one requirement-linked change (SR 2.1.3 / StR 5.1.3.2: the five-run consistency test also compares
-   scores, closing Ch. 14 observation OBS-7).
-   - Push it and open a pull request whose title starts with `SR 2.1.3`.
-   - A member who did not write it reviews it against SR 2.1.3, approves it with a comment, and
-     merges it.
-   - Screenshot the pull request with its review.
-3. From then on, everyone works through branches and pull requests. Direct pushes to `main` stop
-   working once it is protected.
+**The requirement-linked reviewed pull request:**
+- #8, "SR 2.1.3 / StR 5.1.3.2: five-run consistency test compares scores as well as order", branch
+  `sr-2-1-3-score-equality`.
+- It closes Ch. 14 observation OBS-7.
+- Review status: waiting for Allyanna Panganiban's review (2026-12-16).
+
+**For the report:** a screenshot of the ruleset, and a screenshot of #8 with its approval and the
+green `test` check.

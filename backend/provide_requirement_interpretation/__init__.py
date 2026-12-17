@@ -166,8 +166,9 @@ def submit_requirements(requirements: dict) -> dict:
 
 
 def scenario_interpretation(requirements: dict) -> dict:
-    # STUB: Language model runtime -- the walking-skeleton UI path still shows the scenario's
-    # stored interpretation until the UI calls the F.1 ICOM defs (SR 1.3.1, docs/route-table.md).
+    # STUB: Language model runtime -- walking-skeleton path (run_uc1, tests) only: shows the
+    # scenario's stored interpretation. The web UI calls the live runtime through F.1.1
+    # (SR 1.3.1, docs/route-table.md).
     # UC.1.3, UC.1.4 (SN-TL-01 / 5.1.1.2)
     scenarios = json.loads(EXPECTED_OUTPUTS.read_text())
     scenario = next(s for s in scenarios if s["scenario_id"] == requirements["scenario_id"])

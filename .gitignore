@@ -243,3 +243,8 @@ evaluation.csv
 requirement.csv
 LLM Compass Operational Requirements Document (ORD).png
 Evaluation Criteria.png
+
+# Course material and local tool caches in the repo root (never pushed)
+/*.pdf
+/*.docx
+.impeccable/

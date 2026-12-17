@@ -31,7 +31,7 @@ All screenshots come from one run on 2026-12-16 between 12:50:22 and 12:50:43 PS
 current `main` build, LM Studio serving `qwen2.5-7b-instruct-1m`, `BENCHMARK_SOURCE=api` and SCENARIO_03.
 The log is in `screenshots/capture-log.json`, and "How the screenshots were made" below explains the setup.
 
-### UC.1 Select a model for an application (SN-TL-01, SN-TL-09)
+### UC.1 Technical Lead selects a model for an application (SN-TL-01, SN-TL-09)
 
 | Step | Screenshot | What the Technical Lead sees |
 |---|---|---|
@@ -41,7 +41,7 @@ The log is in `screenshots/capture-log.json`, and "How the screenshots were made
 | UC.1.19 Export decision record | [uc1-4-decision-record-REC-ca8f53cfcfd44582a2ab02a378b50e06.json](screenshots/uc1-4-decision-record-REC-ca8f53cfcfd44582a2ab02a378b50e06.json) | The downloaded record, unchanged from the store (ADR-0022) |
 | UC.1.17 Select a model | none | **Stub: not built in UC.1.** A UC.1 record stores no selected model (`docs/ch14/validation.md` G2-1). The selection is built in UC.8 (UC.8.10). |
 
-### UC.8 Re-evaluate a stored decision (SN-TL-06, SR 1.4.1.9)
+### UC.8 Re-evaluate a past selection (SN-TL-06, SR 1.4.1.9)
 
 | Step | Screenshot | What the Technical Lead sees |
 |---|---|---|

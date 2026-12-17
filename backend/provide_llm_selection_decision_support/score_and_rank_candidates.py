@@ -1,4 +1,4 @@
-"""Implements F.1.4 -- Score and Rank Candidates. Mechanism: C.1 LLM Compass."""
+"""Implements F.1.4 -- Score and Rank Candidates. Mechanism: C.1.4 Ranking Engine (component of C.1 LLM Compass; SPEC.md §7)."""
 
 # SR 1.4.1.4 (SN-TL-04 / 5.1.3.1). IDEF0 A1 of F.1, 2026-10-26.
 # Sits behind contracts/api-v1.yaml: scoreAndRankCandidates.

@@ -24,15 +24,15 @@ satisfied-by links aren't in the spider diagram yet.
 All seven have their modules (F.1.7 on 2026-10-26, the rest on 2026-10-28). F.1's
 `__init__` keeps the boundary ICOM defs, which compose them.
 
-| Function ID | Function Name | Requirement | Module (in backend/provide_llm_selection_decision_support/) |
-|---|---|---|---|
-| F.1.1 | Propose Criteria Mapping | 1.4.1.1 | propose_criteria_mapping (built 2026-10-28) |
-| F.1.2 | Retrieve Model Data | 1.4.1.2, 1.4.1.8 | retrieve_model_data (built 2026-10-28; R4 check `check_requested_models` 2026-11-22, ADR-0010) |
-| F.1.3 | Apply Hard Constraints | 1.4.1.3 | apply_hard_constraints (built 2026-10-28) |
-| F.1.4 | Score and Rank Candidates | 1.4.1.4 | score_and_rank_candidates (built 2026-10-28) |
-| F.1.5 | Analyze Ranking Sensitivity | 1.4.1.5 | analyze_ranking_sensitivity (built 2026-10-28) |
-| F.1.6 | Report Selection Rationale | 1.4.1.6, 1.4.1.9 | report_selection_rationale (built 2026-10-28; re-run changes `_ranking_changes` 2026-12-02, ADR-0011) |
-| F.1.7 | Generate and Store Decision Record | 1.4.1.7, 1.4.1.9 | generate_and_store_decision_record (built 2026-10-26; `rerun_of` link 2026-12-02, ADR-0011) |
+| Function ID | Function Name | Mechanism (SPEC.md §7) | Requirement | Module (in backend/provide_llm_selection_decision_support/) |
+|---|---|---|---|---|
+| F.1.1 | Propose Criteria Mapping | C.1.1 Criteria Mapper | 1.4.1.1 | propose_criteria_mapping (built 2026-10-28) |
+| F.1.2 | Retrieve Model Data | C.1.2 Evidence Retriever | 1.4.1.2, 1.4.1.8 | retrieve_model_data (built 2026-10-28; R4 check `check_requested_models` 2026-11-22, ADR-0010) |
+| F.1.3 | Apply Hard Constraints | C.1.3 Constraint Filter | 1.4.1.3 | apply_hard_constraints (built 2026-10-28) |
+| F.1.4 | Score and Rank Candidates | C.1.4 Ranking Engine | 1.4.1.4 | score_and_rank_candidates (built 2026-10-28) |
+| F.1.5 | Analyze Ranking Sensitivity | C.1.5 Sensitivity Analyzer | 1.4.1.5 | analyze_ranking_sensitivity (built 2026-10-28) |
+| F.1.6 | Report Selection Rationale | C.1.6 Rationale Reporter | 1.4.1.6, 1.4.1.9 | report_selection_rationale (built 2026-10-28; re-run changes `_ranking_changes` 2026-12-02, ADR-0011) |
+| F.1.7 | Generate and Store Decision Record | C.1.7 Decision Recorder | 1.4.1.7, 1.4.1.9 | generate_and_store_decision_record (built 2026-10-26; `rerun_of` link 2026-12-02, ADR-0011) |
 
 Entry points (routes, launcher) are mapped to use cases in docs/route-table.md.
 `backend/app.py` has no row. It isn't a function on the IDEF0: it calls the
@@ -209,7 +209,7 @@ and non-conformances: `docs/ch14/verification-results.md`.
 | VR | Requirement | Need | Method | Evidence | Status |
 |---|---|---|---|---|---|
 | VR-1 | StR 5.1.1.2 | SN-TL-01 | Analysis | `docs/ch14/verification-run/run-2/`; test_SN_TL_01_5_1_1_2_reference_set_has_criterion_or_no_proxy; NC-1 regression test_NC_1_StR_5_1_1_2_metric_units_in_the_prompt_are_the_units_the_validator_accepts (ADR-0027) | pass (run 2) |
-| VR-2 | SR 1.3.2 | SN-TL-01 | M&S; Analysis | `docs/ch14/verification-run/run-2/` | measured part pass; simulation pending |
+| VR-2 | SR 1.3.2 | SN-TL-01 | M&S; Analysis | `docs/ch14/verification-run/run-2/` | pass (simulation +16.4%, recorded 2026-12-16) |
 | VR-3 | SR 2.3.1 | SN-TL-01 | Test | test_SR_2_3_1_* (4); contract checks | pass |
 | VR-4 | CR 1.4.2 | SN-TL-01 | Test | test_CR_1_4_2_* (3), test_INT_11_CR_1_4_2_out_of_range_threshold_invalid | pass |
 | VR-5 | StR 5.1.3.2 | SN-TL-09 | Demonstration | `docs/ch14/demo-vr5.md`, `tools/vr5_demo_check.py`; NC-2 regression test_NC_2_StR_5_1_3_2_result_page_shows_the_stated_requirements (ADR-0028) | pass (observer confirmed 2026-12-07, Allyanna Panganiban) |

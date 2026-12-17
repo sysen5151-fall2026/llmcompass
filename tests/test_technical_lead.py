@@ -30,15 +30,6 @@ def walkthrough_minutes(scenario):
     return minutes
 
 
-# 5.1.5.1 and 5.1.5.2 have no system requirement: the IDEF0 has no retrieval or
-# re-run request from F.6 yet (SRD traceability table; Innoslate fix pending).
-# Strict, so a test that starts passing fails until its marker is removed.
-NO_RETRIEVAL_ARROW = pytest.mark.xfail(
-    strict=True,
-    reason="5.1.5.1/5.1.5.2: no retrieval/re-run input on the IDEF0 yet (SRD gap)",
-)
-
-
 # SN-TL-01 -------------------------------------------------------------------
 
 def test_SN_TL_01_5_1_1_1_accepts_text_requirement():

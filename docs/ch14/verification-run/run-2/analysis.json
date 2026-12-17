@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-08T04:13:12.815155+00:00",
+  "generated_utc": "2026-12-16T23:31:18.589875+00:00",
   "dir": "docs/ch14/verification-run/run-2",
   "run": {
     "start_wall": "2026-12-08T04:03:00.896833+00:00",
@@ -145,16 +145,18 @@
       "measured_phase_only_sum_mean_s": 110.0370882631579
     },
     "simulation": {
-      "simulated_mean_s": null,
-      "pass": null,
-      "status": "pending: team's Innoslate run"
+      "simulated_mean_s": 35.38,
+      "basis": "elapsed span",
+      "relative_difference": 0.16422439186651458,
+      "pass": true,
+      "relative_difference_vs_sum": -0.6820228897755104
     },
     "parts": {
       "no_request_over_110s": true,
       "p_over_le_0.1pct": true,
       "no_response_over_512_tokens": true,
-      "simulated_within_25pct": null
+      "simulated_within_25pct": true
     },
-    "pass": null
+    "pass": true
   }
 }

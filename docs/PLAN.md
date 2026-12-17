@@ -1794,7 +1794,7 @@ drafts and the WP6 edits; all were fixed or are listed below for the team (promp
 pull request (415 passed, 1 xfailed there).
 
 What the team writes and does (product strand; the report text is the team's):
-- **16.5:** an organization admin protects `main` (pull request with 1 approval, CI `test` check
+- **16.5:** (protection on 2026-12-16; PR #8 open, awaiting review) an organization admin protects `main` (pull request with 1 approval, CI `test` check
   required, no force pushes); push `sr-2-1-3-score-equality`, open the pull request, and a member
   who did not write it reviews and approves it citing SR 2.1.3; screenshot both
   (`docs/ch16/configuration-management.md` §3).
@@ -1810,4 +1810,5 @@ What the team writes and does (product strand; the report text is the team's):
   table (repository side: `docs/ch17/repo-consistency-check.md`, its style findings R-12 to R-21 and
   D-06, D-13, D-14, D-17, D-19 left for the team); consolidation summary; revision log; diagrams
   exported from the final model.
-- Still open from Ch. 14: the VR-2 Innoslate Monte Carlo (UC.1.4 = Normal(30.39 s, 1.54 s)).
+- ~~Still open from Ch. 14: the VR-2 Innoslate Monte Carlo~~: done; simulated 35.38 s vs 30.39 s, +16.4%,
+  pass (recorded 2026-12-16, `docs/ch14/verification-results.md`).
