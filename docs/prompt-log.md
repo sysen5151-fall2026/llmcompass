@@ -3345,7 +3345,7 @@ and replace the 2026-12-07 record with the results.
 - `README.md` (Getting started) and `docs/handover.md` (Section 1.3, O-2): updated to the 2026-12-17
   runs.
 
-Reviewed by: pending (Turkhan Yusifli reviews this pull request before merge)
+Reviewed by: Turkhan Yusifli (2026-12-17)
 
 **Still open:**
 - O-2: a person outside the team; Linux.
