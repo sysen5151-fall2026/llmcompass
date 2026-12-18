@@ -944,6 +944,19 @@ def test_SR_2_1_3_five_runs_with_unchanged_inputs_give_identical_ranking(scenari
         assert ranking == rankings[0], f"{scenario}: run {run} differs"
 
 
+@pytest.mark.parametrize("scenario", sorted(scenario_criteria()))
+def test_SR_2_1_3_five_runs_give_identical_order_and_scores(scenario, monkeypatch):
+    # SR 2.1.3 / StR 5.1.3.2 (SN-TL-09): "identical ranking" read as the Ch. 14 VR-7 criterion states it,
+    # "ranking (order and scores) equals the first run". The test above compares the order only
+    # (docs/ch14/verification-results.md OBS-7); this one also compares every model's score.
+    monkeypatch.setenv("BENCHMARK_SOURCE", "file")
+    criteria = scenario_criteria()[scenario]
+    runs = [run_scenario(copy.deepcopy(criteria)) for _ in range(5)]
+    scored = [(r["ranking"], [(s["model_id"], s["score"]) for s in r["score_breakdown"]]) for r in runs]
+    for run, result in enumerate(scored[1:], start=2):
+        assert result == scored[0], f"{scenario}: run {run} differs in order or scores"
+
+
 def test_SR_2_1_4_records_stored_in_sqlite_and_retrievable_after_session_ends(tmp_path, monkeypatch):
     # "Retention period of stored records: ≥ 6 months (provisional) (I: storage configuration; T: retrieval after the session ends)"
     import importlib
