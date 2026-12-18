@@ -29,8 +29,9 @@ Other candidates were weaker on the Review step:
 | UC.8 re-run (PR #6) and sensitivity (PR #1) | Allyanna authored both and Khai merged both. The GitHub API, checked on 2026-12-16, shows no formal review on any of PRs #1-#7, and no repository file records what the merger checked. |
 | Trade-off summaries (ADR-0026) | PR #5 was closed unmerged. `ee99f52` (Daniel Distor) superseded it, and that commit has no prompt-log entry (`docs/ch13/provenance-summary.md:98`). |
 
-**TEAM:** the PR facts above come from the GitHub API, not from a file in the repository. If the
-report cites them, attach a screenshot of the PR list.
+The PR facts above come from the GitHub API and are saved in
+`docs/ch16/evidence/github-pulls-2026-12-16.json` (reviews, review comments and `merged_by` for #1-#7).
+A re-check with `gh pr view` on 2026-12-18 gave the same values.
 
 ### 1.2 The loop
 
