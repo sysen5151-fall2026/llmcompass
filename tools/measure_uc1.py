@@ -16,7 +16,7 @@ Chapter 14 verification run (VR-1: StR 5.1.1.2; VR-2: SR 1.3.2; docs/PLAN.md "Ch
   --text-file PATH   POST these stated requirements (one per non-blank line, as the product splits
                      them) in every run instead of SCENARIO_TEXT; path and SHA-256 go in runs_meta.json.
 Without --text-file, runs.csv and the existing runs_meta.json keys are as before; runs_meta.json gains
-text_file, text_file_sha256, llm_concurrent_requests and runtime_config.
+text_file, text_file_sha256, n_stated_requirements, llm_concurrent_requests and runtime_config.
 
 interpretation_log.csv (written by this script after every run; tools/export_submission.py writes the
 same first 7 columns from runs.csv and, if run afterwards, drops the appended ones). One row per UC.1.4

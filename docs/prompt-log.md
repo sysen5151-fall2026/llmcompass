@@ -1721,6 +1721,20 @@ existing file edited and nothing committed:
 
 **Reviewer:** Khai Xin Kuan
 
+**Review addendum (Daniel Distor, 2026-12-18):** disposition 1 names 6 inferred entries, but
+`provenance-summary.md` marks 14 as "(inferred)". The other 8 were checked against the dates and the
+Lab Manual product-build sections, with Claude Code:
+- #10 (2026-10-06): walking-skeleton UI over sample data matches 2.5, so Ch2.
+- #11 (2026-10-07): the prompt names Project Milestone Check 1. The work (sensitivity analysis,
+  ranking, decision record) is not a 3.5 build step (SPEC and failing tests), so Ch3 is a timing
+  label, not a section match.
+- #14 (2026-10-28): F.1.1-F.1.6 built as modules, the "first implementations" of 5.3, so Ch5.
+- #16 (2026-10-28): an open item from the 6.4 audit, so Ch6.
+- #18 (2026-10-28) and #19 (2026-10-30): data-source design and prerequisite checks done before the
+  8.5 adapters (#20, 2026-11-03), so Ch8.
+- #27 and #28 (2026-11-22): same-day follow-ups to the Ch11 Innoslate export (#26, 11.2), so Ch11.
+All 14 are consistent; #11 is the only one that rests on timing alone.
+
 ---
 
 ## 2026-12-06 — Allyanna Panganiban — Claude Code (Opus 5.5) subagent, for Allyanna Panganiban
@@ -1883,6 +1897,14 @@ existing fake-runtime technique is used instead.
   rerunnable later, they have to be kept somewhere.
 
 **Reviewer:** Khai Xin Kuan
+
+**Review addendum (Daniel Distor, 2026-12-18):** two of the open items above were done later but
+not marked here:
+- Rerun the BLOCKED checks with LM Studio loaded: **done** 2026-12-06
+  (`docs/ch13/interface-verification.md`, "Live checks with the product's model"; PLAN "Progress
+  (2026-12-06)": UC.1 end to end with the pinned model passes, INT-08 confirmed).
+- Fixes after review: **done** 2026-12-07 (PLAN "Progress (2026-12-07)": all 11 Ch. 13 defects
+  closed, contract v1.6.0). No copy of the harness scripts is in the repository.
 
 ---
 
@@ -2391,6 +2413,19 @@ the fake runtime only (LM Studio was in use by another agent). The tasks:
 - Team: Innoslate UC.1.4 entry and the 100-run Monte Carlo; pass `--sim-uc14-mean-s`. WP2: the
   reference-set result; pass `--refset-passed`.
 
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:**
+  - `e2c2c82` adds `vr1_requirements.txt` (8 lines, SHA-256 as stated; lines 1-4 are SCENARIO_01-04,
+    lines 5-8 the reference requirements) and `tools/analyze_verification.py`, and extends
+    `tools/measure_uc1.py` with every option, runs_meta key and interpretation-log column named.
+  - `analyze_verification.py --selftest` (at `e2c2c82`) prints "lognormal MLE recovers (2.0, 0.5): OK".
+    The quoted fault-run bounds recompute (0/32: 8.94%; 4/32: 26.36%).
+- **Minor:** the `measure_uc1.py` docstring (lines 18-19) leaves out the `n_stated_requirements` key
+  that the code and this entry include.
+- **Not checked:** the fake-runtime and fault-injection runs (scratch script not in the repo).
+- **Superseded later, not an error:** `a8d9fbf` moved the simulation comparison to the elapsed-span
+  basis (PRE-RUN-DECISIONS item 3).
+
 ---
 
 ## 2026-12-07 — Claude Code (Opus 5.5) subagent, for Khai Xin Kuan — Claude Code (Opus 5.5)
@@ -2478,6 +2513,20 @@ Constraints:
 - CI results were not seen. The 4 reference-set cases are expected to fail in CI (no runtime), but
   this was not observed.
 - The LM Studio version and the model quantization were not checked in this run.
+
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** the verdict table in `verification-tests.md` matches the junit XML files (VR-1 4,
+  VR-3 9, VR-4 25, VR-6 3, VR-7 4, VR-8 5 tests, no failures). `evidence/full-suite.txt` ends
+  "409 passed, 1 xfailed". The test-function counts at `670e261` match.
+- **Discrepancy:** the two LM Studio server-log excerpts listed as evidence
+  (`vr-1-lmstudio-server-log-excerpt.log`, `full-suite-lmstudio-server-log-excerpt.log`) were never
+  committed (`.gitignore` excludes `*.log`). `verification-tests.md:120` and `:390` still cite them,
+  so the "exactly 4 POSTs" claim cannot be checked from the repository.
+- **Minor:** only the XML was committed for VR-1 (`evidence/vr-1-reference-set.txt` is missing); the
+  pinned rerun has the text output.
+- **Not checked:** LM Studio use, the POST counts and the port-9 control run.
+- **Superseded later, not an error:** E-1 closed by the pinned rerun (`0339b91`); the CI reference-set
+  failures handled by `63086db` (xfail in CI).
 
 ---
 
@@ -2572,6 +2621,19 @@ Studio or any external service.
 - Report sections 10.1-10.3 and 11.1-11.2 still need their summaries written from this file.
 - Nothing is committed.
 
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `6fe5347` adds `docs/handover.md` with sections 1-8, O-1 to O-10 and D-1 to D-7.
+  The code facts hold at `6fe5347`: `OPENROUTER_API_KEY` is read by no code, `seed` loads only the
+  fixture, the three `performance.*` paths, and the stale dates from `STALE_AFTER` = 90 days
+  (2027-02-09, 2027-01-27, 2027-01-04).
+- **Discrepancy:** "every line number cited in handover.md was re-checked", but `handover.md:406`
+  cites `tools/measure_uc1.py:350` for the `mkdtemp` call. It moved to line 560 when `e2c2c82`
+  landed first.
+- **Discrepancy:** `handover.md:400` cites `evidence/vr-1-lmstudio-server-log-excerpt.log`, which was
+  never committed (see the 2026-12-07 WP2 entry).
+- **Superseded later, not an error:** the same commit `6fe5347` fixed D-1, D-3, D-4, D-6 and D-7;
+  handover.md was edited again later (`e9d121d`, `63086db`, `fff2e03`, `ff48fa8`).
+
 ---
 
 ## 2026-12-07 — Claude Code (Opus 5.5) subagent, for Khai Xin Kuan — Claude Code (Opus 5.5)
@@ -2654,6 +2716,16 @@ Every claim to cite a file; no invented results, people or dates.
 - Not verified here: whether the WP1 harness output keeps the proposed criteria, which the
   proposed relevance reading of the VR-1 run needs.
 
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `bcf5171` adds `docs/ch14/validation.md`. SN-TL-01 and SN-TL-09 verdicts,
+  G1-1 to G1-6, G2-1 to G2-7 and the P-1 to P-15 statuses match this entry. The cited lines hold at
+  `bcf5171` (`app.py:316-319`, `app.py:123`, `demo-uc1.md:18-20`, ADR-0023 line 34,
+  `interface-verification.md:152`). 80 fixture `source_id`s name the Artificial Analysis endpoint.
+- **Discrepancies:** none.
+- **Not checked:** the scratch `record_keys.py` run.
+- **Superseded later, not an error:** `bcf5171` already holds the lead's version; VR-5 text changed
+  in `b21db66`, `52d98ba` and `952179f`.
+
 ---
 
 ## 2026-12-07 — KhaiXin30 — Claude Code
@@ -2709,6 +2781,18 @@ disposition chosen was "fix, then re-verify". Later asked to push the confirmed 
   (`docs/ch14/innoslate-steps.md`).
 - Handover open items O-1 to O-10, and D-2 and D-5.
 
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `e2c2c82` (PRE-RUN-DECISIONS.md) was committed before run 1 started (03:47:09 UTC).
+  Run 1 (`a8d9fbf`): 20 of 160 failures, all on SCENARIO_01, VR-1 FAIL. Run 2 (`0339b91`, code
+  `6fe5347`): 0 of 160, upper bound 1.85%, PASS. The NC-1 test (`45a416a`) and unit fix plus ADR-0027
+  (`84ef601`) are as described. Pinned evidence: every VR exits 0; VR-7 scores identical 20/20;
+  VR-5 rehearsal 6/6, 6/6, 33/33. `98ebca4` is a real merge keeping the teammate's README D-1 wording.
+- **Minor:** the suite figure "410 passed" is the pinned-venv run (`pinned/full-suite.txt`); the
+  saved project-venv run (`evidence/full-suite.txt`) shows 409. The entry does not say which.
+- **Not checked:** the `lms` reload of LM Studio and the WP6 recomputation.
+- **Superseded later, not an error:** VR-2 passed (`f85d612`), DEV-1 accepted (`b21db66`), VR-5
+  demonstrated (`52d98ba`).
+
 ---
 
 ## 2026-12-07 — KhaiXin30 — Claude Code
@@ -2726,6 +2810,14 @@ the user, and what exactly the VR-5 demonstration needs. The team will do the In
   - Recorded as NC-2 (open), with README and PLAN updated.
 
 **Still open:** NC-2 disposition; VR-2 Monte Carlo and VR-5 demonstration by the team.
+
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `b21db66` records DEV-1 as "Use as is" (closed) in `verification-results.md`,
+  `vcrm.csv`, `validation.md` and `innoslate-steps.md`. `result.html` at `b21db66` shows only the
+  requirement ID, and the old `vr5_demo_check.py` accepted the ID alone, so the correction to
+  5 of 6 and NC-2 are justified.
+- **Discrepancies:** none.
+- **Superseded later, not an error:** NC-2 fixed in `9ba80ce`, closed in `52d98ba`.
 
 ---
 
@@ -2758,6 +2850,17 @@ her behalf. Also push the results committed before.
   README and PLAN: VR-5 passed after NC-2; NC-2 closed; DEV-2 recorded.
 
 **Still open:** Allyanna's confirmation; the VR-2 Innoslate Monte Carlo; the Innoslate items (team).
+
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `17b11dc` adds the NC-2 test; `9ba80ce` adds "Stated requirements" to `result.html`
+  and ADR-0028; `52d98ba` tightens `vr5_demo_check.py` and adds the demonstration evidence
+  (REC-7ef0552c…, 6/6 page, 6/6 JSON, 33/33 evidence, 23:32:42-23:32:49 EST). DEV-2 is recorded.
+  `bcf5171` and `b21db66` are on `origin/main`.
+- **Minor:** "411 passed, 1 xfailed" has no saved output file; it is consistent with the pinned 410
+  plus the one NC-2 test.
+- **Not checked:** that the screenshots came from headless Chrome.
+- **Superseded later, not an error:** Allyanna's observer confirmation (`11c166e`); six-content
+  criterion kept (`952179f`).
 
 ---
 
@@ -2809,6 +2912,16 @@ not run the app or contact LM Studio, and cite path:line for every claim.
   `docs/traceability.md`). This WP edited neither file.
 - D-10: the result page hard-codes "±10%" while the sensitivity policy is an ICOM control. Either
   record it as a defect or accept it.
+
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `fff2e03` adds `function-implementation-map.md`. Table 16-1 has 19 rows (F.1-F.8,
+  F.1.1-F.1.7, F.1.1.1-F.1.1.4 marked third level); D-1 to D-11 and T-1 to T-7 are present; all 329
+  relative links resolve. The section 2 code facts, Table 16-3 (`WEIGHT_FACTORS = (0.9, 1.1)`) and
+  D-10 (hard-coded "±10%") hold.
+- **Minor:** the entry says WP1 left D-1, D-2, D-6 and D-7 open, but the first committed version
+  (`fff2e03`) already carries WP6's "Fixed 2026-12-16" notes, so no pre-WP6 version exists in git.
+- **Not checked:** that WP1 ran no git commands and did not contact LM Studio.
+- **Superseded later, not an error:** D-3 fixed in `e6eb451`; screenshots added in `fff2e03`.
 
 ---
 
@@ -2899,6 +3012,16 @@ push, no app run, no LM Studio, no network.
 - A screenshot of the PR list if the report cites the "no formal review" fact.
 - The two small inconsistencies above, and the Q8 / `api_host` model item.
 
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** every cited commit exists with the stated author, date and subject (`44f8744`,
+  `106d13c`, `e59b62f`, `81d0939`, `5e34e6d`, `a6983bd`, `97077a3`, `79dd903`, `62e094f`, `8673c6d`,
+  `852e368`, `802b547`). The line citations hold at `63086db`. Trailer counts at `63086db`: 17 Sonnet 5
+  commits (all Daniel, 2026-09-02 to 09-19) and 121 Opus 5.5 commits. ADRs 0014-0017 and 0019 exist.
+- **Discrepancies:** none.
+- **Not checked:** Innoslate content and the PR facts taken from the GitHub API.
+- **Superseded later, not an error:** both "found, not fixed" items fixed in `e6eb451`; who entered
+  the deviation-log items settled in `e48da3b` (Turkhan); Cursor/Codex settled in `8a9b442`.
+
 ---
 
 ## 2026-12-16 — Claude Code (Opus 5.5) subagent, for Khai Xin Kuan — Claude Code (Opus 5.5)
@@ -2950,6 +3073,16 @@ style). Read-only: no edits to existing files, no commit or push, no app run, no
   whether README mentions "Bionic" (R-17).
 - `NO_RETRIEVAL_ARROW` (tests/test_technical_lead.py:36) is defined and used nowhere; removing it is a
   test-file change for the team, not part of these doc fixes.
+
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `docs/ch17/repo-consistency-check.md` has 43 findings (21 R, 22 D), tallied 6 wrong,
+  23 stale, 14 style; the six "wrong" are R-03, D-09, D-11, D-12, D-15, D-16. 412 tests collect at
+  `63086db`. `NO_RETRIEVAL_ARROW` was defined but never applied.
+- **Discrepancies:** none.
+- **Not checked:** the roughly 700 individual link and name checks (counts and classification spot-
+  checked only).
+- **Superseded later, not an error:** `300833a` removed `NO_RETRIEVAL_ARROW`; `ff48fa8` applied
+  R-12 to R-20, D-06 and D-17.
 
 ---
 
@@ -3019,6 +3152,17 @@ output, and log it here. `git pull` first (main was already up to date, `63086db
 - The VR-2 Innoslate run.
 - Human review of this entry and of the three agent entries above.
 
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `fff2e03` adds the Ch. 16 drafts, the evidence files and `tools/capture_walkthrough.py`.
+  Record IDs, `sarvam-105b` and `rerun_of` match `realized-system.md`. The pulls evidence shows
+  `protected: false` and no reviews on #1-#7. The footprint figures (16 GB, 4.91 GiB estimate,
+  4.36 GiB RSS) match. O-3 is fixed in code. "38 of 48 entries reviewed at `63086db`" holds.
+  `9d5d2c2` adds only the SR 2.1.3 score test.
+- **Minor:** "10 screenshots" overstates it: `docs/ch16/screenshots/` has 9 PNGs plus the exported
+  decision-record JSON.
+- **Not checked:** the live LM Studio run, the WP7 counts and the contract-check results.
+- **Superseded later, not an error:** `main` protected in `7fecf89`; PR #8 is the reviewed PR.
+
 ---
 
 ## 2026-12-16 — KhaiXin30 — Claude Code
@@ -3061,6 +3205,17 @@ rewording the stale stub comments (C), and the recommended README/doc items from
 
 **Still open:** branch protection (`docs/environment.md`: no team member had admin at the last check).
 
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `e6eb451` fixes the F.1.2-F.1.7 docstrings and the `risk_report` comment (and also
+  touches two ch16 drafts, not mentioned). `ff48fa8` makes the README, environment, traceability,
+  `.env.example` and UC-name changes described. The two named remote branches are gone from origin;
+  the kept ones remain. D-14 is unchanged, as stated.
+- **Minor:** `300833a` is described as "comments only", but it also edits
+  `tests/test_technical_lead.py`, deletes `hello.txt` and changes `.gitignore`. None of this changes
+  product behaviour.
+- **Not checked:** the deletion of the five local branches on the author's machine.
+- **Superseded later, not an error:** "Still open: branch protection" resolved by `7fecf89`.
+
 ---
 
 ## 2026-12-16 — KhaiXin30 — Claude Code
@@ -3091,6 +3246,43 @@ rewording the stale stub comments (C), and the recommended README/doc items from
 - The report's run table still says "Figure X" for the VR-2 simulation.
 - The report's Table 36 still says O-1 is "not measured" and lists O-3 as open. `docs/handover.md`
   §8 now has O-1 partly resolved and O-3 resolved.
+
+**Reviewed by:** Daniel Distor (2026-12-18). Each cited commit, file, count and line citation was checked against the git history with Claude Code (read-only checks); the findings were read by Daniel Distor.
+- **Confirmed:** `f85d612` changes the files listed (no plot change). `run-2/analysis.md` reads
+  "VR-2 overall: PASS", 35.38 s vs 30.39 s, +16.4%; `analysis.json` has `pass: true`. Lines 74-75,
+  `measured-behavior.md:100` (35.05 s, SD 7.26), ADR-0021 X-24 and `a642c5d` hold.
+- **Discrepancies:** none.
+- **Not checked:** the team's report PDF (Table 14, Figure 8, Table 36) and the Innoslate run.
+
+---
+
+## 2026-12-18 — DanielDistor — Claude Code
+
+**Prompt:** Review the prompt log, as the team asked: Khai Xin Kuan wrote most of the unreviewed
+entries, so Khai could not review them. Then fix everything the review found. Source material: the
+git history, the Ch. 13 and Ch. 14 evidence files, and the Lab Manual (v3.0.22) product-build
+sections.
+
+**Output:**
+- `docs/prompt-log.md`:
+  - "Reviewed by: Daniel Distor (2026-12-18)" blocks on the 13 entries from 2026-12-07 and
+    2026-12-16 that had none. Four read-only Claude Code subagents checked each cited commit, file,
+    count and line against git. Daniel read the findings, and the main discrepancies were
+    re-checked by hand. Entry text was not changed.
+  - Review addenda on the two 2026-12-06 entries:
+    - WP1: the 8 inferred chapters that were not checked were checked against the Lab Manual
+      sections and dates. All are consistent, and #11 rests on timing alone.
+    - WP3: two "Still open" items are marked done, with evidence.
+- `docs/handover.md`: the `mkdtemp` citation is corrected (`measure_uc1.py:350` → `:560`). The
+  missing log excerpt is now described as not in the repository.
+- `docs/ch14/verification-tests.md`: the two LM Studio log-excerpt citations now say the files are
+  not in the repository, because `*.log` was git-ignored.
+- `.gitignore`: `!docs/ch14/evidence/*.log`, so log excerpts kept as evidence can be committed.
+- `tools/measure_uc1.py`: the docstring lists the `n_stated_requirements` runs_meta key.
+- Checks: suite 407 passed, 5 xfailed (`LLM_COMPASS_CI_NO_LIVE_MODEL=1`).
+
+**Still open:**
+- The two LM Studio log excerpts can only be added from the machine that ran VR-1 on 2026-12-07.
 
 ---
 
