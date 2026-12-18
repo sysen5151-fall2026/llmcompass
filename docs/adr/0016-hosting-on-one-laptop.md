@@ -14,3 +14,9 @@ from the repository. We kept the hosting asset in the model, marked "not built".
 
 Model entities affected: the hosting asset in the physical architecture (Form report section 2.3),
 now marked "not built".
+
+Note (2026-12-18): a static, read-only walkthrough is published on Netlify (`tools/build_demo_site.py`;
+deployed on each push to `main` by `.github/workflows/deploy-demo.yml`, or by Netlify itself via
+`netlify.toml`). It is built from the pages the app served in the 2026-12-16 capture run
+(`docs/ch16/screenshots/`), with forms disabled. It does not run the app or call the model, so this
+decision stands: the product runs on one laptop and the hosting asset stays "not built".

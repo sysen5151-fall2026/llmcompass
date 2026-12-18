@@ -1,0 +1,38 @@
+# Static demo site (ADR-0016 note, 2026-12-18): builds the read-only walkthrough and publishes it
+# to Netlify on every push to main. The product itself is not hosted (ADR-0016).
+# Needs two repository secrets: NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID. Without them the job
+# skips the deploy step instead of failing.
+name: Deploy demo site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build the walkthrough
+        run: python tools/build_demo_site.py
+
+      - name: Deploy to Netlify
+        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != ''
+        run: npx --yes netlify-cli@17 deploy --dir site --prod --no-build --message "main ${GITHUB_SHA::7}"
+
+      - name: Secrets missing
+        if: env.NETLIFY_AUTH_TOKEN == '' || env.NETLIFY_SITE_ID == ''
+        run: echo "::notice::NETLIFY_AUTH_TOKEN or NETLIFY_SITE_ID is not set; site built but not deployed."

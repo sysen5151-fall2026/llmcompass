@@ -7,7 +7,8 @@ Tables 1, 3, 5 and 6). The runtime was selected by the Week 12 trade study and t
 ## Where each part runs
 
 Everything runs on one team laptop. Not hosting it is a decision (ADR-0016): a local
-runtime can't be reached from a hosted app (Form report §2.3).
+runtime can't be reached from a hosted app (Form report §2.3). Netlify publishes only a static,
+read-only walkthrough built by `tools/build_demo_site.py` from `docs/ch16/screenshots/` (ADR-0016 note).
 
 | Process | What it is | Started by | Listens on |
 |---|---|---|---|

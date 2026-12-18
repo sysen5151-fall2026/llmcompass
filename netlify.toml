@@ -1,0 +1,4 @@
+# Static demo site only (ADR-0016 note, 2026-12-18). The product itself runs locally.
+[build]
+  command = "python3 tools/build_demo_site.py"
+  publish = "site"
