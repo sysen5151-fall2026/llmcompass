@@ -3371,3 +3371,32 @@ publish the static walkthrough (ADR-0016 note) and fix what stops them.
   the last good deploy.
 
 ---
+
+## 2026-12-18 — DanielDistor — Claude Code
+
+**Prompt:** Draft the final report's Chapter 16 (Product Realization: Introduction, 16.1-16.5,
+Summary) from the Chapter 16 evidence drafts and Khai Xin Kuan's Chapter 16 guide, accurate to
+the repository.
+
+**Output:**
+- `docs/ch16/report-draft.md` (new): report text for 16.1-16.5 with Tables 16-1 and 16-3,
+  figure captions for the 2026-12-16 screenshots, and bracketed instructions where only the
+  Innoslate model or a team decision can supply the content.
+- Decisions taken from Khai's guide: no `spec-tracer` claim (no run is recorded in the
+  repository); the `risk_report` Prompt step states that no template was saved; one independent
+  review is claimed for `risk_report`; the batch review of 2026-12-07 is stated.
+- Updated with facts after 2026-12-16: PR #8 approved by Allyanna Panganiban and merged; PRs #8-#15
+  approved by a non-author; Turkhan Yusifli's 2026-12-17 Windows 11 run.
+- Checks: an independent Claude Code subagent checked every quote, commit, number, ID, link, PR
+  and ruleset fact against the repository and GitHub. It found 14 issues (2 wrong sources or
+  conflated counts, 4 overstatements, 8 precision issues); all were corrected.
+- Checked against Lab Manual v4 Chapter 16 (Canvas, posted 2026-12-05; the v3.0.22 copy in
+  `reference/` stops at Chapter 15): added the name-correspondence statement (16.2), the Table 16-2
+  label, the team's update order (16.3.3), PR #8 as the pull-request review of generated work
+  (16.4), and how the top-level directories relate to the model (16.5).
+
+**Still open:**
+- The bracketed items: Innoslate exports and confirmations, collaborator access, and the stale
+  "Innoslate update pending" note at `SPEC.md:581` against deviation-log item 25.
+
+---
