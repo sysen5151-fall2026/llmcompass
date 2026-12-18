@@ -117,11 +117,11 @@ The live-model results are recorded in `docs/ch14/verification-tests.md`.
 | Check | Result | Source |
 |---|---|---|
 | Clean clone, macOS arm64, install, start, UC.1 end to end without LM Studio | Passed 2026-12-06, but on the build **before** the Chapter 13 fixes. That run found grader-blocking problems B1-B12. B1-B5 are now fixed: the `seed` command, a 503 page instead of HTTP 500 when there is no data, port 5050, 7 pinned packages, and the Python 3.12 statement. | `docs/ch13/clean-machine-setup.md` status box, §6 |
-| README "Getting started" exactly as written, on a machine that has never seen the project | **Passed 2026-12-07 on Windows** (new GitHub-hosted VMs, PowerShell 5.1 and Command Prompt; LM Studio not on the runner). The live-model path was run on macOS. Nobody outside the team has run it. | `docs/ch13/clean-machine-setup.md` Part A; open item O-2 |
-| Windows | **Passed 2026-12-07** without LM Studio: the README's bracketed commands run as written in PowerShell 5.1 and Command Prompt on new VMs (`.github/workflows/clean-machine-windows.yml`). LM Studio on Windows not tried. | `clean-machine-setup.md` A1 |
+| README "Getting started" exactly as written, on a machine that has never seen the project | **Passed 2026-12-17 on Windows**: new GitHub-hosted VMs (PowerShell 5.1 and Command Prompt, no LM Studio) and a Windows 11 laptop that had never seen the project, with LM Studio and the pinned model (415 passed, 1 xfailed). Nobody outside the team has run it. | `docs/ch13/clean-machine-setup.md` Part A; open item O-2 |
+| Windows | **Passed 2026-12-17**: the README's bracketed commands run as written in PowerShell 5.1 and Command Prompt on new VMs (`.github/workflows/clean-machine-windows.yml`, run 50203354682), and on a Windows 11 laptop with LM Studio serving the pinned model (live proposals, all tests pass). | `clean-machine-setup.md` A1, A2 |
 | Linux | CI runs the tests on Ubuntu with Python 3.12. Nobody has started the app or LM Studio on Linux. | `.github/workflows/tests.yml`; `clean-machine-setup.md` §9 |
 | Python 3.10 or 3.11 | Runtime pins install from 3.10, but the app refuses anything below 3.12. The dev pins fail on 3.10 and 3.11 (`rpds-py`). | `clean-machine-setup.md` §9; `backend/app.py:18` |
-| LM Studio path | UC.1 verified live on the team laptop on 2026-12-06 and 2026-12-07 | `docs/ch13/demo-uc1.md` |
+| LM Studio path | UC.1 verified live on the team laptop (macOS) on 2026-12-06 and 2026-12-07, and on a Windows 11 laptop on 2026-12-17 | `docs/ch13/demo-uc1.md`; `clean-machine-setup.md` A2 |
 
 Workarounds that are **no longer needed** (they appear in older docs): setting `BENCHMARK_SOURCE=file`
 because there was no snapshot, the port-5050 one-line launcher, and `docs/ch13/proposed-requirements*.txt`
@@ -472,7 +472,7 @@ unmeasured value or an undecided policy.
 | ID | Item | Owner | Status |
 |---|---|---|---|
 | O-1 | Minimum hardware for LM Studio with the pinned model. Measured on the M2 Pro, 16 GB laptop (2026-12-16, `docs/ch16/evidence/lmstudio-footprint.txt`): 4.91 GiB estimated, 4.36 GiB resident while loaded, 4 parallel requests at most 31 s each (§1.1). No smaller machine has been tried. | Allyanna Panganiban (product build) | Partly resolved: the footprint is measured; the smallest working machine is untested |
-| O-2 | Nobody outside the team has followed the setup on a machine that has never seen the project. Windows passed on new VMs without LM Studio (2026-12-07, `clean-machine-setup.md` A1); Linux has only run the tests in CI. | Team | Open |
+| O-2 | Nobody outside the team has followed the setup on a machine that has never seen the project. Windows passed on new VMs and on a Windows 11 laptop with LM Studio (2026-12-17, `clean-machine-setup.md` Part A); Linux has only run the tests in CI. | Team | Open |
 | O-3 | The Artificial Analysis rate limit: 100 per 24 h (`acquisition-supply.md` S3, read 2026-12-07) or 1,000 a day (older)? | Khai Xin Kuan (product build) | **Resolved 2026-12-16:** 100 per 24 h, the latest reading of the provider's documentation. The code comment (`backend/provide_benchmark_evidence/__init__.py`) and `docs/PLAN.md` were corrected. |
 | O-4 | What to do about the 2026-12-10 `performance.*` change: drop or replace the latency and speed metrics, enter them by hand, or freeze a pre-12-10 snapshot. A2 also names only latency, while three fields are affected. | Team | Open |
 | O-5 | Product maintenance after the course | Khai Xin Kuan (product build); Allyanna Panganiban is the other build contact | Assigned |
