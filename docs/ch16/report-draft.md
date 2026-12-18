@@ -3,7 +3,8 @@
 Report-ready draft of the final report's Chapter 16. Written 2026-12-18 by Daniel Distor with Claude
 Code (Claude Opus 5.5), from the evidence drafts in this folder (`realized-system.md`,
 `function-implementation-map.md`, `realizing-the-design.md`, `ai-assistant.md`,
-`configuration-management.md`) and Khai Xin Kuan's Chapter 16 guide. Every fact was checked
+`configuration-management.md`) and Khai Xin Kuan's Chapter 16 guide, and checked against Lab Manual
+v4 (`SYSEN_5151_Innoslate_Lab_Manual_v4.pdf`, posted on Canvas 2026-12-05), Chapter 16. Every fact was checked
 against the repository and GitHub on 2026-12-18. Text in **[square brackets]** is an instruction
 to the team: an Innoslate figure to insert or a fact only the Innoslate model can confirm. Delete
 each one once it is done. Repository paths are given so a grader can find the evidence; the team
@@ -14,7 +15,9 @@ can turn them into links or drop them.
 ## Introduction
 
 This chapter shows the product the team built, LLM Compass, and how it was realized from the
-model. LLM Compass helps a Technical Lead choose a language model for an application. The Technical
+model. Throughout the project the Innoslate model was the specification and the build followed it;
+this section explains how that was done and controlled, and refers to Sections 13 and 14 rather
+than repeating the traceability table, defects and verification results. LLM Compass helps a Technical Lead choose a language model for an application. The Technical
 Lead types the application's requirements in plain words. A local language model proposes
 measurable criteria for each requirement, and the Technical Lead reviews and confirms them. LLM
 Compass then ranks the candidate models on public benchmark data, checks how sensitive the ranking
@@ -142,7 +145,7 @@ figures.]**
 | C.1 LLM Compass | A Flask app on 127.0.0.1:5050: one process on the team laptop (`backend/app.py`) | The model's hosted deployment (Netlify) was not built; the product runs on one machine (divergence X-02, ADR-0016). It handles one comparison at a time (X-12, ADR-0020). |
 | C.1.1-C.1.7 components | One Python module per function F.1.1-F.1.7 in `backend/provide_llm_selection_decision_support/` | Storage is SQLite, not PostgreSQL (X-01, ADR-0005). |
 | C.6 Technical Lead interface | Server-rendered HTML pages: New comparison, Review criteria, Ranking, Re-evaluation (`backend/templates/`) | none |
-| Routes | `GET/POST /`, `POST /confirm`, `POST /rerun`, `POST /rerun/confirm`, `GET /records/<record_id>/download` (`docs/route-table.md`) | The exchanges between F.1.1-F.1.7 are Python calls governed by `contracts/api-v1.yaml`, not HTTP. |
+| REST API (routes) | `GET/POST /`, `POST /confirm`, `POST /rerun`, `POST /rerun/confirm`, `GET /records/<record_id>/download` (`docs/route-table.md`) | The exchanges between F.1.1-F.1.7 are Python calls governed by `contracts/api-v1.yaml`, not HTTP. |
 | C.7 Benchmark Data Sources | The Artificial Analysis free API, pulled on demand into a snapshot database, plus hand-entered vendor figures; a frozen 2026-11-10 pull can be loaded with `seed` (`backend/provide_benchmark_evidence/`) | `api` is the default mode, and one benchmark has no live source (X-16, ADR-0007). |
 | C.8 Language model runtime | LM Studio's OpenAI-compatible server on 127.0.0.1:1234, serving `qwen2.5-7b-instruct-1m` (Q4_K_M), called through `backend/provide_requirement_interpretation/` | The prompt also carries the list of known metrics (X-06, ADR-0017). Requests can be sent in parallel: `LLM_CONCURRENT_REQUESTS` (1-8) defaults to 1 in code, and `.env.example` ships 4, the setting used in Chapter 14 (X-11, ADR-0015). |
 
@@ -176,7 +179,11 @@ The repository is https://github.com/sysen5151-fall2026/llmcompass. It is public
 **[Also add the TA, graders and instructor as collaborators (Settings → Collaborators), or confirm
 with the TA that public access is enough.]**
 
-Every module is named with its function's verb phrase in snake_case. Table 16-1 lists the
+**Name correspondence.** Each function's package or module is named with the function's verb phrase in
+snake_case (F.1.4 Score and Rank Candidates is `score_and_rank_candidates.py`), so the folder or
+file name is the correspondence. Where a def inside is named differently, it is named after the
+ICOM it produces: F.7's entry point is `provide_model_data` and F.8's is `propose_criteria`. The
+component names C.1.1-C.1.7 appear in each module's docstring. Table 16-1 lists the
 first-level functions F.1-F.8 and the second-level functions F.1.1-F.1.7. F.1.1 Propose Criteria
 Mapping is decomposed further, into F.1.1.1 Request Interpretation, F.1.1.2 Validate Proposed
 Criteria, F.1.1.3 Present Criteria Mapping and F.1.1.4 Distribute Confirmed Mapping. Each has its
@@ -237,6 +244,8 @@ Report Selection Rationale module (component C.1.6 Rationale Reporter). It was c
 is the one component where the record shows a team member reviewing someone else's generated code,
 fixing it, and writing down what was changed and what was rejected.
 
+**Table 16-2. The model-to-code loop applied to `risk_report`**
+
 | Step | What was done, and the evidence |
 |---|---|
 | **Locate** | Need SN-PO-04: "The Product Owner needs business risks - vendor dependence, switching cost, output inconsistency - surfaced before development is committed." Stakeholder requirement StR 5.2.3.1, "Report vendor dependence, switching cost, deprecation risk per candidate". System requirements SR 1.4.1.6 (report selection rationale, allocated to F.1.6) and SR 2.1.6 Business legibility (allocated to C.1.6). Function F.1.6 Report Selection Rationale. Stakeholder: the Product Owner (C.5), who has no interface to C.1 and gets the result through the Technical Lead. The component's input is one candidate's model data (contract schema `Candidate`, from F.7); its output interface is `risk_report(candidate, *, catalog=None, today=None)` (SPEC §4). |
@@ -276,7 +285,10 @@ Lab Manual Table F-2 and the project rules require.
 
 Only people edit the Innoslate model; the coding assistant cannot. The product was changed by
 Khai Xin Kuan, Allyanna Panganiban and Daniel Distor, each working through Claude Code. Turkhan
-Yusifli entered the model changes, including UC.8 and the deviation-log items.
+Yusifli entered the model changes, including UC.8 and the deviation-log items. The intended order
+was model first, then `SPEC.md`, then the contract, tests and code. In practice, changes found
+while building were made in `SPEC.md` and the code first and queued in `docs/deviation-log.md`
+("To add in Innoslate") for the model, as the reflection below describes.
 
 **Model to product: the UC.8 confirm step.** UC.8 started in the repository, but the Innoslate
 version added a step the code did not have, and the code followed the model.
@@ -430,6 +442,12 @@ The C.1.1 build in Section 16.4.3 had a check for each question:
   and marked as "Not checked here" the one claim he could not see. The same entry records that the
   assistant had invented an LM Studio terms URL, which was removed.
 
+From 2026-12-16 the same check runs through a pull request. PR #8's change was generated with
+Claude Opus 5.5 (`Co-Authored-By` trailer on `9d5d2c2`). Its description names the requirement
+(SR 2.1.3 / StR 5.1.3.2 / SN-TL-09) and quotes it, says the existing test is not changed, and
+reports the suite result. The `test` CI check passed before Allyanna Panganiban, who did not write
+it, approved and merged it. The approval carries no written comment.
+
 Human review of AI-generated work was mostly done after the fact. On 2026-12-06, 26 of the 32
 prompt-log entries named no reviewer, 3 named only agents, and 3 named a human reviewer who was
 also the entry's author. Reviewers were assigned on 2026-12-07 (`e1520a8`),
@@ -460,8 +478,11 @@ replaced this way of working from 2026-12-16.
 | `tools/` | Enabling systems for measurement and verification, not part of C.1 |
 | `prompts/`, `CLAUDE.md`, `.claude/` | Enabling system: the coding assistant's instructions |
 
-External assets have no folders of their own. They are described in `docs/context.md`, and only
-the two the system calls (C.7, C.8) have adapter modules.
+The top level of the repository is not named for model elements: it follows the build's own
+layout (`backend/`, `contracts/`, `docs/`, `tests/`). The model names appear one level down, in
+`backend/`, where every folder is named for an IDEF0 function and its performing asset. External
+assets have no folders of their own. They are described in `docs/context.md`, and only the two the
+system calls (C.7, C.8) have adapter modules.
 
 ### 16.5.2 Configuration items
 
@@ -473,10 +494,10 @@ the two the system calls (C.7, C.8) have adapter modules.
 | `tests/` | Verification of every requirement | A test is never edited to make an implementation pass |
 | `backend/requirements.txt`, `requirements-dev.txt` | The runtime and test environment | Exact version pins |
 | `sample_data/benchmark_map.json` | The metric vocabulary and units sent to the model | Changed only by ADR (for example ADR-0027) |
-| `docs/adr/` (ADR-0001 to ADR-0028) | Decisions, and every divergence between model and code | One ADR per decision; superseded ones are marked, not deleted |
+| `docs/adr/` (ADR-0001 to ADR-0028), the project's decision records | Decisions, and every divergence between model and code | One ADR per decision; superseded ones are marked, not deleted |
 | The Innoslate model | The specification | Outside GitHub; changes entered there are logged with dates in `docs/deviation-log.md` |
 
-Decision records (`data/decision_records/`) are the product's own output. They are git-ignored
+The product's own decision records (`data/decision_records/`) are its output. They are git-ignored
 user data, not a configuration item.
 
 ### 16.5.3 Baseline and change control
