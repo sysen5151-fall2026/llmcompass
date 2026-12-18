@@ -3350,3 +3350,24 @@ Reviewed by: Turkhan Yusifli (2026-12-17)
 **Still open:**
 - O-2: a person outside the team; Linux.
 
+
+---
+
+## 2026-12-18 — DanielDistor — Claude Code
+
+**Prompt:** The repository secrets for the Netlify deploy were added; check that pushes to `main`
+publish the static walkthrough (ADR-0016 note) and fix what stops them.
+
+**Output:**
+- `.github/workflows/deploy-demo.yml`: dropped `--no-build` from the `netlify-cli@17 deploy` call.
+  The runs on `main` after the secrets were added (50201023594, 50209915839, 50210577631) failed
+  with `Error: unknown option '--no-build'`. `deploy` does not build unless `--build` is given, so
+  the flag was not needed.
+- Checks: a manual run of the workflow from this branch (50196762602) ended with "Deploy is live!",
+  and https://llmcompass-cascadilla.netlify.app/ returns 200 without a login.
+
+**Still open:**
+- A team review of this pull request; until it merges, deploys from `main` fail and the site keeps
+  the last good deploy.
+
+---
