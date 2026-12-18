@@ -3323,3 +3323,30 @@ deploy. Daniel chose the static demo site. Source material: the 2026-12-16 captu
 - A team review of this pull request.
 
 ---
+
+---
+
+## 2026-12-17 — Turkhan Yusifli — Claude (claude.ai)
+
+**Prompt:** Repeat the Chapter 13 clean-machine test on Windows on the current build, check it
+against every Lab Manual 13.5 "Runnable Build" requirement, run the live-model path on my laptop,
+and replace the 2026-12-07 record with the results.
+
+**Output:**
+- GitHub Actions `clean-machine-windows.yml` run #5 (50203354682) on `main` at `83aed9e`, started
+  from the Actions page in Turkhan's browser: both jobs passed.
+- On Turkhan's Windows 11 laptop (no clone, no Python 3.12, no Qwen model before), with Turkhan
+  approving each download: Python 3.12.10 from python.org, the README steps from a PowerShell 5.1
+  script in a new folder, `lms get` of the pinned Q4_K_M model, UC.1 over HTTP and in Chrome
+  following `docs/ch13/demo-uc1.md`, and the test suite with LM Studio running (415 passed,
+  1 xfailed).
+- `docs/ch13/clean-machine-setup.md`: Part A replaced by A1 (run #5) and A2 (laptop, live model).
+- `docs/ch13/evidence/clean-machine-2026-12-17/`: the run and evidence logs and two screenshots.
+- `README.md` (Getting started) and `docs/handover.md` (Section 1.3, O-2): updated to the 2026-12-17
+  runs.
+
+Reviewed by: pending (Turkhan Yusifli reviews this pull request before merge)
+
+**Still open:**
+- O-2: a person outside the team; Linux.
+
