@@ -3093,3 +3093,38 @@ rewording the stale stub comments (C), and the recommended README/doc items from
   §8 now has O-1 partly resolved and O-3 resolved.
 
 ---
+
+## 2026-12-18 — DanielDistor — Claude Code
+
+**Prompt:** Deploy the product on Netlify, as the team asked in chat. ADR-0016 records that the app
+runs on one laptop and isn't hosted, because a hosted app can't reach the local LM Studio model.
+Claude listed four options: a static demo site, a full hosted deploy, a tunnel to the laptop, or no
+deploy. Daniel chose the static demo site. Source material: the 2026-12-16 capture run in
+`docs/ch16/screenshots/` and Khai's Chapter 16 write-up guide (Google Doc, figure captions 16-1 to 16-8).
+
+**Output:**
+- `tools/build_demo_site.py` (new) builds a read-only walkthrough into `site/`, which is
+  gitignored. It takes the nine captured pages (UC.1, UC.8 and both boundary cases), in the order a
+  user goes through them.
+  - Each page gets a banner with its step number, caption and previous/next links.
+  - Forms are disabled, and submitting one shows a note that the app runs locally.
+  - Links to `/` go to the index, and the decision-record download link points at the captured JSON.
+  - An index page explains why only the walkthrough is hosted (ADR-0016) and links to the repo's
+    Getting started.
+- `netlify.toml` (new): the build command is `python3 tools/build_demo_site.py` and the publish
+  directory is `site`.
+- `docs/adr/0016-hosting-on-one-laptop.md`: dated note that a static walkthrough is published. The
+  decision itself stands, and the hosting asset stays "not built".
+- `README.md` (Toolset, Hosting row) and `docs/deployment.md`: mention the static walkthrough.
+- Checks:
+  - Built locally and served with `python3 -m http.server`. The index and walkthrough pages render,
+    no images are broken, and every local link returns 200, the JSON download included.
+  - A form submit is blocked and shows the note.
+  - Suite: 407 passed, 5 xfailed (`LLM_COMPASS_CI_NO_LIVE_MODEL=1`).
+
+**Still open:**
+- The Netlify site itself: connect the repository in Netlify. Its build settings come from
+  `netlify.toml`.
+- A team review of this pull request.
+
+---
