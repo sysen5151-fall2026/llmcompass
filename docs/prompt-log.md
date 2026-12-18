@@ -3371,6 +3371,10 @@ the repository.
 - Checks: an independent Claude Code subagent checked every quote, commit, number, ID, link, PR
   and ruleset fact against the repository and GitHub. It found 14 issues (2 wrong sources or
   conflated counts, 4 overstatements, 8 precision issues); all were corrected.
+- Checked against Lab Manual v4 Chapter 16 (Canvas, posted 2026-12-05; the v3.0.22 copy in
+  `reference/` stops at Chapter 15): added the name-correspondence statement (16.2), the Table 16-2
+  label, the team's update order (16.3.3), PR #8 as the pull-request review of generated work
+  (16.4), and how the top-level directories relate to the model (16.5).
 
 **Still open:**
 - The bracketed items: Innoslate exports and confirmations, collaborator access, and the stale
