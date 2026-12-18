@@ -31,7 +31,7 @@ jobs:
 
       - name: Deploy to Netlify
         if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != ''
-        run: npx --yes netlify-cli@17 deploy --dir site --prod --no-build --message "main ${GITHUB_SHA::7}"
+        run: npx --yes netlify-cli@17 deploy --dir site --prod --message "main ${GITHUB_SHA::7}"
 
       - name: Secrets missing
         if: env.NETLIFY_AUTH_TOKEN == '' || env.NETLIFY_SITE_ID == ''
