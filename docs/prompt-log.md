@@ -3113,6 +3113,10 @@ deploy. Daniel chose the static demo site. Source material: the 2026-12-16 captu
     Getting started.
 - `netlify.toml` (new): the build command is `python3 tools/build_demo_site.py` and the publish
   directory is `site`.
+- `.github/workflows/deploy-demo.yml` (new): on each push to `main`, builds the site and deploys it
+  with the Netlify CLI. It uses the repository secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`, and
+  skips the deploy if they are missing. This route was added because installing Netlify's GitHub app
+  on the organization needs an org owner.
 - `docs/adr/0016-hosting-on-one-laptop.md`: dated note that a static walkthrough is published. The
   decision itself stands, and the hosting asset stays "not built".
 - `README.md` (Toolset, Hosting row) and `docs/deployment.md`: mention the static walkthrough.
@@ -3123,8 +3127,7 @@ deploy. Daniel chose the static demo site. Source material: the 2026-12-16 captu
   - Suite: 407 passed, 5 xfailed (`LLM_COMPASS_CI_NO_LIVE_MODEL=1`).
 
 **Still open:**
-- The Netlify site itself: connect the repository in Netlify. Its build settings come from
-  `netlify.toml`.
+- The Netlify site and the two repository secrets (a repo admin adds them).
 - A team review of this pull request.
 
 ---
