@@ -117,7 +117,8 @@ does not retry.
 
 **Did it reach LM Studio?** Yes. Line counts in the LM Studio server log
 (`~/.lmstudio/server-logs/2026-12/2026-12-07.1.log`) were taken before and after the run. The excerpt
-(`evidence/vr-1-lmstudio-server-log-excerpt.log`) holds exactly **4** `POST to /v1/chat/completions`
+(`evidence/vr-1-lmstudio-server-log-excerpt.log`; not in the repository, because `*.log` files
+were git-ignored at the time) holds exactly **4** `POST to /v1/chat/completions`
 requests, all with `"model": "qwen2.5-7b-instruct-1m"`. The 4 `Generated prediction` replies carry
 `requirement_id` REF-0, REF-1, REF-2 and REF-3, from 22:38:44 to 22:39:21. As a control, the same
 4 cases were run with `LLM_RUNTIME_URL=http://127.0.0.1:9/v1` (nothing listening): **4 failed**
@@ -387,7 +388,8 @@ the output belongs to the passing test `test_INT_07_unexpected_error_gets_the_ge
 raises that error on purpose.
 
 During the full-suite run, the LM Studio log received exactly 4 chat-completion requests
-(`evidence/full-suite-lmstudio-server-log-excerpt.log`), for REF-0 to REF-3. These are the
+(`evidence/full-suite-lmstudio-server-log-excerpt.log`; not in the repository, because `*.log` files
+were git-ignored at the time), for REF-0 to REF-3. These are the
 reference-set test. No other test in the suite reached the live runtime.
 
 Collected tests per file:

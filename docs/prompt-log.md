@@ -1721,6 +1721,20 @@ existing file edited and nothing committed:
 
 **Reviewer:** Khai Xin Kuan
 
+**Review addendum (Daniel Distor, 2026-12-18):** disposition 1 names 6 inferred entries, but
+`provenance-summary.md` marks 14 as "(inferred)". The other 8 were checked against the dates and the
+Lab Manual product-build sections, with Claude Code:
+- #10 (2026-10-06): walking-skeleton UI over sample data matches 2.5, so Ch2.
+- #11 (2026-10-07): the prompt names Project Milestone Check 1. The work (sensitivity analysis,
+  ranking, decision record) is not a 3.5 build step (SPEC and failing tests), so Ch3 is a timing
+  label, not a section match.
+- #14 (2026-10-28): F.1.1-F.1.6 built as modules, the "first implementations" of 5.3, so Ch5.
+- #16 (2026-10-28): an open item from the 6.4 audit, so Ch6.
+- #18 (2026-10-28) and #19 (2026-10-30): data-source design and prerequisite checks done before the
+  8.5 adapters (#20, 2026-11-03), so Ch8.
+- #27 and #28 (2026-11-22): same-day follow-ups to the Ch11 Innoslate export (#26, 11.2), so Ch11.
+All 14 are consistent; #11 is the only one that rests on timing alone.
+
 ---
 
 ## 2026-12-06 — Allyanna Panganiban — Claude Code (Opus 5.5) subagent, for Allyanna Panganiban
@@ -1883,6 +1897,14 @@ existing fake-runtime technique is used instead.
   rerunnable later, they have to be kept somewhere.
 
 **Reviewer:** Khai Xin Kuan
+
+**Review addendum (Daniel Distor, 2026-12-18):** two of the open items above were done later but
+not marked here:
+- Rerun the BLOCKED checks with LM Studio loaded: **done** 2026-12-06
+  (`docs/ch13/interface-verification.md`, "Live checks with the product's model"; PLAN "Progress
+  (2026-12-06)": UC.1 end to end with the pinned model passes, INT-08 confirmed).
+- Fixes after review: **done** 2026-12-07 (PLAN "Progress (2026-12-07)": all 11 Ch. 13 defects
+  closed, contract v1.6.0). No copy of the harness scripts is in the repository.
 
 ---
 
@@ -3231,5 +3253,35 @@ rewording the stale stub comments (C), and the recommended README/doc items from
   `measured-behavior.md:100` (35.05 s, SD 7.26), ADR-0021 X-24 and `a642c5d` hold.
 - **Discrepancies:** none.
 - **Not checked:** the team's report PDF (Table 14, Figure 8, Table 36) and the Innoslate run.
+
+---
+
+## 2026-12-18 — DanielDistor — Claude Code
+
+**Prompt:** Review the prompt log, as the team asked: Khai Xin Kuan wrote most of the unreviewed
+entries, so Khai could not review them. Then fix everything the review found. Source material: the
+git history, the Ch. 13 and Ch. 14 evidence files, and the Lab Manual (v3.0.22) product-build
+sections.
+
+**Output:**
+- `docs/prompt-log.md`:
+  - "Reviewed by: Daniel Distor (2026-12-18)" blocks on the 13 entries from 2026-12-07 and
+    2026-12-16 that had none. Four read-only Claude Code subagents checked each cited commit, file,
+    count and line against git. Daniel read the findings, and the main discrepancies were
+    re-checked by hand. Entry text was not changed.
+  - Review addenda on the two 2026-12-06 entries:
+    - WP1: the 8 inferred chapters that were not checked were checked against the Lab Manual
+      sections and dates. All are consistent, and #11 rests on timing alone.
+    - WP3: two "Still open" items are marked done, with evidence.
+- `docs/handover.md`: the `mkdtemp` citation is corrected (`measure_uc1.py:350` → `:560`). The
+  missing log excerpt is now described as not in the repository.
+- `docs/ch14/verification-tests.md`: the two LM Studio log-excerpt citations now say the files are
+  not in the repository, because `*.log` was git-ignored.
+- `.gitignore`: `!docs/ch14/evidence/*.log`, so log excerpts kept as evidence can be committed.
+- `tools/measure_uc1.py`: the docstring lists the `n_stated_requirements` runs_meta key.
+- Checks: suite 407 passed, 5 xfailed (`LLM_COMPASS_CI_NO_LIVE_MODEL=1`).
+
+**Still open:**
+- The two LM Studio log excerpts can only be added from the machine that ran VR-1 on 2026-12-07.
 
 ---
