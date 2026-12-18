@@ -3355,6 +3355,25 @@ Reviewed by: Turkhan Yusifli (2026-12-17)
 
 ## 2026-12-18 — DanielDistor — Claude Code
 
+**Prompt:** The repository secrets for the Netlify deploy were added; check that pushes to `main`
+publish the static walkthrough (ADR-0016 note) and fix what stops them.
+
+**Output:**
+- `.github/workflows/deploy-demo.yml`: dropped `--no-build` from the `netlify-cli@17 deploy` call.
+  The runs on `main` after the secrets were added (50201023594, 50209915839, 50210577631) failed
+  with `Error: unknown option '--no-build'`. `deploy` does not build unless `--build` is given, so
+  the flag was not needed.
+- Checks: a manual run of the workflow from this branch (50196762602) ended with "Deploy is live!",
+  and https://llmcompass-cascadilla.netlify.app/ returns 200 without a login.
+
+**Still open:**
+- A team review of this pull request; until it merges, deploys from `main` fail and the site keeps
+  the last good deploy.
+
+---
+
+## 2026-12-18 — DanielDistor — Claude Code
+
 **Prompt:** Draft the final report's Chapter 16 (Product Realization: Introduction, 16.1-16.5,
 Summary) from the Chapter 16 evidence drafts and Khai Xin Kuan's Chapter 16 guide, accurate to
 the repository.
@@ -3366,8 +3385,8 @@ the repository.
 - Decisions taken from Khai's guide: no `spec-tracer` claim (no run is recorded in the
   repository); the `risk_report` Prompt step states that no template was saved; one independent
   review is claimed for `risk_report`; the batch review of 2026-12-07 is stated.
-- Updated with facts after 2026-12-16: PR #8 approved by Allyanna Panganiban and merged; PRs #8-#14
-  (except open #12) approved by a non-author; Turkhan Yusifli's 2026-12-17 Windows 11 run.
+- Updated with facts after 2026-12-16: PR #8 approved by Allyanna Panganiban and merged; PRs #8-#15
+  approved by a non-author; Turkhan Yusifli's 2026-12-17 Windows 11 run.
 - Checks: an independent Claude Code subagent checked every quote, commit, number, ID, link, PR
   and ruleset fact against the repository and GitHub. It found 14 issues (2 wrong sources or
   conflated counts, 4 overstatements, 8 precision issues); all were corrected.

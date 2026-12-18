@@ -522,7 +522,7 @@ requirement that `main` is protected and requires review before merge.
 consistency test compares scores as well as order". Khai Xin Kuan wrote it, and it addresses Chapter
 14 observation OBS-7. Allyanna Panganiban approved it on 2026-12-17 (US Eastern; 2026-12-18 UTC) and
 merged it after the `test` check passed. Since the ruleset was set up, every change has reached `main` through a pull request
-approved by a member other than its author: #8, #9, #10, #11, #13 and #14.
+approved by a member other than its author: #8 to #15.
 
 **[Insert a screenshot of PR #8 showing the requirement ID in the title, the approval and the
 green `test` check.]**
